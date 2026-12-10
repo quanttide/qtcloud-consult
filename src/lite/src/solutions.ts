@@ -83,8 +83,7 @@ export const solutions: Solution[] = [
     name: 'DevOps 工程',
     direction: 'devops-engineering',
     status: 'wip',
-    summary:
-      '轻量交付：只做一条发布链路——仓库打 tag 自动构建并上线，不接服务器、不养流水线。',
+    summary: 'GitHub 仓库 → Git tag → GitHub Actions → 官网等上线位置。',
     steps: [
       'GitHub 仓库：代码与文档入库，仓库是唯一交付源',
       'Git tag：打 tag 即定版本，且 tag 一发就触发上线',
