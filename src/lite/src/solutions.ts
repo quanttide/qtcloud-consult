@@ -80,6 +80,22 @@ export const solutions: Solution[] = [
     sourceLabel: 'devops handbook',
   },
   {
+    name: 'DevOps 工程',
+    direction: 'devops-engineering',
+    status: 'wip',
+    summary:
+      '轻量交付：只做一条发布链路——仓库打 tag 自动构建并上线，不接服务器、不养流水线。',
+    steps: [
+      'GitHub 仓库：代码与文档入库，仓库是唯一交付源',
+      'Git tag：打 tag 即定版本，且 tag 一发就触发上线',
+      'GitHub Actions：由 tag 触发工作流，构建并发布制品',
+      '官网等部署或上线位置：产物落到官网、应用或包仓',
+    ],
+    source:
+      'https://github.com/quanttide/quanttide-devops/blob/main/docs/handbook/stage/release/publish.md',
+    sourceLabel: 'devops handbook',
+  },
+  {
     name: '商务调研：从识别客户到项目启动',
     direction: 'business-development',
     status: 'wip',

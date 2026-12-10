@@ -25,12 +25,12 @@ describe('解决方案清单', () => {
     ])
   })
 
-  it('五个方案在架：四个研发中、一个待分解', () => {
+  it('六个方案在架：五个研发中、一个待分解', () => {
     render(<App />)
 
-    expect(screen.getAllByText('研发中')).toHaveLength(4)
+    expect(screen.getAllByText('研发中')).toHaveLength(5)
     expect(screen.getAllByText('待分解')).toHaveLength(1)
-    expect(solutions).toHaveLength(5)
+    expect(solutions).toHaveLength(6)
   })
 
   it('AI 办公平台选择标待分解，结论写明计算与存储单元分工', () => {
@@ -46,7 +46,7 @@ describe('解决方案清单', () => {
     render(<App />)
 
     const previews = screen.getAllByRole('link', { name: /handbook|咨询档案/ })
-    expect(previews).toHaveLength(5)
+    expect(previews).toHaveLength(6)
     for (const link of previews) {
       expect(link.getAttribute('href')).toMatch(/^https:\/\/github\.com\/quanttide\//)
     }
@@ -57,5 +57,16 @@ describe('解决方案清单', () => {
     expect(solutions[0].steps).toHaveLength(9)
     expect(solutions[0].steps[0]).toMatch(/^规划/)
     expect(solutions[0].steps[8]).toMatch(/^监控/)
+  })
+
+  it('DevOps 工程四步：仓库、tag、Actions、上线位置', () => {
+    render(<App />)
+
+    const card = screen.getByText('DevOps 工程').closest('article') as HTMLElement
+    expect(card).toHaveTextContent('GitHub 仓库')
+    expect(card).toHaveTextContent('Git tag')
+    expect(card).toHaveTextContent('GitHub Actions')
+    expect(card).toHaveTextContent('官网等部署或上线位置')
+    expect(card).toHaveTextContent('研发中')
   })
 })

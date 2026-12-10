@@ -9,3 +9,4 @@
 ## [Unreleased]
 
 - 初始化：qtcloud-consult 仓骨架与 src/lite 解决方案清单
+- src/lite 上架 DevOps 工程方案
