@@ -8,5 +8,14 @@
 
 ## [Unreleased]
 
+## [0.1.0-beta.2] - 2026-12-10
+
+### Added
+
+- 上架 DevOps 工程方案（GitHub 仓库 → Git tag → GitHub Actions → 官网等上线位置）
+
+## [0.1.0-beta.1] - 2026-11-27
+
+### Added
+
 - 初始化：qtcloud-consult-lite 解决方案清单（五个方向、五个在研方案，步骤与事实源入口）
-- 上架：DevOps 工程（四步发布链路：GitHub 仓库 → Git tag → GitHub Actions → 官网等上线位置）
