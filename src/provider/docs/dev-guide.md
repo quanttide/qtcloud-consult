@@ -1,0 +1,54 @@
+# 开发指南
+
+给要改这份代码的开发者：目录落位、怎么加一个资源、服务边界。
+
+## 目录落位
+
+```
+src/provider/
+├── Dockerfile                 # 多阶段构建，产物 qtcloud-consult-provider
+├── cmd/server/main.go         # 组装：config.Load → store.New → api.NewState → HTTP 服务
+└── internal/
+    ├── api/
+    │   ├── router.go          # 路由表（Go 1.22+ 方法 + 路径模式）
+    │   ├── response.go        # WriteJSON / WriteError——成功与错误的唯一出口
+    │   ├── solutions.go       # solutions CRUD 与入参规整
+    │   ├── state.go           # 运行态：内存索引 + 整份落盘 + 回滚
+    │   └── *_test.go
+    ├── config/                # 三段式配置：默认值 → CONFIG_PATH JSON → 环境变量
+    ├── store/                 # 持久化：Store 接口 + file / oss 两个驱动
+    └── version/               # Version 常量，与 CHANGELOG、tag 一致
+```
+
+落位规则：
+
+- HTTP 层只在 `internal/api`，持久化只经 `internal/store`，配置只经 `internal/config`；跨层直连（api 里读环境变量、main 里拼 JSON）都不行。
+- 依赖方向单向：`cmd/server` → `api`/`config`/`store`，`api` → `store`，`store` → `config`（仅 oss 驱动读凭证）。
+- 新包先写包注释，说清这一层干什么、错误怎么上抛。
+
+## 怎么加一个资源
+
+以加 `foo` 为例，五步：
+
+1. **定字段**：在 `internal/api` 加结构体，写清哪些字段客户端读写、哪些服务端生成（对照 `Solution` 的 `id`/`createdAt` 写法）。
+2. **写 CRUD**：新文件 `internal/api/foos.go`，handler 复用 `prepare` 式的入参规整与 `WriteJSON`/`WriteError` 两个出口；错误码沿用 `bad_request`/`not_found`/`internal` 一族，新码先想清楚客户端拿它分支什么。
+3. **挂路由**：`router.go` 里加 `mux.HandleFunc("GET /foos", …)`，路径直挂根路径，不加 `/api/v1` 前缀。
+4. **落盘**：整份读、整份写仍走 `store.Store`；写操作按「先改内存 → 整份落盘 → 失败回滚」的顺序，不劈叉。
+5. **测试**：`foos_test.go` 覆盖正常路径、`400`/`404`、落盘失败回滚；跑 `go build ./... && go vet ./... && go test ./...` 三条全绿再提交。
+
+## 服务边界
+
+- **provider 是数据面，lite 是展示面**：lite 读自己的数据文件出静态站，provider 给「不改前端、不发版」的提交路径。两边共用一份口径（方向 → 方案 → 步骤），但各存各的，provider 不读 lite 的文件。
+- **事实只活在本仓**：solutions 数据的正本是本仓的 OSS 桶对象；不从其它仓取事实源，也不把本仓数据写到别处。
+- **存储驱动的分界**：`file` 只给本地与 CI，生产只走 `oss`；驱动缺配置一律拒绝启动，不静默降级。
+- **错误分界**：接口只出 `code`/`message`，堆栈与底层错误细节只进日志。
+- **密钥边界**：OSS 凭证只经环境变量进来，不进代码、不进镜像层、不进日志。
+
+## 提交前
+
+```bash
+cd src/provider
+go build ./... && go vet ./... && go test ./...
+```
+
+三条全绿（见 `CONTRIBUTING.md` 的代码规范与数据纪律）再提交。

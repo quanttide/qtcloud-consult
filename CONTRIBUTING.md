@@ -1,0 +1,50 @@
+# CONTRIBUTING
+
+qtcloud-consult 的贡献约定：数据纪律、运行命令、代码规范、发布流程。
+
+## 数据纪律
+
+1. **必须用 OSS**：生产持久化只走对象存储驱动（`QTCLOUD_CONSULT_STORE_DRIVER=oss`）。`file` 驱动只给本地开发与 CI——容器里只有临时盘可写，落本地文件等于实例回收即丢。驱动缺桶名或缺凭证一律拒绝启动，不静默降级到 file。
+2. **禁止 `tmp/`**：store 路径、seed 数据、日志都不进临时盘——仓内不建 `tmp/` 放这些，运行时也不把持久化数据指到临时目录。测试用 Go 自带的 `t.TempDir()`（进程结束即清，不算持久化）。
+3. **不从其它仓取事实源**：solutions 数据的正本只活在本仓与本仓的 OSS 桶（`<桶>`）里；不读别的仓的数据文件、不把别的仓的副本当输入。反过来，本仓数据也不外写到别处。
+
+## 运行命令
+
+provider（`src/provider`）：
+
+```bash
+go build ./...     # 编译
+go vet ./...       # 静态检查
+go test ./...      # 单测：api / config / store 三包
+go run ./cmd/server # 起服务（file 驱动，默认 :8080）
+
+docker build -t qtcloud-consult-provider .   # 容器构建（在 src/provider 下）
+```
+
+lite（`src/lite`）：
+
+```bash
+npm install
+npm test        # vitest
+npm run lint    # eslint
+npm run build   # tsc -b && vite build
+```
+
+## 代码规范
+
+- **提交前必跑** provider 三条：`go build ./... && go vet ./... && go test ./...`，全绿才提交。
+- 分层单向：HTTP 只在 `internal/api`，持久化只经 `internal/store`，配置只经 `internal/config`；新写法先对照 `src/provider/docs/dev-guide.md` 的「怎么加一个资源」。
+- 响应只有一个出口（`WriteJSON`/`WriteError`），错误只有一种形状 `{"error":{"code","message"}}`。
+- 密钥只经环境变量（`QTCLOUD_OSS_*`）注入：不写进代码、不进镜像层、不进文档；文档里用 `<桶>`、`<域名>`、`<密钥>` 占位。
+- 文档不写真实账号、密钥、桶名、域名。
+
+## 发布流程
+
+provider 发版四步，顺序固定：
+
+1. **改版本号**：`src/provider/internal/version` 的 `Version`。
+2. **加 CHANGELOG**：`src/provider/CHANGELOG.md` 新增一节，标题 `[provider/v<版本>]`，按 Keep a Changelog 写 Added/Changed/Fixed。
+3. **提交**：Conventional Commits 中文描述（如 `chore(provider): 版本 0.1.0-alpha.1`），CHANGELOG 与版本号在同一次提交里落地。
+4. **打 tag**：`provider/v<版本>`（如 `provider/v0.1.0-alpha.1`）——tag、CHANGELOG 条目、`internal/version` 三处必须一致。推送与打 tag 需用户明示。
+
+lite 发版沿用既有流程：改 `src/lite` 版本与 CHANGELOG，打 `lite/*` tag 触发部署。
