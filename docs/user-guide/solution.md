@@ -16,6 +16,7 @@
 
 | 字段 | 说明 |
 |---|---|
+| `id` | 全局唯一标识，UUID |
 | `name` | 子方案唯一标识，格式 `{parent}-{child}`，如 `software-engineering-collect` |
 | `parent` | 父方案，如 `devops-engineering`；顶层方案为空 |
 | `title` | 方案标题 |

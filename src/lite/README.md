@@ -28,7 +28,7 @@ npm run build   # tsc -b && vite build
 
 ```
 src/
-├── data/solutions.json   # 方案数据（name 为 {parent}-{child}，如 software-engineering-collect）
+├── data/solutions.json   # 方案数据（id / name / parent / title / description / content）
 ├── solutions.ts          # Solution 类型从 quanttide-consult 引入 + 带类型的导出
 ├── Markdown.tsx          # 极简 Markdown 渲染（标题、段落、列表、粗体、行内代码）
 ├── App.tsx               # 方案卡片列表

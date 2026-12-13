@@ -15,6 +15,7 @@
 - `Solution` 类型改为从标准库 `quanttide-consult@0.1.0-alpha.1` 引入
 - 方案数据改为子方案模型：`name` 取子方案唯一标识，新增 `parent` 指回父方案（升级到 `quanttide-consult@0.1.0-alpha.2`）
 - 子方案命名统一为 `{parent}-{child}`，如 `devops-engineering-lifecycle-delivery`
+- 方案数据补充 `id`（UUID），依赖升级到 `quanttide-consult@0.1.0-alpha.4`，测试改用标准库 `isSolution` 校验
 
 ## [0.1.0-beta.2] - 2026-12-10
 

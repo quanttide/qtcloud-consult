@@ -1,6 +1,7 @@
 {
   "solutions": [
     {
+      "id": "ce774981-4230-4baa-8936-1c5073e4aee0",
       "name": "devops-engineering-lifecycle-delivery",
       "parent": "devops-engineering",
       "title": "工程生命周期交付",
@@ -8,6 +9,7 @@
       "content": "1. 规划：需求与任务管理\n2. 开发：子模块化开发管理\n3. Git 规范：提交类型、分支命名与子模块维护\n4. 构建：构建状态管理\n5. 测试：测试状态与覆盖率\n6. 发布：版本发布与审计\n7. 部署：持续部署\n8. 运维：日常运维\n9. 监控：运行监控"
     },
     {
+      "id": "fe62921c-86f2-436b-b98d-d11a30ecaa9d",
       "name": "devops-engineering-publish",
       "parent": "devops-engineering",
       "title": "DevOps 工程",
@@ -15,6 +17,7 @@
       "content": "1. GitHub 仓库：代码与文档入库，仓库是唯一交付源\n2. Git tag：打 tag 即定版本，且 tag 一发就触发上线\n3. GitHub Actions：由 tag 触发工作流，构建并发布制品\n4. 官网等部署或上线位置：产物落到官网、应用或包仓"
     },
     {
+      "id": "a6ade3bf-7522-4c20-a143-39eed76bc383",
       "name": "business-development-client-discovery",
       "parent": "business-development",
       "title": "商务调研：从识别客户到项目启动",
@@ -22,6 +25,7 @@
       "content": "1. 识别客户与定义服务：先判类型与痛点，再匹配交付风格\n2. 获取销售线索：鉴别真伪后引私信入私域\n3. 评估项目需求：数据源、交付成果、字段、量级、合规与反爬\n4. 组建团队与协作：销售到实施的分工与移交\n5. 售前清单验收：逐项核对后进入报价"
     },
     {
+      "id": "34a34114-8b8c-485b-853f-e9a65e1c57a1",
       "name": "human-resources-talent-development",
       "parent": "human-resources",
       "title": "人才培养体系",
@@ -29,6 +33,7 @@
       "content": "1. 以真实业务为教材：工作即课堂\n2. 授之以渔：先给框架，用提问代替给答案\n3. 渐进式授权：示范到逐步接手，管理者兜底\n4. AI 是思考的脚手架：结论必须自己复述消化\n5. 终点是教别人干：沉淀为手册才属于组织\n6. 按阶段一人一策：新人、骨干、高管节奏不同"
     },
     {
+      "id": "89571d21-30a9-4bb2-85aa-8452c41358ee",
       "name": "product-development-clarify",
       "parent": "product-development",
       "title": "需求梳理五步",
@@ -36,6 +41,7 @@
       "content": "1. 确定用户画像：一行定视角，不自行假设\n2. 收集素材：捕捉「用户要…」句式，保留来源\n3. 归纳层级：活动、任务、故事细节三层\n4. 人工调整：人调层级与颗粒度，反馈给 AI\n5. 评审确认：主线清晰、视角一致、素材无遗漏"
     },
     {
+      "id": "72a4c7f9-3cc1-47bf-abc2-beab76141a7b",
       "name": "vibe-working-platform-decision",
       "parent": "vibe-working",
       "title": "AI 办公平台选择",

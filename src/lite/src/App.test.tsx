@@ -1,3 +1,4 @@
+import { isSolution } from 'quanttide-consult'
 import '@testing-library/jest-dom/vitest'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
@@ -39,16 +40,23 @@ describe('解决方案清单', () => {
     expect(card).toHaveTextContent('腾讯文档是存储单元')
   })
 
-  it('数据字段为 name / parent / title / description / content', () => {
+  it('数据字段为 id / name / parent / title / description / content', () => {
     for (const solution of solutions) {
       expect(Object.keys(solution).sort()).toEqual([
         'content',
         'description',
+        'id',
         'name',
         'parent',
         'title',
       ])
     }
+  })
+
+  it('每条方案都通过标准库校验，且 id 唯一', () => {
+    const ids = solutions.map((solution) => solution.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(solutions.every(isSolution)).toBe(true)
   })
 
   it('子方案各有唯一 name，并指回父方案', () => {

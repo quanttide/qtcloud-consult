@@ -15,6 +15,7 @@
 - lite 引入标准库 `quanttide-consult@0.1.0-alpha.1` 的 `Solution` 类型
 - lite 方案数据改为子方案模型：`name` 取子方案唯一标识，新增 `parent` 指回父方案（`quanttide-consult@0.1.0-alpha.2`）
 - 子方案命名统一为 `{parent}-{child}`，如 `devops-engineering-lifecycle-delivery`
+- lite 方案数据补充 `id`（UUID），依赖升级到 `quanttide-consult@0.1.0-alpha.4`
 - lite 代码与数据分离：方案数据移到 `src/lite/src/data/solutions.json`，`solutions.ts` 只留类型与读取入口
 - 初始化：qtcloud-consult 仓骨架与 src/lite 解决方案清单
 - src/lite 上架 DevOps 工程方案
