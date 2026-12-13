@@ -6,6 +6,13 @@
 
 ---
 
+## [0.1.0-rc.3] - 2026-12-14
+
+### Changed
+
+- `quanttide-auth` 升到 `0.1.1-alpha.1`（精确版本）：该包不再读 `VITE_QTCLOUD_AUTH_BASE_URL`，产物里彻底没有 `VITE_` 字样。
+- 加 `overrides` 把 `quanttide-auth` 锁到同一版：`react-quanttide-auth` 声明的 `^0.1.0-alpha.6` 不接纳 `0.1.1-alpha.1`，否则会嵌套装一份旧的 `0.1.0`，产物里又带出那处字符串。
+
 ## [0.1.0-rc.2] - 2026-12-14
 
 ### Changed
