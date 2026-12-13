@@ -1,52 +1,41 @@
 {
   "solutions": [
     {
-      "id": "ce774981-4230-4baa-8936-1c5073e4aee0",
-      "name": "devops-engineering-lifecycle-delivery",
-      "parent": "devops-engineering",
-      "title": "工程生命周期交付",
-      "description": "把一个工程从规划到监控按阶段逐项交付，每阶段有明确动作与验收。",
-      "content": "1. 规划：需求与任务管理\n2. 开发：子模块化开发管理\n3. Git 规范：提交类型、分支命名与子模块维护\n4. 构建：构建状态管理\n5. 测试：测试状态与覆盖率\n6. 发布：版本发布与审计\n7. 部署：持续部署\n8. 运维：日常运维\n9. 监控：运行监控"
+      "id": "32be8970-725f-491a-9701-a454a85e8b62",
+      "name": "vibe-working",
+      "title": "AI 办公工作流解决方案",
+      "description": "把 AI 进入日常办公的平台选型与流程做成可交付方案。",
+      "content": "先把 AI 能力拆成计算与存储两类各选一个，再把接进日常工作的走法做成可交付方案。\n\n1. 选平台：WorkBuddy 作计算单元、腾讯文档作存储单元（2026-11-24 已定）\n2. 做流程：把 AI 接进日常工作的具体走法做成可交付方案（待分解）"
     },
     {
-      "id": "fe62921c-86f2-436b-b98d-d11a30ecaa9d",
-      "name": "devops-engineering-publish",
-      "parent": "devops-engineering",
-      "title": "DevOps 工程",
-      "description": "GitHub 仓库 → Git tag → GitHub Actions → 官网等上线位置。",
-      "content": "1. GitHub 仓库：代码与文档入库，仓库是唯一交付源\n2. Git tag：打 tag 即定版本，且 tag 一发就触发上线\n3. GitHub Actions：由 tag 触发工作流，构建并发布制品\n4. 官网等部署或上线位置：产物落到官网、应用或包仓"
+      "id": "75439bbd-6949-40b3-955c-c9ded90be30c",
+      "name": "vibe-coding",
+      "title": "AI 编程解决方案",
+      "description": "帮实训基地与课堂新人熟悉千仓结构，走通 issue → PR → 合并的参与流程。",
+      "content": "1. 展示仓库结构：用仓族结构讲清设计认知，帮新人建立准确的心智模型\n2. 一对一帮助加教学视频：讲清 issue → PR → 合并的完整流程\n\n具体步骤待分解。"
     },
     {
-      "id": "a6ade3bf-7522-4c20-a143-39eed76bc383",
-      "name": "business-development-client-discovery",
-      "parent": "business-development",
-      "title": "商务调研：从识别客户到项目启动",
-      "description": "售前阶段的完整走法，任何一项基石不明确都不进入报价。",
-      "content": "1. 识别客户与定义服务：先判类型与痛点，再匹配交付风格\n2. 获取销售线索：鉴别真伪后引私信入私域\n3. 评估项目需求：数据源、交付成果、字段、量级、合规与反爬\n4. 组建团队与协作：销售到实施的分工与移交\n5. 售前清单验收：逐项核对后进入报价"
+      "id": "e480b8b6-0475-43ff-adc8-68e60f3a24bc",
+      "name": "software-engineering",
+      "title": "量潮软件工程解决方案",
+      "description": "追求可控的技术债务，把问题从「心里的」搬到「纸上的」，腾出手来开工。",
+      "content": "追求可控的技术债务，不是把问题管好，而是让自己敢开工。\n\n1. 默认延期：所有问题默认标记为延期，只有明显阻塞第一步的才提取处理\n2. 失效期：到期未重新提起，视为已消解，自动关闭"
     },
     {
-      "id": "34a34114-8b8c-485b-853f-e9a65e1c57a1",
-      "name": "human-resources-talent-development",
-      "parent": "human-resources",
-      "title": "人才培养体系",
-      "description": "以真实业务为教材，在容错空间中完成从执行到思考再到带人的角色跃迁。",
-      "content": "1. 以真实业务为教材：工作即课堂\n2. 授之以渔：先给框架，用提问代替给答案\n3. 渐进式授权：示范到逐步接手，管理者兜底\n4. AI 是思考的脚手架：结论必须自己复述消化\n5. 终点是教别人干：沉淀为手册才属于组织\n6. 按阶段一人一策：新人、骨干、高管节奏不同"
+      "id": "b09c4c6c-685f-4054-b68a-c0b28da69913",
+      "name": "software-engineering-collect",
+      "parent": "software-engineering",
+      "title": "量潮软件工程问题收集解决方案",
+      "description": "建立以日志为中心的收集机制，一切决策先进日志，再由日志分发。",
+      "content": "以日志为中心建立收集机制：日志是唯一入口，一切决策先进日志，再由日志分发。\n\n1. 存放：一级文件夹按领域，一天一个日志，日期由使用者指定\n2. 操作：二级标题记当天一类问题，记录允许粗糙、口语、跳跃\n3. 流向单向：先入当天日志，领域决策沉淀到对应目录，反复有效的才提炼进主文档"
     },
     {
-      "id": "89571d21-30a9-4bb2-85aa-8452c41358ee",
-      "name": "product-development-clarify",
-      "parent": "product-development",
-      "title": "需求梳理五步",
-      "description": "自下而上从素材归纳出用户故事地图，结构从素材浮现，不预设骨架再填内容。",
-      "content": "1. 确定用户画像：一行定视角，不自行假设\n2. 收集素材：捕捉「用户要…」句式，保留来源\n3. 归纳层级：活动、任务、故事细节三层\n4. 人工调整：人调层级与颗粒度，反馈给 AI\n5. 评审确认：主线清晰、视角一致、素材无遗漏"
-    },
-    {
-      "id": "72a4c7f9-3cc1-47bf-abc2-beab76141a7b",
-      "name": "vibe-working-platform-decision",
-      "parent": "vibe-working",
-      "title": "AI 办公平台选择",
-      "description": "企业 AI 办公升级改造的平台选型：WorkBuddy 是计算单元，腾讯文档是存储单元。",
-      "content": "待分解——方案已形成，评估过程与平台分工边界随实施补充。"
+      "id": "b7e67eaa-dcc6-497a-a94d-780b224a9801",
+      "name": "software-engineering-organize",
+      "parent": "software-engineering",
+      "title": "整理：从日志到档案",
+      "description": "把事件记忆整理成语义记忆，让已有意图可被找到。",
+      "content": "以档案承接日志，把事件记忆整理成语义记忆；整理是一对一的搬运，不产生新知识。\n\n1. 归位：确定意图属于哪个领域、哪个仓库、哪个 scope\n2. 成文：去掉当日指代，补全目标、动机、约束、验收、范围五要素\n3. 流向单向：日志 → 档案，不回写"
     }
   ]
 }

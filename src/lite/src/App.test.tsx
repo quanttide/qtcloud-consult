@@ -6,12 +6,12 @@ import App from './App'
 import { solutions } from './solutions'
 
 describe('解决方案清单', () => {
-  it('六个方案按数据顺序展开', () => {
+  it('五个方案按数据顺序展开', () => {
     render(<App />)
 
     const headings = screen.getAllByRole('heading', { level: 2 })
     expect(headings.map((h) => h.textContent)).toEqual(solutions.map((s) => s.title))
-    expect(solutions).toHaveLength(6)
+    expect(solutions).toHaveLength(5)
   })
 
   it('每张卡片都有描述与 Markdown 正文', () => {
@@ -26,30 +26,47 @@ describe('解决方案清单', () => {
   it('步骤以有序列表渲染', () => {
     render(<App />)
 
-    const card = screen.getByText('工程生命周期交付').closest('article') as HTMLElement
-    expect(within(card).getAllByRole('listitem')).toHaveLength(9)
-    expect(card).toHaveTextContent('规划：需求与任务管理')
-    expect(card).toHaveTextContent('监控：运行监控')
+    const card = screen
+      .getByText('量潮软件工程问题收集解决方案')
+      .closest('article') as HTMLElement
+    expect(within(card).getAllByRole('listitem')).toHaveLength(3)
+    expect(card).toHaveTextContent('存放：一级文件夹按领域')
+    expect(card).toHaveTextContent('流向单向')
   })
 
-  it('AI 办公平台选择正文写明计算与存储单元分工', () => {
+  it('AI 办公工作流正文写明计算与存储单元分工', () => {
     render(<App />)
 
-    const card = screen.getByText('AI 办公平台选择').closest('article') as HTMLElement
-    expect(card).toHaveTextContent('WorkBuddy 是计算单元')
-    expect(card).toHaveTextContent('腾讯文档是存储单元')
+    const card = screen.getByText('AI 办公工作流解决方案').closest('article') as HTMLElement
+    expect(card).toHaveTextContent('WorkBuddy 作计算单元')
+    expect(card).toHaveTextContent('腾讯文档作存储单元')
   })
 
-  it('数据字段为 id / name / parent / title / description / content', () => {
+  it('父方案不带 parent，子方案指回 software-engineering', () => {
+    const parents = solutions.filter((solution) => solution.parent === undefined)
+    const children = solutions.filter((solution) => solution.parent !== undefined)
+
+    expect(parents.map((solution) => solution.name).sort()).toEqual([
+      'software-engineering',
+      'vibe-coding',
+      'vibe-working',
+    ])
+    expect(children.map((solution) => solution.name).sort()).toEqual([
+      'software-engineering-collect',
+      'software-engineering-organize',
+    ])
+    expect(children.every((solution) => solution.parent === 'software-engineering')).toBe(true)
+  })
+
+  it('必填字段齐备，parent 只在子方案出现', () => {
+    const required = ['content', 'description', 'id', 'name', 'title']
+
     for (const solution of solutions) {
-      expect(Object.keys(solution).sort()).toEqual([
-        'content',
-        'description',
-        'id',
-        'name',
-        'parent',
-        'title',
-      ])
+      const keys = Object.keys(solution)
+      for (const key of required) {
+        expect(keys).toContain(key)
+      }
+      expect('parent' in solution).toBe(Boolean(solution.parent))
     }
   })
 
@@ -62,9 +79,10 @@ describe('解决方案清单', () => {
   it('子方案各有唯一 name，并指回父方案', () => {
     const names = solutions.map((solution) => solution.name)
     expect(new Set(names).size).toBe(names.length)
-    expect(solutions.find((solution) => solution.title === '工程生命周期交付')).toMatchObject({
-      name: 'devops-engineering-lifecycle-delivery',
-      parent: 'devops-engineering',
+    expect(
+      solutions.find((solution) => solution.name === 'software-engineering-collect')
+    ).toMatchObject({
+      parent: 'software-engineering',
     })
   })
 })

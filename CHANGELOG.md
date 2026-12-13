@@ -8,6 +8,8 @@
 
 ## [Unreleased]
 
+- lite 上架清单收敛为 `vibe-working`、`vibe-coding`、`software-engineering` 三个父方案与 `software-engineering` 的两个子方案（问题收集、整理），其余方向暂不上架
+
 - **补上 provider 的基础设施与发布路径**：新增 `manifests/terraform/`（数据桶 `qtcloud-consult-provider` 私有 + FC 函数 `qtcloud-consult-prod` + HTTP 触发器，状态键 `qtcloud-consult/provider.tfstate`）与 `.github/workflows/deploy-provider.yml`（质量门禁 → 镜像推 ACR → terraform 按 provider 资源 `-target` apply → 回读 `/healthz`、`/version`）；桶已按 terraform apply 建成，并实测 provider 以 `oss` 驱动读写成真对象
 
 - provider 文档上移到仓根 `docs/`：用户指南、开发指南、API 参考按 scope 分文件
