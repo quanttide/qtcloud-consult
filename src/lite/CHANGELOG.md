@@ -6,6 +6,13 @@
 
 ---
 
+## [0.1.0-rc.2] - 2026-12-14
+
+### Changed
+
+- **构建期变量去掉 `VITE_` 前缀**（仓库约定）：改为 `QTCLOUD_CONSULT_PROVIDER_URL` 与 `QTCLOUD_AUTH_BASE_URL`，由 `vite.config.ts` 的 `injectEnv` 经 `define` 映射进 `import.meta.env`；`requireBaseUrls` 在正式构建时缺项即失败，产物不会带空地址或本地兜底。
+- `main.tsx` 用注入的身份云地址显式构造 `AuthClient` 传给 `<AuthProvider client>`，不再依赖 `quanttide-auth` 包内对 `VITE_QTCLOUD_AUTH_BASE_URL` 的默认读取。
+
 ## [0.1.0-rc.1] - 2026-12-14
 
 ### Changed

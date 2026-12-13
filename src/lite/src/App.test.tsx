@@ -37,7 +37,7 @@ function mockFetch(status = 200, body: unknown = solutions) {
 }
 
 beforeEach(() => {
-  vi.stubEnv('VITE_QTCLOUD_CONSULT_PROVIDER_URL', 'https://api.example.com/qtcloud-consult')
+  vi.stubEnv('QTCLOUD_CONSULT_PROVIDER_URL', 'https://api.example.com/qtcloud-consult')
 })
 
 afterEach(() => {

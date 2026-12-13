@@ -13,11 +13,11 @@ export type { Solution }
 /** 清单加载失败的原因，照实带给页面，不吞成「请重试」。 */
 export class SolutionsError extends Error {}
 
-/** provider 基址来自构建期注入；缺了就是配置错，启动即报，不静默回落到本地数据。 */
+/** provider 基址来自构建期注入；缺了就是配置错，直接报，不静默回落到本地数据。 */
 export function providerUrl(): string {
-  const url = import.meta.env.VITE_QTCLOUD_CONSULT_PROVIDER_URL
+  const url = import.meta.env.QTCLOUD_CONSULT_PROVIDER_URL
   if (!url) {
-    throw new SolutionsError('未配置 VITE_QTCLOUD_CONSULT_PROVIDER_URL')
+    throw new SolutionsError('未配置 QTCLOUD_CONSULT_PROVIDER_URL')
   }
   return url.replace(/\/+$/, '')
 }

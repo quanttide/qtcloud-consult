@@ -4,7 +4,7 @@
 
 ## 数据
 
-- 清单从 provider 取：`GET ${VITE_QTCLOUD_CONSULT_PROVIDER_URL}/solutions`（读接口公开，不带令牌）
+- 清单从 provider 取：`GET ${QTCLOUD_CONSULT_PROVIDER_URL}/solutions`（读接口公开，不带令牌）
 - `src/solutions.ts` 只管取与校验：回包不是数组、或任一条过不了标准库 `isSolution`，就整页报错，不半截渲染
 - `src/data/solutions.json` 是**种子**，不是运行数据：测试拿它当回包，`qtcloud-consult publish` 拿它做初次导入
 - 改一条方案 = 改数据面上的对象（`qtcloud-consult publish`），不用重发 lite；lite 发版只跟界面与逻辑走
@@ -15,9 +15,20 @@
 
 ## 登录门
 
-- 根上包 `<AuthProvider>`（`react-quanttide-auth`），身份云地址由构建期 `VITE_QTCLOUD_AUTH_BASE_URL` 注入
+- 根上包 `<AuthProvider client={...}>`：`main.tsx` 用 `QTCLOUD_AUTH_BASE_URL` 显式构造 `AuthClient`，不依赖包内对 `VITE_` 前缀变量的默认读取
 - `components/LoginGate.tsx`：未登录只给登录卡，不放行半屏内容；登录后顶部给账号与退出
 - 清单放在门内渲染；页头（产品名与一句话）留在门外
+
+## 构建期变量
+
+不带 `VITE_` 前缀（仓库约定）：`vite.config.ts` 的 `injectEnv` 把进程环境映射进 `import.meta.env`，`requireBaseUrls` 在正式构建时拦住缺项——线上产物不会带着空地址或 localhost 兜底发出去。
+
+| 变量 | 用途 |
+|---|---|
+| `QTCLOUD_CONSULT_PROVIDER_URL` | 数据面基址，如 `https://api.quanttide.com/qtcloud-consult` |
+| `QTCLOUD_AUTH_BASE_URL` | 身份云基址，如 `https://api.quanttide.com/qtcloud-auth` |
+
+本地 `npm run dev` 两个都要给，缺了页面会照实报「未配置」而不是白屏。
 
 ## 检查
 
