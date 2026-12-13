@@ -8,6 +8,8 @@
 
 ## [Unreleased]
 
+- studio 首发 `studio/v0.1.0-alpha.2` 部署成功（桶已上传）；但 `studio.consult.cloud.quanttide.com` 目前 http 502、https 未通，与 site 的 https 未通一并待查
+
 - **`docs/` 按惯例补齐**：`docs/index.md` 作总览（指南 / 开发指南 / 参考三路），`docs/dev-guide/` 加总览与 cli、lite、studio、site 四页（provider 那页原有），`docs/user-guide/` 加命令行用法
 - **cli 发版接上惯例**：新增 `.github/workflows/release-cli.yml`（版本门禁 → fmt/test/clippy → 五平台二进制 → GitHub Release 资产），README 补下载表；版本升 `0.1.0-alpha.4`
 

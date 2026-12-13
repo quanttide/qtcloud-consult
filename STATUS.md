@@ -33,7 +33,7 @@
 
 - 版本：`0.1.0-alpha.1`
 - 发布：`site/v*` → Deploy Site（terraform 建桶 / CDN / DNS → 构建上传 → 刷新 CDN）
-- 线上：`consult.cloud.quanttide.com`
+- 线上：`consult.cloud.quanttide.com`（http 200；https 未通，证书没绑）
 
 ## `src/studio`
 
@@ -41,4 +41,4 @@
 
 - 版本：`0.1.0-alpha.2`
 - 发布：`studio/v*` → Deploy Studio（terraform studio 资源 → `flutter build web` → 桶 → CDN）
-- 线上：`studio.consult.cloud.quanttide.com`（首发部署中）
+- 线上：`studio.consult.cloud.quanttide.com`（首发已传桶；域名 http 502、https 未通，待查私有回源授权与证书）
