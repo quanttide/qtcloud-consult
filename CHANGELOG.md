@@ -8,6 +8,8 @@
 
 ## [Unreleased]
 
+- **新增 src/site 产品站**：首屏定位「查得到、接得住、改得动」，清单三层（方向 / 方案 / 步骤）与看写两条路（Lite / Provider / 同一份契约）；骨架照 qtconsult 的 `src/site`，页面不请求 provider，具体方案留在 lite。同步接入 `site/*` 部署链路（质量门禁 → terraform 只 apply 站点资源 → 上传 OSS → 刷新 CDN `consult.cloud.quanttide.com`）
+
 - **provider 接入标准库模型**：`Solution` 改为标准库 `quanttide-consult-toolkit` Go 包（`v0.1.0-beta.1`）的类型别名，字段变成 `id` / `name` / `parent` / `title` / `description` / `content`；去掉 `direction`、`status`、`summary`、`steps`、`source`、`sourceLabel` 与服务端 `createdAt`/`updatedAt`，`id` 改 UUID（客户端不给时服务端生成 v4），列表过滤从 `?direction=` 改为 `?parent=`，PUT 时 body 的 `id` 与路径不一致回 400，POST 同 id 回 409；校验直接调标准库的 `Validate`
 
 - lite 上架清单收敛为 `vibe-working`、`vibe-coding`、`software-engineering` 三个父方案与 `software-engineering` 的两个子方案（问题收集、整理），其余方向暂不上架

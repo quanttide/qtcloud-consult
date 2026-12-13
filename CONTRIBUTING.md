@@ -21,7 +21,7 @@ go run ./cmd/server # 起服务（file 驱动，默认 :8080）
 docker build -t qtcloud-consult-provider .   # 容器构建（在 src/provider 下）
 ```
 
-lite（`src/lite`）：
+lite（`src/lite`）与 site（`src/site`）：
 
 ```bash
 npm install
@@ -48,3 +48,5 @@ provider 发版四步，顺序固定：
 4. **打 tag**：`provider/v<版本>`（如 `provider/v0.1.0-alpha.1`）——tag、CHANGELOG 条目、`internal/version` 三处必须一致。推送与打 tag 需用户明示。
 
 lite 发版沿用既有流程：改 `src/lite` 版本与 CHANGELOG，打 `lite/*` tag 触发部署。
+
+site 发版同 lite：改 `src/site/package.json` 版本与 `src/site/CHANGELOG.md`，打 `site/v<版本>` tag（如 `site/v0.1.0-alpha.1`）触发部署；package.json、CHANGELOG 条目、tag 三处一致。首次部署只建桶 / CDN / DNS，证书绑定后再单独 apply `https_force`。

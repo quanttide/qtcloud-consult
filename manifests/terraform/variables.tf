@@ -27,6 +27,12 @@ variable "oss_data_bucket" {
   default     = "qtcloud-consult-provider"
 }
 
+variable "oss_site_bucket" {
+  description = "对外展示站 site 站点桶名（OSS 全局唯一；可覆盖，默认 qtcloud-consult-site）"
+  type        = string
+  default     = "qtcloud-consult-site"
+}
+
 variable "oss_endpoint" {
   description = "provider 运行时 OSS 接入点（FC 环境变量 QTCLOUD_OSS_ENDPOINT）"
   type        = string

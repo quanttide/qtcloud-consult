@@ -12,3 +12,13 @@ output "data_bucket" {
   description = "provider 运行时数据桶（solutions 数据正本所在）"
   value       = alicloud_oss_bucket.data.bucket
 }
+
+output "site_bucket" {
+  description = "对外展示站 site 站点桶"
+  value       = alicloud_oss_bucket.site.bucket
+}
+
+output "site_cdn_domain" {
+  description = "对外展示站 site 的 CDN 加速域名"
+  value       = alicloud_cdn_domain_new.site.domain_name
+}
