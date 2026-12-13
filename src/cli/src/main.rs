@@ -1,7 +1,7 @@
 //! 量潮咨询云命令行工具：读 lite 的清单，推到数据面。
 
 use clap::{Parser, Subcommand};
-use qtcloud_consult_cli::{bundle, client::Client, plan, provider_url};
+use qtcloud_consult_cli::{auth_url, bundle, client::Client, credentials, plan, provider_url};
 
 #[derive(Parser)]
 #[command(name = "qtcloud-consult", about = "量潮咨询云命令行工具", version)]
@@ -9,6 +9,10 @@ struct Cli {
     /// 数据面地址（provider）
     #[arg(long, global = true, env = "QTCLOUD_CONSULT_PROVIDER_URL")]
     provider: Option<String>,
+
+    /// 令牌所属的身份云地址，须与登录时用的地址一致
+    #[arg(long, global = true, env = "QTCLOUD_CONSULT_AUTH_URL")]
+    auth: Option<String>,
 
     #[command(subcommand)]
     command: Command,
@@ -40,10 +44,11 @@ fn main() {
 
 fn run(cli: &Cli) -> Result<(), qtcloud_consult_cli::Error> {
     let base = provider_url(cli.provider.as_deref());
-    let client = Client::new(&base);
 
     match &cli.command {
         Command::List => {
+            // 读公开：不取令牌，没登录也能看清单
+            let client = Client::new(&base, None);
             let mut list = client.list()?;
             list.sort_by(|a, b| a.name.cmp(&b.name));
             if list.is_empty() {
@@ -62,6 +67,14 @@ fn run(cli: &Cli) -> Result<(), qtcloud_consult_cli::Error> {
             Ok(())
         }
         Command::Publish { file, dry_run } => {
+            // 写在数据面上要有身份：先取令牌，取不到直接报错，不发注定 401 的请求
+            let issuer = match &cli.auth {
+                Some(url) if !url.trim().is_empty() => url.trim_end_matches('/').to_string(),
+                _ => auth_url(),
+            };
+            let token = credentials::token(&issuer)?;
+            let client = Client::new(&base, Some(token));
+
             let loaded = bundle::read(file)?;
             let local: Vec<_> = loaded.ordered().into_iter().cloned().collect();
             let remote = plan::index(client.list()?);

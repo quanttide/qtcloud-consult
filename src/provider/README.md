@@ -18,6 +18,8 @@
 
 错误统一形状：`{"error":{"code","message"}}`。字段与状态码明细见仓根 [API 参考](../../docs/api-references/provider.md)。
 
+写操作要带 `Authorization: Bearer <令牌>`（服务端回查身份云 `/userinfo`），读公开。
+
 字段不在这里另立一份：`Solution` 直接取自标准库 `quanttide-consult-toolkit` 的 Go 包（`github.com/quanttide/quanttide-consult-toolkit/packages/go/pkg`），lite 与其它语言包读同一份模型。
 
 ## 目录结构
@@ -64,6 +66,7 @@ docker run -p 8080:8080 \
 |---|---|---|
 | `CONFIG_PATH` | — | JSON 配置文件路径 |
 | `QTCLOUD_CONSULT_ADDR` | `:8080` | 监听地址 |
+| `QTCLOUD_CONSULT_API_BASE_URL` | `https://api.quanttide.com` | API 网关基址；身份云由它派生成 `<base>/qtcloud-auth` |
 | `QTCLOUD_CONSULT_STORE_DRIVER` | `file` | 存储驱动：`file` / `oss` |
 | `QTCLOUD_CONSULT_STORE_PATH` | `data/solutions.json` | file：本地文件路径；oss：桶名 |
 | `QTCLOUD_CONSULT_STORE_KEY` | `solutions.json` | oss 对象键（file 不用） |

@@ -21,6 +21,10 @@ type Config struct {
 	// Addr 监听地址，形如 ":8080"
 	Addr string `json:"addr"`
 
+	// APIBaseURL API 网关基址，派生身份云：<base>/qtcloud-auth。
+	// 写操作要认人，身份云地址从这里推，不另立一项配置。
+	APIBaseURL string `json:"api_base_url"`
+
 	// 持久化：file（本地开发与测试）或 oss（生产）
 	StoreDriver string `json:"store_driver"`
 	StorePath   string `json:"store_path"`
@@ -36,6 +40,7 @@ type Config struct {
 func Defaults() *Config {
 	return &Config{
 		Addr:        ":8080",
+		APIBaseURL:  "https://api.quanttide.com",
 		StoreDriver: "file",
 		StorePath:   "data/solutions.json",
 		StoreKey:    "solutions.json",
@@ -67,6 +72,7 @@ func overlayEnv(cfg *Config) {
 		}
 	}
 	set(&cfg.Addr, "QTCLOUD_CONSULT_ADDR")
+	set(&cfg.APIBaseURL, "QTCLOUD_CONSULT_API_BASE_URL")
 	set(&cfg.StoreDriver, "QTCLOUD_CONSULT_STORE_DRIVER")
 	set(&cfg.StorePath, "QTCLOUD_CONSULT_STORE_PATH")
 	set(&cfg.StoreKey, "QTCLOUD_CONSULT_STORE_KEY")
@@ -74,9 +80,13 @@ func overlayEnv(cfg *Config) {
 	set(&cfg.OSSAccessKeyID, "QTCLOUD_OSS_ACCESS_KEY_ID")
 	set(&cfg.OSSAccessKeySecret, "QTCLOUD_OSS_ACCESS_KEY_SECRET")
 
+	cfg.APIBaseURL = strings.TrimRight(cfg.APIBaseURL, "/")
 	cfg.StoreDriver = strings.ToLower(cfg.StoreDriver)
 	cfg.OSSEndpoint = strings.TrimRight(cfg.OSSEndpoint, "/")
 }
+
+// AuthBase 身份云上游基址：网关下的 /qtcloud-auth。
+func (c *Config) AuthBase() string { return c.APIBaseURL + "/qtcloud-auth" }
 
 // Validate 启动前校验；不合法即失败。
 func (c *Config) Validate() error {

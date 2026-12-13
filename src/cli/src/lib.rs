@@ -5,6 +5,7 @@
 
 pub mod bundle;
 pub mod client;
+pub mod credentials;
 pub mod plan;
 
 use thiserror::Error;
@@ -25,6 +26,17 @@ pub enum Error {
 
     #[error("数据面给的清单读不出来：{0}")]
     Decode(String),
+
+    #[error("取令牌失败：{path}：{reason}")]
+    Credentials { path: String, reason: String },
+}
+
+/// 身份云地址：`QTCLOUD_CONSULT_AUTH_URL` 优先，须与登录时用的地址一致。
+pub fn auth_url() -> String {
+    match std::env::var("QTCLOUD_CONSULT_AUTH_URL") {
+        Ok(value) if !value.is_empty() => value.trim_end_matches('/').to_string(),
+        _ => "https://api.quanttide.com/qtcloud-auth".to_string(),
+    }
 }
 
 /// 数据面地址：环境变量没设就落到默认值。

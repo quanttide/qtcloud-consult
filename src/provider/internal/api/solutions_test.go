@@ -10,9 +10,30 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
+
 	"github.com/quanttide/qtcloud-consult-provider/internal/store"
 	"github.com/quanttide/qtcloud-consult-provider/internal/version"
 )
+
+// 测试用令牌：假身份云只认这一个，与真身份云的差别只在"谁来判"。
+const testToken = "Bearer test"
+
+// newAuth 起一个假身份云：/userinfo 对带 Bearer 的请求返回账号，其余 401。
+func newAuth(t *testing.T) *identity.Client {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/userinfo" || r.Header.Get("Authorization") != testToken {
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"error":"unauthorized"}`))
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"sub":"u_test","username":"tester"}`))
+	}))
+	t.Cleanup(srv.Close)
+	return identity.New(srv.URL)
+}
 
 // stubRand 是桩随机源：按序吐固定字节，id 可预期，判据不依赖真随机。
 type stubRand struct{ n byte }
@@ -46,7 +67,7 @@ func newServer(t *testing.T, path string) *httptest.Server {
 	if err != nil {
 		t.Fatalf("store.New: %v", err)
 	}
-	state, err := NewState(st)
+	state, err := NewState(st, newAuth(t))
 	if err != nil {
 		t.Fatalf("NewState: %v", err)
 	}
@@ -60,7 +81,7 @@ func reload(t *testing.T, path string) *State {
 	if err != nil {
 		t.Fatalf("store.New: %v", err)
 	}
-	state, err := NewState(st)
+	state, err := NewState(st, newAuth(t))
 	if err != nil {
 		t.Fatalf("重新加载落盘数据: %v", err)
 	}
@@ -69,11 +90,20 @@ func reload(t *testing.T, path string) *State {
 
 func request(t *testing.T, method, url, body string) (int, []byte) {
 	t.Helper()
+	return requestAs(t, method, url, body, testToken)
+}
+
+// requestAs 用给定的 Authorization 头发请求；空串表示不带凭据。
+func requestAs(t *testing.T, method, url, body, authorization string) (int, []byte) {
+	t.Helper()
 	req, err := http.NewRequest(method, url, strings.NewReader(body))
 	if err != nil {
 		t.Fatal(err)
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if authorization != "" {
+		req.Header.Set("Authorization", authorization)
+	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatalf("%s %s: %v", method, url, err)
@@ -344,6 +374,116 @@ func TestVersionAndHealthz(t *testing.T) {
 	}
 }
 
+// 写要认证：不带令牌、令牌无效一律 401，且什么都没写进去。
+func TestWriteRequiresIdentity(t *testing.T) {
+	stubID(t)
+	srv, path := newTestServer(t)
+	defer srv.Close()
+
+	writes := []struct {
+		method string
+		url    string
+		body   string
+	}{
+		{http.MethodPost, "/solutions", sampleBody},
+		{http.MethodPut, "/solutions/" + stubIDValue, sampleBody},
+		{http.MethodDelete, "/solutions/" + stubIDValue, ""},
+	}
+	for _, tc := range writes {
+		status, raw := requestAs(t, tc.method, srv.URL+tc.url, tc.body, "")
+		if status != http.StatusUnauthorized {
+			t.Fatalf("%s 不带令牌 = %d, want 401（%s）", tc.method, status, raw)
+		}
+		errorShape(t, raw, "authorization_required")
+
+		status, raw = requestAs(t, tc.method, srv.URL+tc.url, tc.body, "Bearer wrong")
+		if status != http.StatusUnauthorized {
+			t.Fatalf("%s 令牌无效 = %d, want 401（%s）", tc.method, status, raw)
+		}
+		errorShape(t, raw, "authorization_required")
+	}
+	if got := len(reload(t, path).items); got != 0 {
+		t.Fatalf("认证失败还写了数据：%d 条", got)
+	}
+}
+
+// 读公开：列表、单条都不带令牌也 200。
+func TestReadIsPublic(t *testing.T) {
+	stubID(t)
+	srv, _ := newTestServer(t)
+	defer srv.Close()
+
+	if status, raw := request(t, http.MethodPost, srv.URL+"/solutions", sampleBody); status != http.StatusCreated {
+		t.Fatalf("POST = %d, %s", status, raw)
+	}
+	for _, path := range []string{"/solutions", "/solutions/" + stubIDValue} {
+		status, raw := requestAs(t, http.MethodGet, srv.URL+path, "", "")
+		if status != http.StatusOK {
+			t.Fatalf("GET %s 不带令牌 = %d, want 200（%s）", path, status, raw)
+		}
+	}
+}
+
+// 身份云说令牌撤销/过期时，要回专门的错误码，别让人以为是密码错了。
+func TestAuthErrorMapping(t *testing.T) {
+	cases := []struct {
+		name     string
+		code     string
+		wantCode string
+	}{
+		{"撤销", "token_revoked", "token_revoked"},
+		{"过期", "token_expired", "token_expired"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			auth := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusUnauthorized)
+				_, _ = w.Write([]byte(`{"error":"` + tc.code + `"}`))
+			}))
+			defer auth.Close()
+
+			path := filepath.Join(t.TempDir(), "solutions.json")
+			st, err := store.New(store.Config{Driver: "file", Path: path})
+			if err != nil {
+				t.Fatalf("store.New: %v", err)
+			}
+			state, err := NewState(st, identity.New(auth.URL))
+			if err != nil {
+				t.Fatalf("NewState: %v", err)
+			}
+			srv := httptest.NewServer(Router(state))
+			defer srv.Close()
+
+			status, raw := request(t, http.MethodPost, srv.URL+"/solutions", sampleBody)
+			if status != http.StatusUnauthorized {
+				t.Fatalf("POST = %d, want 401（%s）", status, raw)
+			}
+			errorShape(t, raw, tc.wantCode)
+		})
+	}
+}
+
+// 身份云挂了：502 且不放行——身份判定不本地化。
+func TestAuthUpstreamDown(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "solutions.json")
+	st, err := store.New(store.Config{Driver: "file", Path: path})
+	if err != nil {
+		t.Fatalf("store.New: %v", err)
+	}
+	state, err := NewState(st, identity.New("http://127.0.0.1:1"))
+	if err != nil {
+		t.Fatalf("NewState: %v", err)
+	}
+	srv := httptest.NewServer(Router(state))
+	defer srv.Close()
+
+	status, raw := request(t, http.MethodPost, srv.URL+"/solutions", sampleBody)
+	if status != http.StatusBadGateway {
+		t.Fatalf("POST = %d, want 502（%s）", status, raw)
+	}
+	errorShape(t, raw, "auth_upstream_unavailable")
+}
+
 // 读失败的存储不让进程起来：NewState 直接报错，不伪装成空清单。
 type brokenStore struct{}
 
@@ -356,13 +496,13 @@ func (s corruptStore) Load() ([]byte, bool, error) { return []byte(s.raw), true,
 func (corruptStore) Save([]byte) error             { return nil }
 
 func TestNewStateFailsWhenReadFails(t *testing.T) {
-	if _, err := NewState(brokenStore{}); err == nil {
+	if _, err := NewState(brokenStore{}, newAuth(t)); err == nil {
 		t.Fatal("读失败不能伪装成空存储，启动要失败")
 	}
 }
 
 func TestNewStateFailsOnCorruptData(t *testing.T) {
-	if _, err := NewState(corruptStore{raw: `{{`}); err == nil {
+	if _, err := NewState(corruptStore{raw: `{{`}, newAuth(t)); err == nil {
 		t.Fatal("数据损坏要启动失败")
 	}
 }
@@ -370,7 +510,7 @@ func TestNewStateFailsOnCorruptData(t *testing.T) {
 // 落盘里有一条不合约（缺 title）的记录，启动就要失败，别带病跑。
 func TestNewStateFailsOnInvalidRecord(t *testing.T) {
 	raw := `[{"id":"11111111-2222-4333-8444-555555555555","name":"x","description":"d","content":"c"}]`
-	if _, err := NewState(corruptStore{raw: raw}); err == nil {
+	if _, err := NewState(corruptStore{raw: raw}, newAuth(t)); err == nil {
 		t.Fatal("落盘记录不合约要启动失败")
 	}
 }

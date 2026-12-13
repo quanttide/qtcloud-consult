@@ -8,6 +8,7 @@ import (
 	"sort"
 	"sync"
 
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 	consult "github.com/quanttide/quanttide-consult-toolkit/packages/go/pkg"
 
 	"github.com/quanttide/qtcloud-consult-provider/internal/store"
@@ -30,14 +31,15 @@ func (cryptoRandReader) Read(p []byte) (int, error) { return rand.Read(p) }
 // 落盘失败回滚内存，内存与磁盘不劈叉。
 type State struct {
 	st    store.Store
+	auth  *identity.Client
 	mu    sync.Mutex
 	items map[string]Solution
 }
 
 // NewState 启动时把整份数据读进内存。读失败直接报错让进程起不来——
 // 对象存储会失联，「读不到」不能伪装成「0 条」。
-func NewState(st store.Store) (*State, error) {
-	s := &State{st: st, items: map[string]Solution{}}
+func NewState(st store.Store, auth *identity.Client) (*State, error) {
+	s := &State{st: st, auth: auth, items: map[string]Solution{}}
 
 	data, found, err := st.Load()
 	if err != nil {

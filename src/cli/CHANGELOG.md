@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v0.1.0-alpha.2
+
+- `publish` 要登录：写操作带 `Authorization: Bearer <令牌>`，令牌从身份云的共享凭据文件按地址取（`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改）；取不到令牌直接报错，不发注定 401 的请求。
+- 令牌所属身份云地址用 `--auth` 或 `QTCLOUD_CONSULT_AUTH_URL` 指定，默认 `https://api.quanttide.com/qtcloud-auth`，须与登录时一致。
+- `list` 仍不需要登录：读公开。
+
 ## v0.1.0-alpha.1
 
 - 量潮咨询云命令行工具：`list` 看数据面上已上架的方案，`publish` 把 lite 的清单推到数据面。

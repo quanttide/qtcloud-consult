@@ -6,6 +6,9 @@
 #   （语义见 src/provider/internal/config/config.go）。
 # 凭证按 gallery 的约定经 QTCLOUD_OSS_* 注入函数环境变量：静态 AK/SK 会明文
 # 落 tfstate，注释写明，后续换角色注入。
+#
+# 写操作要认人：身份云地址由 QTCLOUD_CONSULT_API_BASE_URL 派生成 <base>/qtcloud-auth，
+# 服务端拿请求头的 Bearer 回查 /userinfo；读公开。
 # ============================================================
 
 # FC 默认角色：函数执行身份
@@ -42,6 +45,7 @@ resource "alicloud_fcv3_function" "this" {
   # 与 src/provider/internal/config/config.go 的变量表逐项对齐：
   # oss 驱动下 STORE_PATH 是桶名，对象键单独走 STORE_KEY。
   environment_variables = {
+    QTCLOUD_CONSULT_API_BASE_URL  = var.api_base_url
     QTCLOUD_CONSULT_STORE_DRIVER  = "oss"
     QTCLOUD_CONSULT_STORE_PATH    = alicloud_oss_bucket.data.bucket
     QTCLOUD_CONSULT_STORE_KEY     = "solutions.json"

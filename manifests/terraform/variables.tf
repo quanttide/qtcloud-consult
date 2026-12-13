@@ -51,6 +51,12 @@ variable "oss_access_key_secret" {
   sensitive   = true
 }
 
+variable "api_base_url" {
+  description = "API 网关基址（FC 环境变量 QTCLOUD_CONSULT_API_BASE_URL）；身份云地址由它派生为 <base>/qtcloud-auth"
+  type        = string
+  default     = "https://api.quanttide.com"
+}
+
 variable "fc_memory" {
   description = "FC 函数内存（MB）"
   type        = number

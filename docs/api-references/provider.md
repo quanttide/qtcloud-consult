@@ -8,6 +8,12 @@
 
 `code` 给程序分支，`message` 给人看。客户端只按这一种形状解析错误。
 
+## 认证
+
+**读公开，写要认人**：`GET` 不用登录；`POST` / `PUT` / `DELETE` 必须带 `Authorization: Bearer <令牌>`，服务端拿它回查身份云的 `/userinfo`，身份不明一律不写。
+
+身份云地址由 `QTCLOUD_CONSULT_API_BASE_URL` 派生成 `<base>/qtcloud-auth`，不另立一项配置。
+
 ---
 
 ## solutions
@@ -45,10 +51,14 @@
 | `400` | `invalid_solution` | 标准库 `Solution.Validate` 不通过：`id` 不是 UUID、`title`/`name`/`content` 为空、子方案的 `name` 没带父前缀 |
 | `400` | `invalid_id` | PUT 时 body 里的 `id` 与路径不一致 |
 | `409` | `conflict` | POST 时同 `id` 已存在 |
+| `401` | `authorization_required` | 写操作没带令牌，或令牌无效 |
+| `401` | `token_revoked` | 令牌已撤销，需重新创建 |
+| `401` | `token_expired` | 令牌已过期，需重新创建 |
+| `502` | `auth_upstream_unavailable` | 身份云不可用；身份判定不本地化，不放行 |
 | `404` | `not_found` | `{id}` 不存在（GET / PUT / DELETE） |
 | `500` | `internal` | 生成 id 失败、落盘失败等服务内部错误；细节只进日志，不出接口 |
 
-写操作先改内存、再整份落盘；落盘失败回滚内存并回 `500`，内存与磁盘不劈叉。
+写操作先改内存、再整份落盘；落盘失败回滚内存并回 `500`，内存与磁盘不劈叉。写之前先认人，认不过连内存都不碰。
 
 ### 示例
 

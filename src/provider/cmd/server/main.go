@@ -15,6 +15,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
+
 	"github.com/quanttide/qtcloud-consult-provider/internal/api"
 	"github.com/quanttide/qtcloud-consult-provider/internal/config"
 	"github.com/quanttide/qtcloud-consult-provider/internal/store"
@@ -37,7 +39,10 @@ func main() {
 		os.Exit(1)
 	}
 
-	state, err := api.NewState(st)
+	// 写操作要认人：身份云基址由 API 网关基址派生，不另配一项。
+	auth := identity.New(cfg.AuthBase())
+
+	state, err := api.NewState(st, auth)
 	if err != nil {
 		slog.Error("加载 solutions 失败，拒绝启动", "err", err)
 		os.Exit(1)

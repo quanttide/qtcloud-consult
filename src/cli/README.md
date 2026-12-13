@@ -23,6 +23,14 @@ qtcloud-consult publish src/lite/src/data/solutions.json
 
 数据面地址用 `--provider` 或 `QTCLOUD_CONSULT_PROVIDER_URL` 改，默认 `http://localhost:8080`（与 provider 的默认监听一致）。
 
+## 登录
+
+`list` 不用登录（读公开）；`publish` 是写操作，要带令牌：
+
+- 令牌从身份云的共享凭据文件里按地址取：`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改
+- 令牌所属的身份云地址用 `--auth` 或 `QTCLOUD_CONSULT_AUTH_URL` 改，默认 `https://api.quanttide.com/qtcloud-auth`，**须与登录时用的地址一致**，否则那一节取不到
+- 取不到令牌直接报错，不会静默降级成匿名写入
+
 ## 清单从哪来
 
 就是 lite 的 `src/lite/src/data/solutions.json`——里面那几条就是「确定上架的」。CLI 不另立清单、不藏第二份：lite 上架什么，数据面就存什么。

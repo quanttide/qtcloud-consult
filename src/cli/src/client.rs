@@ -3,15 +3,30 @@
 use crate::bundle::Solution;
 use crate::Error;
 
-/// 一个数据面：只有基址，不藏状态。
+/// 一个数据面：基址 + 写操作要用的令牌。
+///
+/// 令牌只在写的时候用；读公开，不带。
 pub struct Client {
     base: String,
+    token: Option<String>,
 }
 
 impl Client {
-    pub fn new(base: &str) -> Self {
+    pub fn new(base: &str, token: Option<String>) -> Self {
         Self {
             base: base.trim_end_matches('/').to_string(),
+            token,
+        }
+    }
+
+    /// 带令牌的请求：没令牌就直接说清楚，别发一个注定 401 的请求。
+    fn authorized(&self, request: ureq::Request) -> Result<ureq::Request, Error> {
+        match &self.token {
+            Some(token) => Ok(request.set("Authorization", &format!("Bearer {token}"))),
+            None => Err(Error::Credentials {
+                path: crate::credentials::path().display().to_string(),
+                reason: "写操作要登录身份云".to_string(),
+            }),
         }
     }
 
@@ -45,7 +60,8 @@ impl Client {
     /// 新建。
     pub fn create(&self, sol: &Solution) -> Result<Solution, Error> {
         let url = self.url("/solutions");
-        let resp = ureq::post(&url)
+        let resp = self
+            .authorized(ureq::post(&url))?
             .send_json(sol)
             .map_err(|err| Self::transport(&url, err))?;
         resp.into_json::<Solution>()
@@ -55,7 +71,8 @@ impl Client {
     /// 整条替换。
     pub fn update(&self, sol: &Solution) -> Result<Solution, Error> {
         let url = self.url(&format!("/solutions/{}", sol.id));
-        let resp = ureq::put(&url)
+        let resp = self
+            .authorized(ureq::put(&url))?
             .send_json(sol)
             .map_err(|err| Self::transport(&url, err))?;
         resp.into_json::<Solution>()

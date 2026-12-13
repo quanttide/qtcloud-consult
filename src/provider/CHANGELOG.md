@@ -14,6 +14,14 @@
 
 - 文档上移到仓根 `docs/`：`dev-guide/provider.md`、`api-references/provider.md`
 
+## [provider/v0.1.0-alpha.3] - 2026-12-14
+
+### Added
+
+- 接入账号系统：写操作（POST / PUT / DELETE）带 `Authorization: Bearer <令牌>`，服务端回查身份云 `/userinfo`；读操作保持公开
+- 身份云地址由 `QTCLOUD_CONSULT_API_BASE_URL` 派生成 `<base>/qtcloud-auth`；依赖 `quanttide-auth-toolkit/packages/go v0.1.0`
+- 认证失败口径：`token_revoked` / `token_expired` / `authorization_required`（401），身份云不可用 `auth_upstream_unavailable`（502，不放行）
+
 ## [provider/v0.1.0-alpha.2] - 2026-12-13
 
 ### Changed

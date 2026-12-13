@@ -52,3 +52,12 @@ go build ./... && go vet ./... && go test ./...
 ```
 
 三条全绿（见仓根 `CONTRIBUTING.md` 的代码规范与数据纪律）再提交。
+
+## 认证
+
+写操作要认人，读不用。做法照 qtcloud-read：
+
+- 依赖 `github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity`，客户端在 `main` 里装配一次（`identity.New(cfg.AuthBase())`）
+- `AuthBase()` 由 `QTCLOUD_CONSULT_API_BASE_URL` 派生成 `<base>/qtcloud-auth`，不另立配置项
+- 写 handler 第一句 `if !s.requireIdentity(w, r) { return }`：拿 `Authorization` 头回查 `/userinfo`，身份不明直接回错误体
+- 错误口径固定：撤销 `token_revoked`、过期 `token_expired`、其余无效凭据 `authorization_required`，都是 401；身份云不可用 502 `auth_upstream_unavailable`，不放行

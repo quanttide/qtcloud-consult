@@ -2,10 +2,13 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"sort"
 	"strings"
+
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
 // prepare 校验并规整客户端提交的字段：去空白，空 id 由调用方补。
@@ -61,6 +64,34 @@ func internalError(w http.ResponseWriter, msg string, err error) {
 	WriteError(w, "internal", "服务内部错误", http.StatusInternalServerError)
 }
 
+// writeAuthError 是写操作对外的失败口径：已撤销 / 已过期给专门错误码，
+// 其余无效凭据给 authorization_required，身份云故障一律 502 且不放行。
+func writeAuthError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, identity.ErrTokenRevoked):
+		WriteError(w, "token_revoked", "令牌已撤销，请重新创建", http.StatusUnauthorized)
+	case errors.Is(err, identity.ErrTokenExpired):
+		WriteError(w, "token_expired", "令牌已过期，请重新创建", http.StatusUnauthorized)
+	case errors.Is(err, identity.ErrUnauthorized):
+		WriteError(w, "authorization_required", "authorization required", http.StatusUnauthorized)
+	default:
+		// 上游为什么不能用只在日志里；对外的 502 不带内部细节。
+		slog.Warn("auth upstream unavailable", "error", err)
+		WriteError(w, "auth_upstream_unavailable", "auth upstream unavailable", http.StatusBadGateway)
+	}
+}
+
+// requireIdentity 写操作的闸：以身份云为准，回查 /userinfo；身份不明一律不写。
+//
+// 读公开、写要认证——清单给人看不用登录，改清单是有身份的动作。
+func (s *State) requireIdentity(w http.ResponseWriter, r *http.Request) bool {
+	if _, err := s.auth.UserInfo(r.Context(), r.Header.Get("Authorization")); err != nil {
+		writeAuthError(w, err)
+		return false
+	}
+	return true
+}
+
 // ListSolutions GET /solutions?parent= — 列方案，parent 精确过滤。
 func (s *State) ListSolutions(w http.ResponseWriter, r *http.Request) {
 	parent := r.URL.Query().Get("parent")
@@ -87,6 +118,9 @@ func (s *State) ListSolutions(w http.ResponseWriter, r *http.Request) {
 
 // CreateSolution POST /solutions — 新建；id 没给就服务端生成 UUID。
 func (s *State) CreateSolution(w http.ResponseWriter, r *http.Request) {
+	if !s.requireIdentity(w, r) {
+		return
+	}
 	var in Solution
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
 		WriteError(w, "bad_request", "请求体不是合法 JSON", http.StatusBadRequest)
@@ -136,6 +170,9 @@ func (s *State) GetSolution(w http.ResponseWriter, r *http.Request) {
 
 // UpdateSolution PUT /solutions/{id} — 整条替换，id 以路径为准。
 func (s *State) UpdateSolution(w http.ResponseWriter, r *http.Request) {
+	if !s.requireIdentity(w, r) {
+		return
+	}
 	id := r.PathValue("id")
 	var in Solution
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
@@ -175,6 +212,9 @@ func (s *State) UpdateSolution(w http.ResponseWriter, r *http.Request) {
 
 // DeleteSolution DELETE /solutions/{id} — 删除，id 不存在回 404。
 func (s *State) DeleteSolution(w http.ResponseWriter, r *http.Request) {
+	if !s.requireIdentity(w, r) {
+		return
+	}
 	id := r.PathValue("id")
 
 	s.mu.Lock()
