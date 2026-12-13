@@ -156,16 +156,25 @@ jobs:
         working-directory: manifests/terraform
         run: terraform apply -input=false -no-color tfplan
 
-      # 回读：只看部署日志不算完，/healthz 与 /version 要真的应答
+      # 回读：只看部署日志不算完。健康检查还不够——FC 换镜像有几十秒的排水期，
+      # 刚 apply 完旧实例仍在应答，所以要以 /version 报出本次版本为准。
       - name: Read back
         working-directory: manifests/terraform
+        env:
+          EXPECTED_VERSION: ${{ github.ref_name }}
         run: |
+          WANT="${EXPECTED_VERSION#provider/v}"
           URL=$(terraform output -raw fc_http_url)
-          echo "函数地址：$URL"
-          for i in $(seq 1 10); do
-            if curl -fsS "${URL%/}/healthz" > /dev/null; then break; fi
-            echo "第 $i 次未就绪，等 6 秒"
-            sleep 6
+          echo "函数地址：$URL，期望版本：$WANT"
+          for i in $(seq 1 30); do
+            GOT=$(curl -fsS "${URL%/}/version" 2>/dev/null | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
+            if [ "$GOT" = "$WANT" ]; then
+              echo "版本对上：$GOT"
+              curl -fsS "${URL%/}/healthz"
+              exit 0
+            fi
+            echo "第 $i 次仍报 ${GOT:-无响应}，等 10 秒"
+            sleep 10
           done
-          curl -fsS "${URL%/}/healthz"
-          curl -fsS "${URL%/}/version"
+          echo "5 分钟内 /version 一直不是 $WANT，实例没换过来" >&2
+          exit 1

@@ -1,0 +1,38 @@
+//! 量潮咨询云命令行工具。
+//!
+//! 分工与 qtcloud-read 一致：CLI 是人手里的那一端——读 lite 的本地清单，
+//! 对着数据面做事；provider 只负责存取，不判断哪条该上架。
+
+pub mod bundle;
+pub mod client;
+pub mod plan;
+
+use thiserror::Error;
+
+/// 数据面地址：不给就用本地默认端口，与 provider 的默认监听一致。
+pub const DEFAULT_PROVIDER_URL: &str = "http://localhost:8080";
+
+#[derive(Debug, Error)]
+pub enum Error {
+    #[error("读清单失败：{path}：{reason}")]
+    Bundle { path: String, reason: String },
+
+    #[error("连不上数据面 {url}：{reason}")]
+    Provider { url: String, reason: String },
+
+    #[error("数据面回了 {status}：{body}")]
+    Response { status: u16, body: String },
+
+    #[error("数据面给的清单读不出来：{0}")]
+    Decode(String),
+}
+
+/// 数据面地址：环境变量没设就落到默认值。
+pub fn provider_url(explicit: Option<&str>) -> String {
+    explicit
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(DEFAULT_PROVIDER_URL)
+        .trim_end_matches('/')
+        .to_string()
+}

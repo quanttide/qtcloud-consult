@@ -5,3 +5,6 @@ dist/
 manifests/terraform/.terraform/
 manifests/terraform/*.tfstate
 manifests/terraform/*.tfstate.*
+
+# cli 构建产物
+src/cli/target/

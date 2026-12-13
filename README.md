@@ -3,6 +3,7 @@
 量潮咨询云应用。当前提供三件：
 
 - **site**（`src/site`）——产品站（Vite + React）：讲清清单的三层结构与看写两条路，入口指向 lite。
+- **cli**（`src/cli`）——命令行（Rust）：把 lite 里定下来的方案推到数据面，`list` 看已上架的那些。
 - **lite**（`src/lite`）——解决方案清单静态站（Vite + React）：在研发中的咨询方案按方向、方案、步骤三层上架。
 - **provider**（`src/provider`）——清单的数据面服务（Go）：lite 背后的接口，让方案提交不必改前端数据文件再发版。模块 `github.com/quanttide/qtcloud-consult-provider`，二进制 `qtcloud-consult-provider`，环境变量前缀 `QTCLOUD_CONSULT_`（OSS 凭证沿用组织统一的 `QTCLOUD_OSS_`）。
 
@@ -10,6 +11,7 @@
 
 - `docs` — 产品文档：方案上线指南、开发指南、API 参考
 - `src/site` — 产品站（Vite + React，见其 [README](src/site/README.md)）
+- `src/cli` — 命令行工具（Rust，见其 [README](src/cli/README.md)）
 - `src/lite` — 解决方案清单静态站（Vite + React）
 - `src/provider` — 解决方案清单数据面服务（Go，见其 [README](src/provider/README.md)）
 - `manifests/terraform` — 基础设施：数据桶 `qtcloud-consult-provider`、FC 函数 `qtcloud-consult-prod`、HTTP 触发器，以及站点桶 `qtcloud-consult-site`、CDN 与 DNS（状态键 `qtcloud-consult/provider.tfstate`，各 workflow 只 apply 自己的资源）

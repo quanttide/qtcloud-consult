@@ -4,11 +4,12 @@ qtcloud-consult 仓的 AI 代理工作约定。
 
 ## 仓库是什么
 
-本仓是量潮咨询云应用，三个并列成员：
+本仓是量潮咨询云应用，四个并列成员：
 
 - `src/provider` —— 解决方案清单的数据面服务（Go）：接口提交方案，持久化走 file/oss 两个驱动。
 - `src/lite` —— 解决方案清单静态站（Vite + React）：读自己的数据文件出页面。
 - `src/site` —— 产品站（Vite + React）：讲清单的三层结构与看写两条路，入口指向 lite。
+- `src/cli` —— 命令行（Rust）：读 lite 的清单推到数据面；provider 只存取，不判断哪条该上架。
 
 ## 关键文件
 
@@ -21,12 +22,15 @@ qtcloud-consult 仓的 AI 代理工作约定。
 | `src/provider/CHANGELOG.md` | provider 版本条目（`provider/v*`） |
 | `src/site/README.md` | 产品站页面结构、内容源与开发命令 |
 | `src/site/CHANGELOG.md` | 产品站版本条目（`site/v*`） |
+| `src/cli/README.md` | CLI 用法：`list` / `publish` / `--dry-run`、清单来源 |
+| `src/cli/CHANGELOG.md` | CLI 版本条目（`cli/v*`） |
 | `docs/` | 产品文档：方案上线指南，provider 开发指南与 API 参考 |
 
 ## 工作纪律
 
 - 改 provider 代码后跑 `go build ./...`、`go vet ./...`、`go test ./...`，三条全绿才收工。
 - 改 site 代码后跑 `npm test`、`npm run lint`、`npm run build`，三条全绿才收工。
+- 改 cli 代码后跑 `cargo test`、`cargo clippy --all-targets -- -D warnings`、`cargo fmt --check`，三条全绿才收工。
 - 发版：版本号改 `src/provider/internal/version`，CHANGELOG 加 `provider/v*` 一节，打 `provider/v*` 标签；三处一致。
 - site 发版：`src/site/package.json`、`src/site/CHANGELOG.md`、`site/v*` 标签三处一致；首次部署后证书绑定前不 apply `https_force`。
 - 密钥只经环境变量注入（`QTCLOUD_OSS_*`），不写进代码、不进镜像层、不进文档。
@@ -35,4 +39,4 @@ qtcloud-consult 仓的 AI 代理工作约定。
 
 - Conventional Commits，中文描述（如 `docs(provider): 补齐容器化与文档`）。
 - CHANGELOG 随发版同步：发版那一次提交里，`src/provider/CHANGELOG.md` 的条目与 tag 同步落地。
-- 不动 `src/lite`、`src/site` 与它们未推送的提交；不 push、不打 tag、不改版本号，除非用户明示。
+- 不动 `src/lite`、`src/site`、`src/cli` 与它们未推送的提交；不 push、不打 tag、不改版本号，除非用户明示。

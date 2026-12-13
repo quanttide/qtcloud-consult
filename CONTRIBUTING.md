@@ -30,6 +30,15 @@ npm run lint    # eslint
 npm run build   # tsc -b && vite build
 ```
 
+cli（`src/cli`）：
+
+```bash
+cargo test                              # 单测：清单解析与上架计划
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
+cargo install --path src/cli            # 装到本机，命令名 qtcloud-consult
+```
+
 ## 代码规范
 
 - **提交前必跑** provider 三条：`go build ./... && go vet ./... && go test ./...`，全绿才提交。
@@ -46,6 +55,8 @@ provider 发版四步，顺序固定：
 2. **加 CHANGELOG**：`src/provider/CHANGELOG.md` 新增一节，标题 `[provider/v<版本>]`，按 Keep a Changelog 写 Added/Changed/Fixed。
 3. **提交**：Conventional Commits 中文描述（如 `chore(provider): 版本 0.1.0-alpha.1`），CHANGELOG 与版本号在同一次提交里落地。
 4. **打 tag**：`provider/v<版本>`（如 `provider/v0.1.0-alpha.1`）——tag、CHANGELOG 条目、`internal/version` 三处必须一致。推送与打 tag 需用户明示。
+
+cli 发版三步：改 `src/cli/Cargo.toml` 的 `version`、`src/cli/CHANGELOG.md` 加一节 `v<版本>`、打 `cli/v<版本>` 标签（如 `cli/v0.1.0-alpha.1`）——三处一致。CLI 不发包仓库，装法是 `cargo install --path src/cli`。
 
 lite 发版沿用既有流程：改 `src/lite` 版本与 CHANGELOG，打 `lite/*` tag 触发部署。
 
