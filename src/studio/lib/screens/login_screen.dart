@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+
+import '../auth/session.dart';
+
+/// 登录页：账号密码换令牌，成功后由外壳切进台账。
+///
+/// 台账要登录才出——方案是数据面上的真东西，不登录不给。
+class LoginScreen extends StatefulWidget {
+  /// 构造登录页。
+  const LoginScreen({super.key, required this.auth, required this.onLoggedIn});
+
+  /// 身份云客户端。
+  final AuthClient auth;
+
+  /// 登录成功回调：带上 token，由外壳决定往哪走。
+  final ValueChanged<String> onLoggedIn;
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _username = TextEditingController();
+  final _password = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _username.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _login() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final token = await widget.auth.login(
+        username: _username.text.trim(),
+        password: _password.text,
+      );
+      if (!mounted) {
+        return;
+      }
+      widget.onLoggedIn(token);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e.toString());
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('量潮咨询云 Studio')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    '登录后查看方案台账',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text('方案放在数据面上，登录后按你的账号给。'),
+                  const SizedBox(height: 24),
+                  TextFormField(
+                    controller: _username,
+                    decoration: const InputDecoration(labelText: '用户名'),
+                    autofillHints: const [AutofillHints.username],
+                    validator: (value) =>
+                        (value ?? '').trim().isEmpty ? '用户名不能为空' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _password,
+                    decoration: const InputDecoration(labelText: '密码'),
+                    obscureText: true,
+                    autofillHints: const [AutofillHints.password],
+                    validator: (value) =>
+                        (value ?? '').isEmpty ? '密码不能为空' : null,
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      _error!,
+                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: _busy ? null : _login,
+                    child: Text(_busy ? '登录中…' : '登录'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

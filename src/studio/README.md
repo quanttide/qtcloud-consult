@@ -2,17 +2,18 @@
 
 量潮咨询云 Studio：咨询团队的**方案台账**。Flutter 客户端，读 provider 的 `GET /solutions`，按标题列出全部方案，点进一条看标识、摘要与 Markdown 正文。
 
-首版只读：provider 的写操作要身份云 Bearer，登录与编辑入口待接；这一版先把“看得全”做出来。
+接入账号系统：台账要登录才出——先账号密码换令牌，登录后看清单，请求带 `Authorization: Bearer`。写接口的编辑入口还没做。
 
 ## 运行
 
 ```bash
 flutter pub get
 flutter run -d chrome \
-  --dart-define=QTCLOUD_CONSULT_PROVIDER_URL=http://localhost:8080
+  --dart-define=QTCLOUD_CONSULT_PROVIDER_URL=http://localhost:8080 \
+  --dart-define=QTCLOUD_AUTH_BASE_URL=http://localhost:8081/qtcloud-auth
 ```
 
-缺 `QTCLOUD_CONSULT_PROVIDER_URL` 时页面提示怎么配，不静默白屏。
+缺 `QTCLOUD_CONSULT_PROVIDER_URL` 或 `QTCLOUD_AUTH_BASE_URL` 时页面提示怎么配，不静默白屏。
 
 ## 检查
 

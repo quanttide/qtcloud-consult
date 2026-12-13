@@ -19,20 +19,29 @@ class ProviderException implements Exception {
   String toString() => message;
 }
 
-/// 方案数据面客户端。读公开；写要身份云 Bearer，首版只接读。
+/// 方案数据面客户端。读公开；写要身份云 Bearer。
 class ProviderService {
   /// 构造客户端。
-  ProviderService({required this.baseUrl, http.Client? client})
+  ProviderService({required this.baseUrl, this.token, http.Client? client})
     : _client = client ?? http.Client();
 
   /// provider 基址。
   final String baseUrl;
 
+  /// 登录拿到的令牌；为空按匿名发，写接口会被 401 挡住。
+  final String? token;
+
   final http.Client _client;
+
+  /// 带令牌的请求头：没登录就不加，免得发一个假的 Bearer。
+  Map<String, String> get _headers =>
+      token == null || token!.isEmpty
+      ? const {}
+      : {'Authorization': 'Bearer $token'};
 
   /// 列方案：`GET /solutions`，服务端已按 `name` 排好。
   Future<List<Solution>> fetchSolutions() async {
-    final res = await _client.get(_uri('/solutions'));
+    final res = await _client.get(_uri('/solutions'), headers: _headers);
     if (res.statusCode != 200) {
       throw _error(res);
     }

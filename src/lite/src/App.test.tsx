@@ -1,7 +1,22 @@
 import { isSolution } from 'quanttide-consult'
 import '@testing-library/jest-dom/vitest'
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+// 清单页假设已登录：这里桩掉登录门，专测清单渲染
+vi.mock('react-quanttide-auth', () => ({
+  useAuth: () => ({
+    token: 'test-token',
+    info: { sub: 'u_test', username: 'tester', nickname: '测试员' },
+    infoError: null,
+    login: vi.fn(),
+    register: vi.fn(),
+    logout: vi.fn(),
+    reload: vi.fn(),
+  }),
+  AuthProvider: ({ children }: { children: React.ReactNode }) => children,
+}))
+
 import App from './App'
 import { solutions } from './solutions'
 

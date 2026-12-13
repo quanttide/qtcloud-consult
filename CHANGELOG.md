@@ -8,6 +8,8 @@
 
 ## [Unreleased]
 
+- **lite 与 studio 接入账号系统**（site 不接，按定位只做产品介绍）：lite 清单要登录才出（未登录只给登录卡，登录后顶部给账号与退出），依赖 `quanttide-auth` + `react-quanttide-auth`，身份云地址由 `VITE_QTCLOUD_AUTH_BASE_URL` 注入；studio 台账同样要登录（账号密码换令牌，请求带 Bearer，缺地址先给配置提示）。lite 发 `0.1.0-beta.5`、studio 发 `0.1.0-alpha.2`
+
 - **接入账号系统**：provider `0.1.0-alpha.3` 起写操作要带 `Authorization: Bearer`，服务端回查身份云 `/userinfo`；读公开。错误口径 `token_revoked` / `token_expired` / `authorization_required`（401）、`auth_upstream_unavailable`（502 不放行）。身份云地址由 `QTCLOUD_CONSULT_API_BASE_URL` 派生成 `<base>/qtcloud-auth`
 - **provider 接入 API 网关**：`api.quanttide.com/qtcloud-consult` 下七条路由（healthz、version、solutions 的读与增删改）已建并发布，回源到 FC 触发器；三层 curl 验过——无令牌写 401 业务 JSON、带令牌写 201、PUT 200、DELETE 200
 - **cli 发 `0.1.0-alpha.3`**：默认数据面改走生产网关，`--provider` 可指本地；`publish` 从共享凭据文件按身份云地址取令牌

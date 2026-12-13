@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v0.1.0-alpha.2
+
+- 接入账号系统：台账要登录才出。未登录先给登录页（账号密码换令牌），登录后进方案台账，请求带 `Authorization: Bearer`。
+- 身份云地址由构建期 `QTCLOUD_AUTH_BASE_URL` 注入；缺 provider 或身份云地址都先给配置提示，不静默白屏。
+- 登录失败照实显示服务端说法（`error_description` / `error`），不吞成「请重试」。
+
 ## [0.1.0-alpha.1] - 2026-12-14
 
 ### Added

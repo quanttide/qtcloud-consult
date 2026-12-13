@@ -39,6 +39,7 @@ qtcloud-consult 仓的 AI 代理工作约定。
 - site 发版：`src/site/package.json`、`src/site/CHANGELOG.md`、`site/v*` 标签三处一致；首次部署后证书绑定前不 apply `https_force`。
 - studio 发版：`src/studio/pubspec.yaml`、`src/studio/CHANGELOG.md`、`studio/v*` 标签三处一致；首次部署后证书绑定前不 apply `https_force`。
 - 密钥只经环境变量注入（`QTCLOUD_OSS_*`），不写进代码、不进镜像层、不进文档。
+- 登录：lite 与 studio 要接身份云（lite 用 `VITE_QTCLOUD_AUTH_BASE_URL`，studio 用 `QTCLOUD_AUTH_BASE_URL` 构建参数）；site 不接，它只做产品介绍。
 
 ## 提交纪律
 

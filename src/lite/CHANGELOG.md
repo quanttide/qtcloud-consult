@@ -6,6 +6,11 @@
 
 ---
 
+## v0.1.0-beta.5
+
+- 接入账号系统：清单要登录才出。未登录只给登录卡，不漏半屏内容；登录后顶部给账号与退出。
+- 依赖 `quanttide-auth` 与 `react-quanttide-auth`，`AuthProvider` 包在根上；身份云地址由构建期 `VITE_QTCLOUD_AUTH_BASE_URL` 注入（`deploy-lite.yml` 从 `vars.QTCLOUD_AUTH_BASE_URL` 取）。
+
 ## [Unreleased]
 
 ### Changed

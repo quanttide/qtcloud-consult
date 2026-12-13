@@ -1,5 +1,6 @@
 import { solutions, type Solution } from './solutions'
 import { Markdown } from './Markdown'
+import LoginGate from './components/LoginGate'
 import './App.css'
 
 function SolutionCard({ solution }: { solution: Solution }) {
@@ -25,11 +26,13 @@ export default function App() {
         </p>
       </header>
 
-      <div className="grid">
-        {solutions.map((solution) => (
-          <SolutionCard key={`${solution.name}/${solution.title}`} solution={solution} />
-        ))}
-      </div>
+      <LoginGate>
+        <div className="grid">
+          {solutions.map((solution) => (
+            <SolutionCard key={`${solution.name}/${solution.title}`} solution={solution} />
+          ))}
+        </div>
+      </LoginGate>
     </main>
   )
 }
