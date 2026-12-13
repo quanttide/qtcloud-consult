@@ -2,7 +2,7 @@
 //
 // 顺序固定，任何一段不合法都直接启动失败，不带病跑。环境变量前缀
 // QTCLOUD_CONSULT_；OSS 凭证沿用组织统一前缀 QTCLOUD_OSS_（与 qtcloud-data /
-// qtcloud-media 同名，一套密钥跨服务）。变量表见仓根 docs/user-guide/provider.md。
+// qtcloud-media 同名，一套密钥跨服务）。变量表见 src/provider/README.md。
 //
 // 持久化三段语义：STORE_DRIVER 选驱动，STORE_PATH 的含义随驱动变——
 // file 是本地文件路径，oss 是桶名；STORE_KEY 只在 oss 驱动下有意义。

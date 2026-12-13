@@ -7,13 +7,13 @@
 
 ## 目录
 
-- `docs` — 产品文档：用户指南、开发指南、API 参考
+- `docs` — 产品文档：方案上线指南、开发指南、API 参考
 - `src/lite` — 解决方案清单静态站（Vite + React）
 - `src/provider` — 解决方案清单数据面服务（Go，见其 [README](src/provider/README.md)）
 
 ## 文档
 
-- [用户指南](docs/user-guide/provider.md) — 怎么起、怎么配
+- [方案上线指南](docs/user-guide/solution.md) — 从咨询档案同步到 lite，打 tag 发版
 - [开发指南](docs/dev-guide/provider.md) — 目录落位、怎么加一个资源、服务边界
 - [API 参考](docs/api-references/provider.md) — 路由、字段、状态码与错误码
 

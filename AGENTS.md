@@ -18,7 +18,7 @@ qtcloud-consult 仓的 AI 代理工作约定。
 | [CHANGELOG.md](CHANGELOG.md) | 仓级变更记录 |
 | `src/provider/README.md` | provider 路由表、环境变量表、验证命令 |
 | `src/provider/CHANGELOG.md` | provider 版本条目（`provider/v*`） |
-| `docs/` | 产品文档：用户指南、开发指南、API 参考（按 scope 分文件，当前 `provider.md`） |
+| `docs/` | 产品文档：方案上线指南，provider 开发指南与 API 参考 |
 
 ## 工作纪律
 

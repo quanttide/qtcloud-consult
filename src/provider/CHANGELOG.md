@@ -12,7 +12,7 @@
 
 ### Changed
 
-- 文档上移到仓根 `docs/`：`user-guide/provider.md`、`dev-guide/provider.md`、`api-references/provider.md`
+- 文档上移到仓根 `docs/`：`dev-guide/provider.md`、`api-references/provider.md`
 
 ## [provider/v0.1.0-alpha.1] - 2026-12-11
 
