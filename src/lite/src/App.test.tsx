@@ -37,7 +37,7 @@ describe('解决方案清单', () => {
   it('AI 办公工作流正文写明计算与存储单元分工', () => {
     render(<App />)
 
-    const card = screen.getByText('AI 办公工作流解决方案').closest('article') as HTMLElement
+    const card = screen.getByText('量潮AI办公解决方案').closest('article') as HTMLElement
     expect(card).toHaveTextContent('WorkBuddy 作计算单元')
     expect(card).toHaveTextContent('腾讯文档作存储单元')
   })

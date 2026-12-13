@@ -17,6 +17,12 @@
 - 子方案命名统一为 `{parent}-{child}`，如 `devops-engineering-lifecycle-delivery`
 - 方案数据补充 `id`（UUID），依赖升级到 `quanttide-consult@0.1.0-alpha.4`，测试改用标准库 `isSolution` 校验
 
+## [0.1.0-beta.4] - 2026-12-13
+
+### Changed
+
+- 方案标题统一：`vibe-working` → 量潮AI办公解决方案，`vibe-coding` → 量潮AI编程解决方案
+
 ## [0.1.0-beta.3] - 2026-12-13
 
 ### Changed
