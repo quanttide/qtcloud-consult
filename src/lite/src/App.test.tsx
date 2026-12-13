@@ -55,7 +55,7 @@ describe('解决方案清单', () => {
     const names = solutions.map((solution) => solution.name)
     expect(new Set(names).size).toBe(names.length)
     expect(solutions.find((solution) => solution.title === '工程生命周期交付')).toMatchObject({
-      name: 'lifecycle-delivery',
+      name: 'devops-engineering-lifecycle-delivery',
       parent: 'devops-engineering',
     })
   })

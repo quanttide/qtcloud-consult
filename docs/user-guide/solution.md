@@ -16,7 +16,7 @@
 
 | 字段 | 说明 |
 |---|---|
-| `name` | 子方案唯一标识，取档案里的文件夹/文件名，如 `lifecycle-delivery` |
+| `name` | 子方案唯一标识，格式 `{parent}-{child}`，如 `software-engineering-collect` |
 | `parent` | 父方案，如 `devops-engineering`；顶层方案为空 |
 | `title` | 方案标题 |
 | `description` | 一句话摘要，取档案首段 |
@@ -26,7 +26,7 @@
 
 数据在 `src/lite/src/data/solutions.json`，`solutions` 数组加一条记录即可；`Solution` 类型来自标准库 `quanttide-consult`，字段不变时不用改 lite 代码。要加字段，先改标准库并发版，再升级 lite 依赖。
 
-每个方案对应档案里的一个文件夹或文件：`name` 是它自己的名字，`parent` 指回上一级。一个文件夹下可以有多条子方案。
+每个方案对应档案里的一个文件夹或文件：`name` 用 `{parent}-{child}`，`parent` 指回上一级。一个文件夹下可以有多条子方案。
 
 `content` 只写定位与顺序，不复制方法本体；需要引用档案时直接写 Markdown 链接。
 
