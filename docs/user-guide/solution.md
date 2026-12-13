@@ -1,12 +1,18 @@
 # 方案上线指南
 
-把咨询档案里的方案搬到 lite 清单站。这条流程是**手工同步 + 打 tag 发版**：lite 不在构建时读档案仓，也不经过 provider——方案数据抄进 `src/lite/src/data/solutions.json`，随 `lite/*` tag 构建进静态包，上传 OSS 后刷新 CDN。
+把咨询档案里的方案搬到数据面（provider），lite 在运行时从数据面取清单。这条流程是**档案摘录 + `publish` 上架**：改一条方案不再需要重发 lite。
+
+1. 在档案侧确认方向有稳定入口，把方案摘录成一条记录（字段见下）
+2. 记录进 `src/lite/src/data/solutions.json`（种子），或直接用 CLI 提交单条
+3. `qtcloud-consult publish src/lite/src/data/solutions.json` 推到数据面
+
+`src/lite/src/data/solutions.json` 只是种子与初次导入的输入；运行时的清单在数据面上。
 
 ## 边界
 
-- **档案是正本，lite 是清单**：方法本体留在咨询档案（quanttide-profile-of-consulting-management），lite 只存标题、描述与 Markdown 正文，正文按档案摘录。
+- **档案是正本，数据面是清单**：方法本体留在咨询档案（quanttide-profile-of-consulting-management），数据面只存标题、描述与 Markdown 正文，正文按档案摘录；lite 只负责显示。
 - **不从其它仓取事实源**：见 `CONTRIBUTING.md` 数据纪律第 3 条；构建时不拉档案仓，也不调 provider 接口。
-- **provider 是另一条数据面**：它提供 `/solutions` 接口，但 lite 不消费；本仓的 workflow 也只部署 lite。上线清单内容不需要动 provider。
+- **lite 消费 provider**：`GET /solutions` 是 lite 的唯一数据来源，读公开、写要令牌。
 
 ## 流程
 

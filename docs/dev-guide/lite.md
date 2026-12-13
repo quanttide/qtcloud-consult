@@ -4,9 +4,14 @@
 
 ## 数据
 
-- 清单在 `src/data/solutions.json`，类型 `Solution` 来自标准库 `quanttide-consult`（npm）
-- `src/solutions.ts` 只做「读文件 + 导出类型」，页面不各自读数据
-- 改清单 = 改 json + 重发 `lite/*` tag；lite 不调 provider，也不在构建时拉档案仓
+- 清单从 provider 取：`GET ${VITE_QTCLOUD_CONSULT_PROVIDER_URL}/solutions`（读接口公开，不带令牌）
+- `src/solutions.ts` 只管取与校验：回包不是数组、或任一条过不了标准库 `isSolution`，就整页报错，不半截渲染
+- `src/data/solutions.json` 是**种子**，不是运行数据：测试拿它当回包，`qtcloud-consult publish` 拿它做初次导入
+- 改一条方案 = 改数据面上的对象（`qtcloud-consult publish`），不用重发 lite；lite 发版只跟界面与逻辑走
+
+## 三态
+
+`App.tsx` 的清单区按 `loading / ready / error` 三态渲染：加载中给提示，失败照实显示状态码或解析原因并给「重取」，清单为空时说「数据面上还没有方案」。
 
 ## 登录门
 

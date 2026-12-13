@@ -8,6 +8,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **清单正本移到数据面**：lite `0.1.0-rc.1` 改从 `GET /solutions` 取，`data/solutions.json` 退为种子；provider `0.1.0-alpha.4` 补 CORS（lite/studio 与服务不同源）
+- site 与 studio 的 HTTPS 通了：`consult.cloud.quanttide.com`、`studio.consult.cloud.quanttide.com` 各签单域名证书（acme.sh + dns_ali，装了续期重绑钩子），`https_force` 已 apply，HTTP 301 跳 HTTPS
+
 - **新增产品文档站**：`docs/` 补 `myst.yml`、`README.md` 与 `CHANGELOG.md`，按用户指南 / 开发指南 / 参考三路组织；新增 `deploy-docs.yml` 与 `manifests/terraform/docs.tf`，推 `docs/*` tag 构建 MyST 并部署到 `docs.consult.cloud.quanttide.com`
 
 - studio 首发 `studio/v0.1.0-alpha.2` 部署成功（桶已上传）；但 `studio.consult.cloud.quanttide.com` 目前 http 502、https 未通，与 site 的 https 未通一并待查

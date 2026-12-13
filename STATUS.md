@@ -1,29 +1,30 @@
 # STATUS
 
 > 更新日期：2026-12-14
-> 最新 commit：ef03abd
+> 最新 commit：4ee7d02
 
 ## `src/provider`
 
-方案数据面（Go）：`/solutions` 增删改查，数据落 OSS 桶。
+方案数据面（Go）：`/solutions` 增删改查，数据落 OSS 桶；清单正本在这里。
 
-- 版本：`0.1.0-alpha.3`
+- 版本：`0.1.0-alpha.4`
 - 发布：`provider/v*` → Deploy Provider（镜像推 ACR → terraform apply → 回读版本）
 - 线上：`api.quanttide.com/qtcloud-consult`
 
 ## `src/cli`
 
-命令行（Rust）：`list` 看清单、`publish` 把 lite 清单推到数据面。
+命令行（Rust）：`list` 看清单、`publish` 把种子清单推到数据面。
 
-- 版本：`0.1.0-alpha.3`
-- 发布：`cli/v*` tag（不发包仓库，`cargo install --path src/cli`）
+- 版本：`0.1.0-alpha.4`
+- 发布：`cli/v*` → release-cli（版本门禁 → fmt/test/clippy → 五平台二进制 → GitHub Release 资产）
 - 线上：本机
 
 ## `src/lite`
 
 方案清单站（Vite + React），要登录才出清单。
 
-- 版本：`0.1.0-beta.5`
+- 版本：`0.1.0-rc.1`
+- 数据：运行时 `GET ${PROVIDER}/solutions`，不打包方案内容；`src/data/solutions.json` 只是种子
 - 发布：`lite/v*` → Deploy Lite（构建 → 桶 → CDN）
 - 线上：`lite.consult.cloud.quanttide.com`
 
@@ -33,7 +34,7 @@
 
 - 版本：`0.1.0-alpha.1`
 - 发布：`site/v*` → Deploy Site（terraform 建桶 / CDN / DNS → 构建上传 → 刷新 CDN）
-- 线上：`consult.cloud.quanttide.com`（http 200；https 未通，证书没绑）
+- 线上：`consult.cloud.quanttide.com`（https 200，HTTP 301 跳 HTTPS；证书 ZeroSSL，已装续期重绑钩子）
 
 ## `src/studio`
 
