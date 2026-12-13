@@ -8,6 +8,8 @@
 
 ## [Unreleased]
 
+- **新增 `src/studio` 方案台账**（Flutter）：读 provider `GET /solutions`，列标题、子方案 parent 与摘要，点进详情看标识、摘要与 Markdown 正文；加载 / 错误重试 / 空态三态齐全，provider 地址经 `--dart-define=QTCLOUD_CONSULT_PROVIDER_URL` 注入。同步接入 `studio/*` 部署链路（analyze / test / 版本一致 → terraform 只 apply 站点资源 → Flutter Web 构建上传 OSS → 刷新 CDN `studio.consult.cloud.quanttide.com`）
+
 - **新增 `src/cli` 命令行**（量潮咨询云命令行工具，Rust）：`list` 看数据面已上架方案，`publish` 把 lite 清单推到数据面（按 id 对表，新建 / 替换 / 跳过，重复跑无副作用，`--dry-run` 只算）；发 `cli/v0.1.0-alpha.1`
 - **provider 发 `0.1.0-alpha.2`**：模型接入标准库的调整单独发一个 alpha；`deploy-provider.yml` 加版本门禁（tag ↔ `internal/version` ↔ CHANGELOG），回读改成等 `/version` 报出本次版本（原先只等 `/healthz`，FC 换镜像的排水期会读到旧版本）
 - **数据上架 5 条**：用 CLI 把 lite 里定下来的五条方案（`vibe-working`、`vibe-coding`、`software-engineering` 与它的两个子方案）推到线上 provider，落桶 `qtcloud-consult-provider`

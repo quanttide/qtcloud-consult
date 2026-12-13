@@ -22,3 +22,13 @@ output "site_cdn_domain" {
   description = "对外展示站 site 的 CDN 加速域名"
   value       = alicloud_cdn_domain_new.site.domain_name
 }
+
+output "studio_bucket" {
+  description = "Studio Web 站点桶"
+  value       = alicloud_oss_bucket.studio.bucket
+}
+
+output "studio_cdn_domain" {
+  description = "Studio Web 的 CDN 加速域名"
+  value       = alicloud_cdn_domain_new.studio.domain_name
+}

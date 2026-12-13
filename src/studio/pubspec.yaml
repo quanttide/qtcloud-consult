@@ -1,0 +1,21 @@
+name: qtcloud_consult_studio
+description: "量潮咨询云 Studio：咨询团队的方案台账"
+publish_to: 'none'
+version: 0.1.0-alpha.1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  http: ^1.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
