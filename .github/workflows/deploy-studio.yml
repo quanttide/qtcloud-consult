@@ -10,8 +10,8 @@
 # 状态：与 provider / site workflow 共用 qtcloud-consult/provider.tfstate，
 # 各 workflow 只 -target 自己的资源，避免全量 apply 牵连对方。
 #
-# provider 地址：构建时 --dart-define 注入仓库变量 QTCLOUD_CONSULT_PROVIDER_URL；
-# 未设时部署版显示配置提示，不静默白屏。
+# 地址：构建时 --dart-define 注入仓库变量 QTCLOUD_CONSULT_PROVIDER_URL 与
+# QTCLOUD_AUTH_BASE_URL（台账要登录才出）；未设时部署版显示配置提示，不静默白屏。
 #
 # 证书：首次部署只建桶 / CDN / DNS；acme.sh 签发单域名证书并绑定 CDN 后，
 # 再单独 apply https_force（本 workflow 不含该资源）。
@@ -110,7 +110,8 @@ jobs:
         working-directory: src/studio
         run: |
           flutter build web --release \
-            --dart-define=QTCLOUD_CONSULT_PROVIDER_URL=${{ vars.QTCLOUD_CONSULT_PROVIDER_URL }}
+            --dart-define=QTCLOUD_CONSULT_PROVIDER_URL=${{ vars.QTCLOUD_CONSULT_PROVIDER_URL }} \
+            --dart-define=QTCLOUD_AUTH_BASE_URL=${{ vars.QTCLOUD_AUTH_BASE_URL }}
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
