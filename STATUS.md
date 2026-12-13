@@ -44,6 +44,14 @@
 - 发布：`studio/v*` → Deploy Studio（terraform studio 资源 → `flutter build web` → 桶 → CDN）
 - 线上：`studio.consult.cloud.quanttide.com`（http / https 均 200，HTTP 301 跳 HTTPS；证书 ZeroSSL，有效至 2027-03-13）
 
+## `tests`
+
+跨组件验收测试（Go）：lite 种子 → CLI publish → provider 存取 → CLI list。
+
+- 版本：`0.1.0-alpha.1`
+- 发布：`tests/v*` → Tests（版本一致 → go test）
+- 线上：本机
+
 ## `docs`
 
 产品文档（MyST）。

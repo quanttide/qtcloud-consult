@@ -8,6 +8,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **新增 tests/ 跨组件验收测试**：lite 种子 → CLI `publish` → provider 存取 → CLI `list`，覆盖认证、校验、`parent` 过滤、整条替换、删除与重启后仍在；配 `tests/VERSION`、`tests/CHANGELOG.md` 与 `tests/v0.1.0-alpha.1` 标签。
+
 ### Changed
 
 - **lite 构建期变量去掉 `VITE_` 前缀**（仓库约定）：`QTCLOUD_CONSULT_PROVIDER_URL` / `QTCLOUD_AUTH_BASE_URL`，由 `vite.config.ts` 的 `injectEnv` 映射，正式构建缺项即失败——`0.1.0-rc.2`
