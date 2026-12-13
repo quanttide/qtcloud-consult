@@ -8,6 +8,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 代码与数据分离：方向与方案数据移到 `src/data/solutions.json`，`solutions.ts` 只留类型与带类型的导出
+
 ## [0.1.0-beta.2] - 2026-12-10
 
 ### Added

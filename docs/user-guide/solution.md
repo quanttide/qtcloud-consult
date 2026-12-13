@@ -1,6 +1,6 @@
 # 方案上线指南
 
-把咨询档案里的方案搬到 lite 清单站。这条流程是**手工同步 + 打 tag 发版**：lite 不在构建时读档案仓，也不经过 provider——方案数据抄进 `src/lite/src/solutions.ts`，随 `lite/*` tag 构建进静态包，上传 OSS 后刷新 CDN。
+把咨询档案里的方案搬到 lite 清单站。这条流程是**手工同步 + 打 tag 发版**：lite 不在构建时读档案仓，也不经过 provider——方案数据抄进 `src/lite/src/data/solutions.json`，随 `lite/*` tag 构建进静态包，上传 OSS 后刷新 CDN。
 
 ## 边界
 
@@ -25,11 +25,11 @@
 
 ### 2. 改数据
 
-`src/lite/src/solutions.ts` 改三处：
+数据在 `src/lite/src/data/solutions.json`，类型在 `src/lite/src/solutions.ts`：
 
-1. `Direction` 联合类型加方向键；
-2. `directions` 加 `{ key, label, note }`，数组顺序即页面顺序；
-3. `solutions` 加条目：`name`、`direction`、`status`、`summary`、`steps`、`source`、`sourceLabel`。
+1. `solutions.ts` 的 `Direction` 联合类型加方向键；
+2. `data/solutions.json` 的 `directions` 加 `{ key, label, note }`，数组顺序即页面顺序；
+3. 同文件的 `solutions` 加条目：`name`、`direction`、`status`、`summary`、`steps`、`source`、`sourceLabel`。
 
 `steps` 只写定位与顺序，不复制方法本体；`summary` 取档案首段一句话；`source` 用档案仓的 `blob/main/...` 地址。
 

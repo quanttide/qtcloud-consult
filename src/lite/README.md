@@ -28,9 +28,10 @@ npm run build   # tsc -b && vite build
 
 ```
 src/
-├── solutions.ts   # 方向与方案数据（状态、步骤、事实源）
-├── App.tsx        # 方向分组展示 + 状态
-└── App.test.tsx   # 方向顺序、状态计数、分工口径断言
+├── data/solutions.json   # 方向与方案数据（状态、步骤、事实源）
+├── solutions.ts          # 数据契约与读取入口（类型 + 带类型的导出）
+├── App.tsx               # 方向分组展示 + 状态
+└── App.test.tsx          # 方向顺序、状态计数、分工口径断言
 ```
 
 ## 许可
