@@ -1,13 +1,21 @@
 # 量潮咨询云文档
 
-qtcloud-consult 的产品文档。
+qtcloud-consult 的产品文档：五个组件各干什么、怎么用、怎么改。
 
-## 指南
+## 指南（给用的人）
 
 - [方案上线指南](user-guide/solution.md) — 从咨询档案同步到 lite，打 tag 发版
+- [命令行用法](user-guide/cli.md) — `list` 看清单，`publish` 把 lite 清单推到数据面
 
-## provider
+## 开发指南（给改的人）
 
-- **provider**（`src/provider`）——解决方案清单的数据面服务（Go）
-  - [开发指南](dev-guide/provider.md) — 目录落位、怎么加一个资源、服务边界
-  - [API 参考](api-references/provider.md) — 路由、字段、状态码与错误码
+- [总览](dev-guide/index.md) — 五个组件、字段口径与认证分界
+- [provider](dev-guide/provider.md) — 目录落位、怎么加一个资源、认证与存储
+- [cli](dev-guide/cli.md) — CLI 分层、上架计划怎么算、发版与二进制矩阵
+- [lite](dev-guide/lite.md) — 数据来源与登录门
+- [studio](dev-guide/studio.md) — Flutter 结构、构建参数与测试
+- [site](dev-guide/site.md) — 定位与不接登录的理由
+
+## 参考
+
+- [API 参考（provider）](api-references/provider.md) — 路由、字段、状态码与错误码

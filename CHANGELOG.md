@@ -8,6 +8,9 @@
 
 ## [Unreleased]
 
+- **`docs/` 按惯例补齐**：`docs/index.md` 作总览（指南 / 开发指南 / 参考三路），`docs/dev-guide/` 加总览与 cli、lite、studio、site 四页（provider 那页原有），`docs/user-guide/` 加命令行用法
+- **cli 发版接上惯例**：新增 `.github/workflows/release-cli.yml`（版本门禁 → fmt/test/clippy → 五平台二进制 → GitHub Release 资产），README 补下载表；版本升 `0.1.0-alpha.4`
+
 - **lite 与 studio 接入账号系统**（site 不接，按定位只做产品介绍）：lite 清单要登录才出（未登录只给登录卡，登录后顶部给账号与退出），依赖 `quanttide-auth` + `react-quanttide-auth`，身份云地址由 `VITE_QTCLOUD_AUTH_BASE_URL` 注入；studio 台账同样要登录（账号密码换令牌，请求带 Bearer，缺地址先给配置提示）。lite 发 `0.1.0-beta.5`、studio 发 `0.1.0-alpha.2`
 
 - **接入账号系统**：provider `0.1.0-alpha.3` 起写操作要带 `Authorization: Bearer`，服务端回查身份云 `/userinfo`；读公开。错误口径 `token_revoked` / `token_expired` / `authorization_required`（401）、`auth_upstream_unavailable`（502 不放行）。身份云地址由 `QTCLOUD_CONSULT_API_BASE_URL` 派生成 `<base>/qtcloud-auth`

@@ -4,9 +4,23 @@
 
 ## 安装
 
+### 方式一：从源码装
+
 ```bash
 cargo install --path src/cli
 ```
+
+### 方式二：下载预编译二进制
+
+从 [GitHub Releases](https://github.com/quanttide/qtcloud-consult/releases) 下载对应平台的压缩包：
+
+| 平台 | 架构 | 文件 |
+|------|------|------|
+| Linux | x86_64 | `qtcloud-consult-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux | ARM64 | `qtcloud-consult-aarch64-unknown-linux-gnu.tar.gz` |
+| macOS | Intel | `qtcloud-consult-x86_64-apple-darwin.tar.gz` |
+| macOS | Apple Silicon | `qtcloud-consult-aarch64-apple-darwin.tar.gz` |
+| Windows | x86_64 | `qtcloud-consult-x86_64-pc-windows-msvc.tar.gz` |
 
 ## 用法
 
