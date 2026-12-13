@@ -51,10 +51,26 @@ jobs:
         working-directory: src/provider
         run: go test ./... -count=1
 
+  version-gate:
+    name: Version & CHANGELOG
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # tag、internal/version、CHANGELOG 三处对不上就别发：线上 /version 查不出自己是谁最麻烦
+      - name: Check tag / version / CHANGELOG agree
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${RELEASE_TAG#provider/v}"
+          test -n "$VERSION" || { echo "expected provider/vX.Y.Z, got $RELEASE_TAG" >&2; exit 1; }
+          grep -Fq "var Version = \"$VERSION\"" src/provider/internal/version/version.go
+          grep -Fq "## [provider/v$VERSION]" src/provider/CHANGELOG.md
+
   build-image:
     name: Build & Push Image
     runs-on: ubuntu-latest
-    needs: quality-gate
+    needs: [quality-gate, version-gate]
     steps:
       - name: Checkout
         uses: actions/checkout@v4

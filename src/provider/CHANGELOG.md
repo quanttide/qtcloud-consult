@@ -14,6 +14,16 @@
 
 - 文档上移到仓根 `docs/`：`dev-guide/provider.md`、`api-references/provider.md`
 
+## [provider/v0.1.0-alpha.2] - 2026-12-13
+
+### Changed
+
+- `Solution` 改为标准库 `quanttide-consult-toolkit` 的 Go 包（`v0.1.0-beta.1`）类型别名，字段为 `id` / `name` / `parent` / `title` / `description` / `content`；去掉 `direction`、`status`、`summary`、`steps`、`source`、`sourceLabel` 与服务端 `createdAt`/`updatedAt`
+- `id` 改 UUID：客户端可自带，不提交时服务端生成 v4
+- 列表过滤从 `?direction=` 改为 `?parent=`，按 `name` 排序
+- 校验直接调标准库 `Validate`：`id` 不是 UUID、`name`/`title`/`content` 为空、子方案名没带父前缀，一律 400 `invalid_solution`；PUT 时 body 的 `id` 与路径不一致 400 `invalid_id`；POST 同 id 409 `conflict`
+- 启动加载时逐条跑 `Validate`，落盘里有一条不合约就不启动
+
 ## [provider/v0.1.0-alpha.1] - 2026-12-11
 
 ### Added
