@@ -23,7 +23,7 @@
 
 ### 2. 改数据
 
-数据在 `src/lite/src/data/solutions.json`，`solutions` 数组加一条记录即可；字段结构不变时不用改 `src/lite/src/solutions.ts` 里的类型。
+数据在 `src/lite/src/data/solutions.json`，`solutions` 数组加一条记录即可；`Solution` 类型来自标准库 `quanttide-consult`，字段不变时不用改 lite 代码。要加字段，先改标准库并发版，再升级 lite 依赖。
 
 `content` 只写定位与顺序，不复制方法本体；需要引用档案时直接写 Markdown 链接。
 
