@@ -17,6 +17,12 @@
 - 子方案命名统一为 `{parent}-{child}`，如 `devops-engineering-lifecycle-delivery`
 - 方案数据补充 `id`（UUID），依赖升级到 `quanttide-consult@0.1.0-alpha.4`，测试改用标准库 `isSolution` 校验
 
+## [0.1.0-beta.3] - 2026-12-13
+
+### Changed
+
+- 上架清单收敛为 `vibe-working`、`vibe-coding`、`software-engineering` 三个父方案与 `software-engineering` 的两个子方案（问题收集、整理），其余方向暂不上架
+
 ## [0.1.0-beta.2] - 2026-12-10
 
 ### Added
