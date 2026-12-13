@@ -47,6 +47,22 @@ go run ./cmd/server                                # 起服务（file 驱动）
 
 provider 地址经仓库变量 `QTCLOUD_CONSULT_PROVIDER_URL` 在构建时注入；首次部署同样只建桶 / CDN / DNS。
 
+## provider 地址
+
+生产走 API 网关（传统网关组 `qtcloud`，路由手动配置，不在 terraform state 里）：
+
+```text
+GET    https://api.quanttide.com/qtcloud-consult/healthz
+GET    https://api.quanttide.com/qtcloud-consult/version
+GET    https://api.quanttide.com/qtcloud-consult/solutions
+POST   https://api.quanttide.com/qtcloud-consult/solutions
+GET    https://api.quanttide.com/qtcloud-consult/solutions/{id}
+PUT    https://api.quanttide.com/qtcloud-consult/solutions/{id}
+DELETE https://api.quanttide.com/qtcloud-consult/solutions/{id}
+```
+
+读公开、写要认证。网关清单记在 `manifests/terraform/outputs.tf` 的 `apigateway_apis`（审计用）；改路由走 `aliyun cloudapi`，`terraform apply` 不会带上它。
+
 ## provider 部署
 
 推 `provider/v<版本>` 标签触发 [deploy-provider.yml](.github/workflows/deploy-provider.yml)：质量门禁 → 镜像推 ACR（tag `<版本>-<短commit>`）→ terraform 只 apply provider 资源 → 回读 `/healthz`、`/version`。

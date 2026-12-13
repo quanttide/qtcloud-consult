@@ -8,6 +8,10 @@
 
 ## [Unreleased]
 
+- **接入账号系统**：provider `0.1.0-alpha.3` 起写操作要带 `Authorization: Bearer`，服务端回查身份云 `/userinfo`；读公开。错误口径 `token_revoked` / `token_expired` / `authorization_required`（401）、`auth_upstream_unavailable`（502 不放行）。身份云地址由 `QTCLOUD_CONSULT_API_BASE_URL` 派生成 `<base>/qtcloud-auth`
+- **provider 接入 API 网关**：`api.quanttide.com/qtcloud-consult` 下七条路由（healthz、version、solutions 的读与增删改）已建并发布，回源到 FC 触发器；三层 curl 验过——无令牌写 401 业务 JSON、带令牌写 201、PUT 200、DELETE 200
+- **cli 发 `0.1.0-alpha.3`**：默认数据面改走生产网关，`--provider` 可指本地；`publish` 从共享凭据文件按身份云地址取令牌
+
 - **新增 `src/studio` 方案台账**（Flutter）：读 provider `GET /solutions`，列标题、子方案 parent 与摘要，点进详情看标识、摘要与 Markdown 正文；加载 / 错误重试 / 空态三态齐全，provider 地址经 `--dart-define=QTCLOUD_CONSULT_PROVIDER_URL` 注入。同步接入 `studio/*` 部署链路（analyze / test / 版本一致 → terraform 只 apply 站点资源 → Flutter Web 构建上传 OSS → 刷新 CDN `studio.consult.cloud.quanttide.com`）
 
 - **新增 `src/cli` 命令行**（量潮咨询云命令行工具，Rust）：`list` 看数据面已上架方案，`publish` 把 lite 清单推到数据面（按 id 对表，新建 / 替换 / 跳过，重复跑无副作用，`--dry-run` 只算）；发 `cli/v0.1.0-alpha.1`

@@ -10,8 +10,8 @@ pub mod plan;
 
 use thiserror::Error;
 
-/// 数据面地址：不给就用本地默认端口，与 provider 的默认监听一致。
-pub const DEFAULT_PROVIDER_URL: &str = "http://localhost:8080";
+/// 数据面地址：默认走生产网关，本地开发用 `--provider http://localhost:8080` 改。
+pub const DEFAULT_PROVIDER_URL: &str = "https://api.quanttide.com/qtcloud-consult";
 
 #[derive(Debug, Error)]
 pub enum Error {

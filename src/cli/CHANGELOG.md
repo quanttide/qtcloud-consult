@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v0.1.0-alpha.3
+
+- 默认数据面改成生产网关 `https://api.quanttide.com/qtcloud-consult`（与 qtcloud-read 一致）；本地开发用 `--provider http://localhost:8080` 覆盖。
+- 网关侧七条路由已建并发布：`GET /healthz`、`GET /version`、`GET|POST /solutions`、`GET|PUT|DELETE /solutions/{id}`。
+
 ## v0.1.0-alpha.2
 
 - `publish` 要登录：写操作带 `Authorization: Bearer <令牌>`，令牌从身份云的共享凭据文件按地址取（`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改）；取不到令牌直接报错，不发注定 401 的请求。

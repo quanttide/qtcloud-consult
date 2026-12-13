@@ -21,7 +21,7 @@ qtcloud-consult publish src/lite/src/data/solutions.json --dry-run
 qtcloud-consult publish src/lite/src/data/solutions.json
 ```
 
-数据面地址用 `--provider` 或 `QTCLOUD_CONSULT_PROVIDER_URL` 改，默认 `http://localhost:8080`（与 provider 的默认监听一致）。
+数据面地址用 `--provider` 或 `QTCLOUD_CONSULT_PROVIDER_URL` 改；默认走生产网关 `https://api.quanttide.com/qtcloud-consult`，本地开发指 `http://localhost:8080`。
 
 ## 登录
 
