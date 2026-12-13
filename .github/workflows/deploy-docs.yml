@@ -108,6 +108,17 @@ jobs:
           access-key-id: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
           access-key-secret: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
 
+      # OSS 网站托管默认不把 /a/b 回落到 /a/b/index.html；MyST 的链接是
+      # 无扩展名的目录路径，这里用 ossutil v2 的 API 补上 SupportSubDir。
+      - name: Enable subdirectory index
+        run: |
+          curl -sSL -o /tmp/ossutil2.zip https://gosspublic.alicdn.com/ossutil/v2/2.2.1/ossutil-2.2.1-linux-amd64.zip
+          unzip -q /tmp/ossutil2.zip -d /tmp/ossutil2
+          /tmp/ossutil2/ossutil-2.2.1-linux-amd64/ossutil api put-bucket-website \
+            --bucket "$OSS_BUCKET" --region "$TF_VAR_region" --endpoint "$OSS_ENDPOINT" \
+            --website-configuration '{"IndexDocument":{"Suffix":"index.html","SupportSubDir":true,"Type":"0"},"ErrorDocument":{"Key":"404.html"}}' \
+            -i "$ALIYUN_ACCESS_KEY_ID" -k "$ALIYUN_ACCESS_KEY_SECRET"
+
       # 页面短缓存；_assets/ 文件名带哈希，长缓存；入口文件 no-cache
       - name: Upload pages
         run: ossutil cp docs/_build/html/ oss://${{ env.OSS_BUCKET }}/ -r -f --meta "Cache-Control:public,max-age=300"
