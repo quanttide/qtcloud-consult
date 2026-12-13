@@ -16,7 +16,7 @@
 | PUT | `/solutions/{id}` | 整条替换（保留 id/createdAt，刷新 updatedAt） | 200 |
 | DELETE | `/solutions/{id}` | 删除 | 200 |
 
-错误统一形状：`{"error":{"code","message"}}`。字段与状态码明细见 `docs/api-references.md`。
+错误统一形状：`{"error":{"code","message"}}`。字段与状态码明细见仓根 [API 参考](../../docs/api-references/provider.md)。
 
 ## 目录结构
 

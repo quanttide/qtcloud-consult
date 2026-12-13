@@ -8,5 +8,6 @@
 
 ## [Unreleased]
 
+- provider 文档上移到仓根 `docs/`：用户指南、开发指南、API 参考按 scope 分文件
 - 初始化：qtcloud-consult 仓骨架与 src/lite 解决方案清单
 - src/lite 上架 DevOps 工程方案

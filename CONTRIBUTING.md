@@ -33,7 +33,7 @@ npm run build   # tsc -b && vite build
 ## 代码规范
 
 - **提交前必跑** provider 三条：`go build ./... && go vet ./... && go test ./...`，全绿才提交。
-- 分层单向：HTTP 只在 `internal/api`，持久化只经 `internal/store`，配置只经 `internal/config`；新写法先对照 `src/provider/docs/dev-guide.md` 的「怎么加一个资源」。
+- 分层单向：HTTP 只在 `internal/api`，持久化只经 `internal/store`，配置只经 `internal/config`；新写法先对照 `docs/dev-guide/provider.md` 的「怎么加一个资源」。
 - 响应只有一个出口（`WriteJSON`/`WriteError`），错误只有一种形状 `{"error":{"code","message"}}`。
 - 密钥只经环境变量（`QTCLOUD_OSS_*`）注入：不写进代码、不进镜像层、不进文档；文档里用 `<桶>`、`<域名>`、`<密钥>` 占位。
 - 文档不写真实账号、密钥、桶名、域名。

@@ -51,4 +51,4 @@ cd src/provider
 go build ./... && go vet ./... && go test ./...
 ```
 
-三条全绿（见 `CONTRIBUTING.md` 的代码规范与数据纪律）再提交。
+三条全绿（见仓根 `CONTRIBUTING.md` 的代码规范与数据纪律）再提交。
