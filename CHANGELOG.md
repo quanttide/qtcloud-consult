@@ -14,6 +14,7 @@
 
 ### Changed
 
+- **lite `0.1.0-rc.3`**：`quanttide-auth` 升 `0.1.1-alpha.1`（该包不再读 `VITE_` 前缀变量），产物里 `VITE_` 零命中；用 `overrides` 锁同一份，避免 `react-quanttide-auth` 嵌套装回旧版
 - **lite 构建期变量去掉 `VITE_` 前缀**（仓库约定）：`QTCLOUD_CONSULT_PROVIDER_URL` / `QTCLOUD_AUTH_BASE_URL`，由 `vite.config.ts` 的 `injectEnv` 映射，正式构建缺项即失败——`0.1.0-rc.2`
 - **清单正本移到数据面**：lite `0.1.0-rc.1` 改从 `GET /solutions` 取，`data/solutions.json` 退为种子；provider `0.1.0-alpha.4` 补 CORS（lite/studio 与服务不同源）
 - site 与 studio 的 HTTPS 通了：`consult.cloud.quanttide.com`、`studio.consult.cloud.quanttide.com` 各签单域名证书（acme.sh + dns_ali，装了续期重绑钩子），`https_force` 已 apply，HTTP 301 跳 HTTPS
