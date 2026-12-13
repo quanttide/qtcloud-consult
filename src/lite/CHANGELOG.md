@@ -13,6 +13,7 @@
 - 代码与数据分离：方向与方案数据移到 `src/data/solutions.json`，`solutions.ts` 只留类型与带类型的导出
 - 方案数据改为 `name` / `title` / `description` / `content`，移除 `directions`、`status`、`source`、`sourceLabel`，步骤合并为 Markdown 正文
 - `Solution` 类型改为从标准库 `quanttide-consult@0.1.0-alpha.1` 引入
+- 方案数据改为子方案模型：`name` 取子方案唯一标识，新增 `parent` 指回父方案（升级到 `quanttide-consult@0.1.0-alpha.2`）
 
 ## [0.1.0-beta.2] - 2026-12-10
 

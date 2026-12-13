@@ -39,9 +39,24 @@ describe('解决方案清单', () => {
     expect(card).toHaveTextContent('腾讯文档是存储单元')
   })
 
-  it('数据字段只剩 name / title / description / content', () => {
+  it('数据字段为 name / parent / title / description / content', () => {
     for (const solution of solutions) {
-      expect(Object.keys(solution).sort()).toEqual(['content', 'description', 'name', 'title'])
+      expect(Object.keys(solution).sort()).toEqual([
+        'content',
+        'description',
+        'name',
+        'parent',
+        'title',
+      ])
     }
+  })
+
+  it('子方案各有唯一 name，并指回父方案', () => {
+    const names = solutions.map((solution) => solution.name)
+    expect(new Set(names).size).toBe(names.length)
+    expect(solutions.find((solution) => solution.title === '工程生命周期交付')).toMatchObject({
+      name: 'lifecycle-delivery',
+      parent: 'devops-engineering',
+    })
   })
 })
