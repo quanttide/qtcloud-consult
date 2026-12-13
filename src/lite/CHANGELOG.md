@@ -6,6 +6,15 @@
 
 ---
 
+## [0.1.0-rc.1] - 2026-12-14
+
+### Changed
+
+- **清单从 provider 取，不再打包进构建**：`src/solutions.ts` 改成 `GET ${VITE_QTCLOUD_CONSULT_PROVIDER_URL}/solutions`，逐条过标准库 `isSolution`；`data/solutions.json` 退为种子（只给测试与 `qtcloud-consult publish` 当初次导入）。
+- 清单区补三态：加载中、失败（照实显示状态码或解析原因，带「重取」）、空清单。
+- 构建期注入 `VITE_QTCLOUD_CONSULT_PROVIDER_URL`（取自仓库变量 `QTCLOUD_CONSULT_PROVIDER_URL`）。
+- 改一条方案不再需要重发 lite；lite 发版只跟界面与逻辑走。
+
 ## v0.1.0-beta.5
 
 - 接入账号系统：清单要登录才出。未登录只给登录卡，不漏半屏内容；登录后顶部给账号与退出。

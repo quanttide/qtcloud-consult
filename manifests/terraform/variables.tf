@@ -39,6 +39,12 @@ variable "oss_studio_bucket" {
   default     = "qtcloud-consult-studio"
 }
 
+variable "oss_docs_bucket" {
+  description = "产品文档站桶名（OSS 全局唯一；可覆盖，默认 qtcloud-consult-docs）"
+  type        = string
+  default     = "qtcloud-consult-docs"
+}
+
 variable "oss_endpoint" {
   description = "provider 运行时 OSS 接入点（FC 环境变量 QTCLOUD_OSS_ENDPOINT）"
   type        = string

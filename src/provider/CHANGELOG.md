@@ -14,6 +14,10 @@
 
 - 文档上移到仓根 `docs/`：`dev-guide/provider.md`、`api-references/provider.md`
 
+## [provider/v0.1.0-alpha.4] - 2026-12-14
+
+- 新增 CORS 中间件：`Access-Control-Allow-Origin: *`、放行 `Content-Type` 与 `Authorization`，OPTIONS 预检回 204。lite 与 studio 和服务不同源，前端直接 fetch 需要它。
+
 ## [provider/v0.1.0-alpha.3] - 2026-12-14
 
 ### Added

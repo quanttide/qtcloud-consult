@@ -10,7 +10,7 @@
 
 ## 目录
 
-- `docs` — 产品文档：方案上线指南、开发指南、API 参考
+- `docs` — 产品文档（MyST）：方案上线指南、开发指南、API 参考，线上 [docs.consult.cloud.quanttide.com](https://docs.consult.cloud.quanttide.com)
 - `src/site` — 产品站（Vite + React，见其 [README](src/site/README.md)）
 - `src/cli` — 命令行工具（Rust，见其 [README](src/cli/README.md)）
 - `src/lite` — 解决方案清单静态站（Vite + React）
@@ -22,9 +22,16 @@
 
 - [文档总览](docs/index.md) — 五个组件各干什么、怎么用、怎么改
 - [方案上线指南](docs/user-guide/solution.md) — 从咨询档案同步到 lite，打 tag 发版
-- [命令行用法](docs/user-guide/cli.md) — `list` / `publish`
 - [开发指南总览](docs/dev-guide/index.md) — 五个组件、字段口径与认证分界
 - [API 参考](docs/api-references/provider.md) — 路由、字段、状态码与错误码
+- [命令行用法](docs/api-references/cli.md) — `list` / `publish`
+- [在线文档](https://docs.consult.cloud.quanttide.com) — 同一份文档的 MyST 站点
+
+## docs 部署
+
+推 `docs/v<版本>` 标签触发 [deploy-docs.yml](.github/workflows/deploy-docs.yml)：`myst build --html` → terraform 只 apply docs 资源（桶 `qtcloud-consult-docs`、CDN、DNS）→ 上传 OSS → 刷新 CDN `docs.consult.cloud.quanttide.com`。
+
+首次部署同样只建桶 / CDN / DNS；证书绑定后再单独 apply `https_force`。
 
 ## provider 命令
 

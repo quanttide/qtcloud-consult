@@ -5,7 +5,6 @@ qtcloud-consult 的产品文档：五个组件各干什么、怎么用、怎么�
 ## 指南（给用的人）
 
 - [方案上线指南](user-guide/solution.md) — 从咨询档案同步到 lite，打 tag 发版
-- [命令行用法](user-guide/cli.md) — `list` 看清单，`publish` 把 lite 清单推到数据面
 
 ## 开发指南（给改的人）
 
@@ -19,3 +18,4 @@ qtcloud-consult 的产品文档：五个组件各干什么、怎么用、怎么�
 ## 参考
 
 - [API 参考（provider）](api-references/provider.md) — 路由、字段、状态码与错误码
+- [命令行用法](api-references/cli.md) — `list` 看清单，`publish` 把 lite 清单推到数据面

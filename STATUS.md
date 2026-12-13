@@ -42,3 +42,11 @@
 - 版本：`0.1.0-alpha.2`
 - 发布：`studio/v*` → Deploy Studio（terraform studio 资源 → `flutter build web` → 桶 → CDN）
 - 线上：`studio.consult.cloud.quanttide.com`（首发已传桶；域名 http 502、https 未通，待查私有回源授权与证书）
+
+## `docs`
+
+产品文档（MyST）。
+
+- 版本：`0.1.0-alpha.1`
+- 发布：`docs/v*` → Deploy Docs（`myst build --html` → terraform docs 资源 → 桶 → CDN）
+- 线上：`docs.consult.cloud.quanttide.com`

@@ -1,9 +1,9 @@
 import { isSolution } from 'quanttide-consult'
 import '@testing-library/jest-dom/vitest'
-import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// 清单页假设已登录：这里桩掉登录门，专测清单渲染
+// 清单页假设已登录：这里桩掉登录门，专测清单加载与渲染
 vi.mock('react-quanttide-auth', () => ({
   useAuth: () => ({
     token: 'test-token',
@@ -18,29 +18,95 @@ vi.mock('react-quanttide-auth', () => ({
 }))
 
 import App from './App'
-import { solutions } from './solutions'
+// 种子数据只给测试当接口回包：线上清单从 provider 取，不走这份文件
+import seed from './data/solutions.json'
+
+const solutions = seed.solutions
+
+/** 把 fetch 换成固定回包；status 与 body 分开给，测失败态用。 */
+function mockFetch(status = 200, body: unknown = solutions) {
+  const fn = vi.fn(async (input: RequestInfo | URL) => {
+    void input // 回包固定，调用地址与次数才是被测对象
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  })
+  vi.stubGlobal('fetch', fn)
+  return fn
+}
+
+beforeEach(() => {
+  vi.stubEnv('VITE_QTCLOUD_CONSULT_PROVIDER_URL', 'https://api.example.com/qtcloud-consult')
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
 
 describe('解决方案清单', () => {
-  it('五个方案按数据顺序展开', () => {
+  it('向 provider 的 /solutions 取清单', async () => {
+    const fetchMock = mockFetch()
     render(<App />)
 
-    const headings = screen.getAllByRole('heading', { level: 2 })
-    expect(headings.map((h) => h.textContent)).toEqual(solutions.map((s) => s.title))
-    expect(solutions).toHaveLength(5)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.example.com/qtcloud-consult/solutions')
   })
 
-  it('每张卡片都有描述与 Markdown 正文', () => {
+  it('取到后五个方案按接口顺序展开', async () => {
+    mockFetch()
     render(<App />)
 
+    await waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5))
+    const headings = screen.getAllByRole('heading', { level: 2 })
+    expect(headings.map((h) => h.textContent)).toEqual(solutions.map((s) => s.title))
+  })
+
+  it('加载中给出提示', () => {
+    // 永不 resolve 的 fetch：停在加载态
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    render(<App />)
+
+    expect(screen.getByText('清单加载中…')).toBeInTheDocument()
+  })
+
+  it('接口失败照实显示状态码，可重取', async () => {
+    mockFetch(502, { code: 'upstream' })
+    render(<App />)
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('取清单失败：接口返回 502')
+
+    mockFetch()
+    within(alert).getByRole('button', { name: '重取' }).click()
+    await waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5))
+  })
+
+  it('接口回的不是方案结构时报错，不半截渲染', async () => {
+    mockFetch(200, [{ id: 'x' }])
+    render(<App />)
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('1 条不符合方案结构')
+  })
+
+  it('每张卡片都有描述与 Markdown 正文', async () => {
+    mockFetch()
+    render(<App />)
+
+    await waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5))
     for (const solution of solutions) {
       expect(screen.getByText(solution.title)).toBeInTheDocument()
       expect(screen.getByText(solution.description)).toBeInTheDocument()
     }
   })
 
-  it('步骤以有序列表渲染', () => {
+  it('步骤以有序列表渲染', async () => {
+    mockFetch()
     render(<App />)
 
+    await waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5))
     const card = screen
       .getByText('量潮软件工程问题收集解决方案')
       .closest('article') as HTMLElement
@@ -49,55 +115,24 @@ describe('解决方案清单', () => {
     expect(card).toHaveTextContent('流向单向')
   })
 
-  it('AI 办公工作流正文写明计算与存储单元分工', () => {
+  it('AI 办公工作流正文写明计算与存储单元分工', async () => {
+    mockFetch()
     render(<App />)
 
+    await waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5))
     const card = screen.getByText('量潮AI办公解决方案').closest('article') as HTMLElement
     expect(card).toHaveTextContent('WorkBuddy 作计算单元')
     expect(card).toHaveTextContent('腾讯文档作存储单元')
   })
 
-  it('父方案不带 parent，子方案指回 software-engineering', () => {
-    const parents = solutions.filter((solution) => solution.parent === undefined)
-    const children = solutions.filter((solution) => solution.parent !== undefined)
-
-    expect(parents.map((solution) => solution.name).sort()).toEqual([
-      'software-engineering',
-      'vibe-coding',
-      'vibe-working',
-    ])
-    expect(children.map((solution) => solution.name).sort()).toEqual([
-      'software-engineering-collect',
-      'software-engineering-organize',
-    ])
-    expect(children.every((solution) => solution.parent === 'software-engineering')).toBe(true)
-  })
-
-  it('必填字段齐备，parent 只在子方案出现', () => {
+  it('种子数据自洽：必填字段齐备、id 唯一、都过标准库校验', () => {
     const required = ['content', 'description', 'id', 'name', 'title']
-
-    for (const solution of solutions) {
-      const keys = Object.keys(solution)
-      for (const key of required) {
-        expect(keys).toContain(key)
-      }
-      expect('parent' in solution).toBe(Boolean(solution.parent))
-    }
-  })
-
-  it('每条方案都通过标准库校验，且 id 唯一', () => {
     const ids = solutions.map((solution) => solution.id)
-    expect(new Set(ids).size).toBe(ids.length)
-    expect(solutions.every(isSolution)).toBe(true)
-  })
 
-  it('子方案各有唯一 name，并指回父方案', () => {
-    const names = solutions.map((solution) => solution.name)
-    expect(new Set(names).size).toBe(names.length)
-    expect(
-      solutions.find((solution) => solution.name === 'software-engineering-collect')
-    ).toMatchObject({
-      parent: 'software-engineering',
-    })
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const solution of solutions) {
+      for (const key of required) expect(Object.keys(solution)).toContain(key)
+      expect(isSolution(solution)).toBe(true)
+    }
   })
 })
