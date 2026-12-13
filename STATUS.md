@@ -1,7 +1,7 @@
 # STATUS
 
 > 更新日期：2026-12-14
-> 最新 commit：f11048e
+> 最新 commit：ef03abd
 
 ## `src/provider`
 
@@ -41,7 +41,7 @@
 
 - 版本：`0.1.0-alpha.2`
 - 发布：`studio/v*` → Deploy Studio（terraform studio 资源 → `flutter build web` → 桶 → CDN）
-- 线上：`studio.consult.cloud.quanttide.com`（首发已传桶；域名 http 502、https 未通，待查私有回源授权与证书）
+- 线上：`studio.consult.cloud.quanttide.com`（http / https 均 200，HTTP 301 跳 HTTPS；证书 ZeroSSL，有效至 2027-03-13）
 
 ## `docs`
 
