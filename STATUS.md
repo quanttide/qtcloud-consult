@@ -1,7 +1,7 @@
 # STATUS
 
 > 更新日期：2026-12-14
-> 最新 commit：1d4c929
+> 最新 commit：b3363e1
 
 ## `src/provider`
 
@@ -23,7 +23,7 @@
 
 方案清单站（Vite + React），要登录才出清单。
 
-- 版本：`0.1.0-rc.3`
+- 版本：`0.1.0-rc.4`
 - 数据：运行时 `GET ${PROVIDER}/solutions`，不打包方案内容；`src/data/solutions.json` 只是种子
 - 发布：`lite/v*` → Deploy Lite（构建 → 桶 → CDN）
 - 线上：`lite.consult.cloud.quanttide.com`
