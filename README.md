@@ -10,6 +10,7 @@
 - `docs` — 产品文档：方案上线指南、开发指南、API 参考
 - `src/lite` — 解决方案清单静态站（Vite + React）
 - `src/provider` — 解决方案清单数据面服务（Go，见其 [README](src/provider/README.md)）
+- `manifests/terraform` — 基础设施：数据桶 `qtcloud-consult-provider`、FC 函数 `qtcloud-consult-prod`、HTTP 触发器（状态键 `qtcloud-consult/provider.tfstate`）
 
 ## 文档
 
@@ -27,6 +28,12 @@ go run ./cmd/server                                # 起服务（file 驱动）
 # 发版：版本号改 internal/version，CHANGELOG 加 provider/v* 一节，
 # 打 provider/v<版本> tag（如 provider/v0.1.0-alpha.1）
 ```
+
+## provider 部署
+
+推 `provider/v<版本>` 标签触发 [deploy-provider.yml](.github/workflows/deploy-provider.yml)：质量门禁 → 镜像推 ACR（tag `<版本>-<短commit>`）→ terraform 只 apply provider 资源 → 回读 `/healthz`、`/version`。
+
+数据正本在桶 `qtcloud-consult-provider` 的对象 `solutions.json`：改内容 = 传对象，不发镜像版本。桶私有，读写在 FC 内完成。
 
 ## 许可
 
