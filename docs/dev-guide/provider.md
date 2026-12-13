@@ -30,7 +30,7 @@ src/provider/
 
 以加 `foo` 为例，五步：
 
-1. **定字段**：在 `internal/api` 加结构体，写清哪些字段客户端读写、哪些服务端生成（对照 `Solution` 的 `id`/`createdAt` 写法）。
+1. **定字段**：先看标准库有没有这个模型——领域字段只活在一处，本服务用类型别名接 `quanttide-consult-toolkit` 的 Go 包（`type X = consult.X`），不在这里另立一份；服务端才作数的字段（如 id）在 `prepare` 里补。
 2. **写 CRUD**：新文件 `internal/api/foos.go`，handler 复用 `prepare` 式的入参规整与 `WriteJSON`/`WriteError` 两个出口；错误码沿用 `bad_request`/`not_found`/`internal` 一族，新码先想清楚客户端拿它分支什么。
 3. **挂路由**：`router.go` 里加 `mux.HandleFunc("GET /foos", …)`，路径直挂根路径，不加 `/api/v1` 前缀。
 4. **落盘**：整份读、整份写仍走 `store.Store`；写操作按「先改内存 → 整份落盘 → 失败回滚」的顺序，不劈叉。

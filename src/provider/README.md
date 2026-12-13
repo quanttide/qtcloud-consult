@@ -10,13 +10,15 @@
 |---|---|---|---|
 | GET | `/healthz` | 存活检查 | 200 |
 | GET | `/version` | 版本号 | 200 |
-| GET | `/solutions` | 列方案（`?direction=` 精确过滤，新的在前） | 200 |
+| GET | `/solutions` | 列方案（`?parent=` 精确过滤，按 `name` 排） | 200 |
 | POST | `/solutions` | 新建方案 | 201 |
 | GET | `/solutions/{id}` | 单条方案 | 200 |
-| PUT | `/solutions/{id}` | 整条替换（保留 id/createdAt，刷新 updatedAt） | 200 |
+| PUT | `/solutions/{id}` | 整条替换（`id` 以路径为准） | 200 |
 | DELETE | `/solutions/{id}` | 删除 | 200 |
 
 错误统一形状：`{"error":{"code","message"}}`。字段与状态码明细见仓根 [API 参考](../../docs/api-references/provider.md)。
+
+字段不在这里另立一份：`Solution` 直接取自标准库 `quanttide-consult-toolkit` 的 Go 包（`github.com/quanttide/quanttide-consult-toolkit/packages/go/pkg`），lite 与其它语言包读同一份模型。
 
 ## 目录结构
 
@@ -85,7 +87,7 @@ curl -s localhost:8080/version
 curl -s localhost:8080/solutions
 curl -s -X POST localhost:8080/solutions \
   -H 'Content-Type: application/json' \
-  -d '{"name":"示例方案","direction":"工程交付","status":"wip","steps":[]}'
+  -d '{"name":"devops-engineering","title":"DevOps 工程","description":"一句话摘要","content":"## 需求\n\n正文"}'
 ```
 
 容器体检：

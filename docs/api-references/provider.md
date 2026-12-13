@@ -12,31 +12,29 @@
 
 ## solutions
 
-解决方案清单的一条记录：方向 → 方案 → 步骤，与 lite 清单同一份口径。
+一条咨询方案，字段直接取标准库 `quanttide-consult-toolkit` 的 Go 包（`Solution`）——本服务不另立字段，lite 与其它语言包读的是同一份口径。
+
+一个文件夹是一份方案，文件夹里的条目是它的子方案：`name` 顶层用目录名，子方案用 `{parent}-{child}`，`parent` 指回父方案。正文是 Markdown，按 需求 → 意图 → 方案 → 验收 四段组织。
 
 ### 字段
 
 | 字段 | 类型 | 读写 | 说明 |
 |---|---|---|---|
-| `id` | string | 服务端 | 16 位 hex，客户端提交不作数 |
-| `name` | string | 客户端 | 必填，trim 后非空 |
-| `direction` | string | 客户端 | 方向，如 `工程交付` |
-| `status` | string | 客户端 | `wip`（研发中）\| `draft`（待分解）；缺省补 `wip` |
-| `summary` | string | 客户端 | 摘要 |
-| `steps` | string[] | 客户端 | 步骤；缺省补 `[]` |
-| `source` | string | 客户端 | 方法本体的事实源入口，可省 |
-| `sourceLabel` | string | 客户端 | 事实源的人话标签，可省 |
-| `createdAt` | string | 服务端 | RFC3339 UTC，客户端提交不作数 |
-| `updatedAt` | string | 服务端 | RFC3339 UTC，PUT 时刷新 |
+| `id` | string | 客户端可省 | UUID；不提交时服务端生成 v4，提交了必须是合法 UUID |
+| `name` | string | 客户端 | 必填，方案唯一标识 |
+| `parent` | string | 客户端 | 可省，父方案；子方案的 `name` 必须以 `{parent}-` 开头 |
+| `title` | string | 客户端 | 必填，方案标题 |
+| `description` | string | 客户端 | 一句话摘要 |
+| `content` | string | 客户端 | 必填，Markdown 正文 |
 
 ### 路由
 
 | 方法与路径 | 用途 | 成功 | 失败 |
 |---|---|---|---|
-| `GET /solutions` | 列表，`?direction=` 精确过滤；新的在前，同一时刻按 id 兜底 | `200` + 数组 | `500` |
-| `POST /solutions` | 新建；`id`/`createdAt`/`updatedAt` 服务端生成 | `201` + 单条 | `400` `500` |
+| `GET /solutions` | 列表，`?parent=` 精确过滤；按 `name` 排，同名按 `id` 兜底 | `200` + 数组 | `500` |
+| `POST /solutions` | 新建；不带 `id` 时服务端生成 UUID v4 | `201` + 单条 | `400` `409` `500` |
 | `GET /solutions/{id}` | 单条 | `200` + 单条 | `404` `500` |
-| `PUT /solutions/{id}` | 整条替换；保留 `id` 与 `createdAt`，刷新 `updatedAt` | `200` + 单条 | `400` `404` `500` |
+| `PUT /solutions/{id}` | 整条替换；`id` 以路径为准，body 里的 `id` 与路径不一致回 400 | `200` + 单条 | `400` `404` `500` |
 | `DELETE /solutions/{id}` | 删除 | `200` + `{"deleted":"<id>"}` | `404` `500` |
 
 ### 状态码与错误码
@@ -44,8 +42,9 @@
 | 状态码 | code | 触发条件 |
 |---|---|---|
 | `400` | `bad_request` | 请求体不是合法 JSON |
-| `400` | `invalid_name` | `name` trim 后为空 |
-| `400` | `invalid_status` | `status` 不是 `wip` / `draft` |
+| `400` | `invalid_solution` | 标准库 `Solution.Validate` 不通过：`id` 不是 UUID、`title`/`name`/`content` 为空、子方案的 `name` 没带父前缀 |
+| `400` | `invalid_id` | PUT 时 body 里的 `id` 与路径不一致 |
+| `409` | `conflict` | POST 时同 `id` 已存在 |
 | `404` | `not_found` | `{id}` 不存在（GET / PUT / DELETE） |
 | `500` | `internal` | 生成 id 失败、落盘失败等服务内部错误；细节只进日志，不出接口 |
 
@@ -54,19 +53,19 @@
 ### 示例
 
 ```bash
-# 新建
+# 新建（id 由服务端生成）
 curl -s -X POST localhost:8080/solutions \
   -H 'Content-Type: application/json' \
-  -d '{"name":"示例方案","direction":"工程交付","status":"wip","steps":["第一步"]}'
-# 201 → {"id":"…","createdAt":"…","updatedAt":"…", …}
+  -d '{"name":"devops-engineering","title":"DevOps 工程","description":"从规划到监控的工程全流程规范","content":"## 需求\n\n发布总出事。"}'
+# 201 → {"id":"857b440a-…","name":"devops-engineering", …}
 
-# 按方向列
-curl -s 'localhost:8080/solutions?direction=工程交付'
+# 按父方案列子方案
+curl -s 'localhost:8080/solutions?parent=devops-engineering'
 
 # 整条替换
 curl -s -X PUT localhost:8080/solutions/<id> \
   -H 'Content-Type: application/json' \
-  -d '{"name":"示例方案（改）","direction":"工程交付","status":"draft","steps":[]}'
+  -d '{"name":"devops-engineering","title":"DevOps 工程（改）","description":"改后的摘要","content":"## 方案\n\n改了一版"}'
 
 # 删除
 curl -s -X DELETE localhost:8080/solutions/<id>

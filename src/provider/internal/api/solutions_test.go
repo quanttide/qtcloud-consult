@@ -112,14 +112,14 @@ func errorShape(t *testing.T, raw []byte, wantCode string) {
 	}
 }
 
+// stubIDValue 是桩随机源产出的 id：字节全是 0x01，按 UUID v4 置位后长这样。
+const stubIDValue = "01010101-0101-4101-8101-010101010101"
+
 const sampleBody = `{
-	"name": "DevOps 工程",
-	"direction": "devops-engineering",
-	"status": "wip",
-	"summary": "GitHub 仓库 → Git tag → GitHub Actions → 上线位置",
-	"steps": ["仓库", "tag", "Actions", "上线"],
-	"source": "https://example.invalid/publish.md",
-	"sourceLabel": "devops handbook"
+	"name": "devops-engineering",
+	"title": "DevOps 工程",
+	"description": "GitHub 仓库 → Git tag → GitHub Actions → 上线位置",
+	"content": "## 需求\n\n发布总出事。\n\n## 验收\n\n- [ ] 一条命令上线"
 }`
 
 // 五个 CRUD 动作走一遍，每步都查落盘状态。
@@ -128,20 +128,17 @@ func TestSolutionCRUD(t *testing.T) {
 	srv, path := newTestServer(t)
 	defer srv.Close()
 
-	// 建
+	// 建：不提交 id，服务端补 UUID
 	status, raw := request(t, http.MethodPost, srv.URL+"/solutions", sampleBody)
 	if status != http.StatusCreated {
 		t.Fatalf("POST /solutions = %d, %s", status, raw)
 	}
 	created := decode[Solution](t, raw)
-	if created.ID != strings.Repeat("01", 8) {
-		t.Fatalf("id = %q，桩随机源没用上", created.ID)
+	if created.ID != stubIDValue {
+		t.Fatalf("id = %q，桩随机源没用上或不是 UUID v4", created.ID)
 	}
-	if created.CreatedAt == "" || created.CreatedAt != created.UpdatedAt {
-		t.Fatalf("服务端时间戳没生成：createdAt=%q updatedAt=%q", created.CreatedAt, created.UpdatedAt)
-	}
-	if len(created.Steps) != 4 || created.Status != "wip" {
-		t.Fatalf("提交字段没留住：steps=%v status=%q", created.Steps, created.Status)
+	if created.Name != "devops-engineering" || created.Title != "DevOps 工程" {
+		t.Fatalf("提交字段没留住：%+v", created)
 	}
 	if got := len(reload(t, path).items); got != 1 {
 		t.Fatalf("落盘条数 = %d, want 1", got)
@@ -162,30 +159,29 @@ func TestSolutionCRUD(t *testing.T) {
 	if status != http.StatusOK {
 		t.Fatalf("GET /solutions/{id} = %d, %s", status, raw)
 	}
-	if got := decode[Solution](t, raw); got.Name != "DevOps 工程" {
+	if got := decode[Solution](t, raw); got.Title != "DevOps 工程" {
 		t.Fatalf("单条 = %+v", got)
 	}
 
-	// 改
+	// 改：id 以路径为准
 	status, raw = request(t, http.MethodPut, srv.URL+"/solutions/"+created.ID, `{
-		"name": "DevOps 工程 v2",
-		"direction": "devops-engineering",
-		"status": "draft",
-		"summary": "改后的摘要",
-		"steps": ["仓库", "tag"]
+		"name": "devops-engineering",
+		"title": "DevOps 工程 v2",
+		"description": "改后的摘要",
+		"content": "## 方案\n\n改了一版"
 	}`)
 	if status != http.StatusOK {
 		t.Fatalf("PUT /solutions/{id} = %d, %s", status, raw)
 	}
 	updated := decode[Solution](t, raw)
-	if updated.ID != created.ID || updated.CreatedAt != created.CreatedAt {
-		t.Fatalf("改写动了 id 或 createdAt：%+v", updated)
+	if updated.ID != created.ID {
+		t.Fatalf("改写动了 id：%+v", updated)
 	}
-	if updated.Status != "draft" {
-		t.Fatalf("status = %q, want draft", updated.Status)
+	if updated.Title != "DevOps 工程 v2" {
+		t.Fatalf("title = %q, want DevOps 工程 v2", updated.Title)
 	}
 	onDisk := reload(t, path).items[created.ID]
-	if onDisk.Name != "DevOps 工程 v2" || onDisk.Status != "draft" {
+	if onDisk.Title != "DevOps 工程 v2" || onDisk.Content != "## 方案\n\n改了一版" {
 		t.Fatalf("落盘没更新：%+v", onDisk)
 	}
 
@@ -208,6 +204,27 @@ func TestSolutionCRUD(t *testing.T) {
 	errorShape(t, raw, "not_found")
 }
 
+// 客户端自带合法 id 时按它落地；同 id 再建要 409。
+func TestCreateWithClientID(t *testing.T) {
+	srv, _ := newTestServer(t)
+	defer srv.Close()
+
+	body := `{"id":"11111111-2222-4333-8444-555555555555","name":"vibe-coding","title":"AI 编程","description":"摘要","content":"正文"}`
+	status, raw := request(t, http.MethodPost, srv.URL+"/solutions", body)
+	if status != http.StatusCreated {
+		t.Fatalf("POST = %d, %s", status, raw)
+	}
+	if got := decode[Solution](t, raw).ID; got != "11111111-2222-4333-8444-555555555555" {
+		t.Fatalf("id = %q, want 客户端给的那个", got)
+	}
+
+	status, raw = request(t, http.MethodPost, srv.URL+"/solutions", body)
+	if status != http.StatusConflict {
+		t.Fatalf("同 id 再建 = %d, want 409（%s）", status, raw)
+	}
+	errorShape(t, raw, "conflict")
+}
+
 // id 不存在：GET / PUT / DELETE 一律 404 统一错误体。
 func TestMissingIDReturns404(t *testing.T) {
 	stubID(t)
@@ -223,7 +240,7 @@ func TestMissingIDReturns404(t *testing.T) {
 		{http.MethodDelete, ""},
 	}
 	for _, tc := range cases {
-		status, raw := request(t, tc.method, srv.URL+"/solutions/no-such-id", tc.body)
+		status, raw := request(t, tc.method, srv.URL+"/solutions/"+stubIDValue, tc.body)
 		if status != http.StatusNotFound {
 			t.Fatalf("%s 不存在的 id = %d, want 404（%s）", tc.method, status, raw)
 		}
@@ -231,30 +248,30 @@ func TestMissingIDReturns404(t *testing.T) {
 	}
 }
 
-// direction 精确过滤；没有命中时回空数组，不回 null。
-func TestListFiltersByDirection(t *testing.T) {
-	stubID(t)
+// parent 精确过滤；没有命中时回空数组，不回 null。
+func TestListFiltersByParent(t *testing.T) {
 	srv, _ := newTestServer(t)
 	defer srv.Close()
 
-	if status, raw := request(t, http.MethodPost, srv.URL+"/solutions", sampleBody); status != http.StatusCreated {
+	parent := `{"name":"devops-engineering","title":"DevOps 工程","description":"摘要","content":"正文"}`
+	if status, raw := request(t, http.MethodPost, srv.URL+"/solutions", parent); status != http.StatusCreated {
 		t.Fatalf("POST = %d, %s", status, raw)
 	}
-	other := `{"name":"AI 办公平台选择","direction":"vibe-working","status":"draft","summary":"平台选型","steps":[]}`
-	if status, raw := request(t, http.MethodPost, srv.URL+"/solutions", other); status != http.StatusCreated {
+	child := `{"name":"devops-engineering-lifecycle-delivery","parent":"devops-engineering","title":"生命周期与交付","description":"摘要","content":"正文"}`
+	if status, raw := request(t, http.MethodPost, srv.URL+"/solutions", child); status != http.StatusCreated {
 		t.Fatalf("POST = %d, %s", status, raw)
 	}
 
-	status, raw := request(t, http.MethodGet, srv.URL+"/solutions?direction=devops-engineering", "")
+	status, raw := request(t, http.MethodGet, srv.URL+"/solutions?parent=devops-engineering", "")
 	if status != http.StatusOK {
 		t.Fatalf("GET = %d, %s", status, raw)
 	}
 	list := decode[[]Solution](t, raw)
-	if len(list) != 1 || list[0].Direction != "devops-engineering" {
+	if len(list) != 1 || list[0].Name != "devops-engineering-lifecycle-delivery" {
 		t.Fatalf("过滤结果 = %+v", list)
 	}
 
-	status, raw = request(t, http.MethodGet, srv.URL+"/solutions?direction=no-such-direction", "")
+	status, raw = request(t, http.MethodGet, srv.URL+"/solutions?parent=no-such-parent", "")
 	if status != http.StatusOK {
 		t.Fatalf("GET = %d, %s", status, raw)
 	}
@@ -263,9 +280,8 @@ func TestListFiltersByDirection(t *testing.T) {
 	}
 }
 
-// 提交校验：status 只认 wip / draft，name 不能为空，JSON 坏了要 400。
+// 校验交给标准库：必填、UUID 格式、子方案命名前缀；JSON 坏了要 400。
 func TestCreateValidation(t *testing.T) {
-	stubID(t)
 	srv, _ := newTestServer(t)
 	defer srv.Close()
 
@@ -274,8 +290,10 @@ func TestCreateValidation(t *testing.T) {
 		body string
 		want string
 	}{
-		{"status 非法", `{"name":"方案","direction":"devops-engineering","status":"done"}`, "invalid_status"},
-		{"name 空", `{"name":"  ","direction":"devops-engineering"}`, "invalid_name"},
+		{"title 空", `{"name":"devops-engineering","description":"摘要","content":"正文"}`, "invalid_solution"},
+		{"content 空", `{"name":"devops-engineering","title":"DevOps 工程","description":"摘要"}`, "invalid_solution"},
+		{"id 不是 UUID", `{"id":"abc","name":"devops-engineering","title":"DevOps 工程","description":"摘要","content":"正文"}`, "invalid_solution"},
+		{"子方案名没带父前缀", `{"name":"lifecycle-delivery","parent":"devops-engineering","title":"生命周期","description":"摘要","content":"正文"}`, "invalid_solution"},
 		{"JSON 坏", `{"name":`, "bad_request"},
 	}
 	for _, tc := range cases {
@@ -287,6 +305,25 @@ func TestCreateValidation(t *testing.T) {
 			errorShape(t, raw, tc.want)
 		})
 	}
+}
+
+// PUT 时 body 里的 id 与路径不一致要拒绝，不能让一条记录被悄悄换 id。
+func TestUpdateRejectsMismatchedID(t *testing.T) {
+	stubID(t)
+	srv, _ := newTestServer(t)
+	defer srv.Close()
+
+	if status, raw := request(t, http.MethodPost, srv.URL+"/solutions", sampleBody); status != http.StatusCreated {
+		t.Fatalf("POST = %d, %s", status, raw)
+	}
+	status, raw := request(t, http.MethodPut, srv.URL+"/solutions/"+stubIDValue, `{
+		"id":"11111111-2222-4333-8444-555555555555",
+		"name":"devops-engineering","title":"t","description":"d","content":"c"
+	}`)
+	if status != http.StatusBadRequest {
+		t.Fatalf("PUT 不一致 id = %d, want 400（%s）", status, raw)
+	}
+	errorShape(t, raw, "invalid_id")
 }
 
 func TestVersionAndHealthz(t *testing.T) {
@@ -327,5 +364,13 @@ func TestNewStateFailsWhenReadFails(t *testing.T) {
 func TestNewStateFailsOnCorruptData(t *testing.T) {
 	if _, err := NewState(corruptStore{raw: `{{`}); err == nil {
 		t.Fatal("数据损坏要启动失败")
+	}
+}
+
+// 落盘里有一条不合约（缺 title）的记录，启动就要失败，别带病跑。
+func TestNewStateFailsOnInvalidRecord(t *testing.T) {
+	raw := `[{"id":"11111111-2222-4333-8444-555555555555","name":"x","description":"d","content":"c"}]`
+	if _, err := NewState(corruptStore{raw: raw}); err == nil {
+		t.Fatal("落盘记录不合约要启动失败")
 	}
 }

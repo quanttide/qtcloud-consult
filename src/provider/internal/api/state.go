@@ -2,33 +2,22 @@ package api
 
 import (
 	"crypto/rand"
-	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"sort"
 	"sync"
-	"time"
+
+	consult "github.com/quanttide/quanttide-consult-toolkit/packages/go/pkg"
 
 	"github.com/quanttide/qtcloud-consult-provider/internal/store"
 )
 
-// Solution 一条解决方案：方向 → 方案 → 步骤，与 lite 清单同一份口径。
+// Solution 一条咨询方案，直接取标准库的模型：id / name / parent / title / description / content。
 //
-// id、createdAt、updatedAt 由服务端生成（RFC3339），客户端提交的这三项不作数。
-type Solution struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	Direction   string   `json:"direction"`
-	Status      string   `json:"status"` // wip（研发中）| draft（待分解）
-	Summary     string   `json:"summary"`
-	Steps       []string `json:"steps"`
-	Source      string   `json:"source,omitempty"`      // 方法本体的事实源入口
-	SourceLabel string   `json:"sourceLabel,omitempty"` // 事实源的人话标签
-	CreatedAt   string   `json:"createdAt"`
-	UpdatedAt   string   `json:"updatedAt"`
-}
+// 本服务不另立字段——领域模型只活在一处（quanttide-consult-toolkit 的 Go 包），
+// lite 与其它语言包读的是同一份口径。id 是 UUID；客户端不提交时由服务端生成。
+type Solution = consult.Solution
 
 // idRand 是 id 的随机源，测试注入桩源，判据不依赖真随机。
 var idRand io.Reader = cryptoRandReader{}
@@ -62,10 +51,10 @@ func NewState(st store.Store) (*State, error) {
 		return nil, fmt.Errorf("解析 solutions 失败：%w", err)
 	}
 	for _, sol := range list {
-		if sol.ID == "" {
-			return nil, errors.New("解析 solutions 失败：有记录缺 id")
+		if err := sol.Validate(); err != nil {
+			return nil, fmt.Errorf("解析 solutions 失败：%s 不合法（%w）", sol.ID, err)
 		}
-		s.items[sol.ID] = normalize(sol)
+		s.items[sol.ID] = sol
 	}
 	return s, nil
 }
@@ -85,24 +74,16 @@ func (s *State) persistLocked() error {
 	return s.st.Save(raw)
 }
 
-// normalize 补齐可选字段的空形态，读写两侧一致。
-func normalize(sol Solution) Solution {
-	if sol.Steps == nil {
-		sol.Steps = []string{}
-	}
-	return sol
-}
-
-// newID 生成新 id：16 位 hex。
+// newID 生成 UUID v4：标准库要求 id 是 UUID，版本位与变体位按规范置位。
 func newID() (string, error) {
-	var b [8]byte
+	var b [16]byte
 	if _, err := io.ReadFull(idRand, b[:]); err != nil {
 		return "", fmt.Errorf("生成 id 失败：%w", err)
 	}
-	return hex.EncodeToString(b[:]), nil
+	b[6] = b[6]&0x0f | 0x40 // 版本 4
+	b[8] = b[8]&0x3f | 0x80 // RFC 4122 变体
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16]), nil
 }
 
-// nowRFC3339 服务端时间戳（UTC）。
-func nowRFC3339() string {
-	return time.Now().UTC().Format(time.RFC3339)
-}
+// isZeroID 判断客户端有没有自带 id。
+func isZeroID(id string) bool { return id == "" }

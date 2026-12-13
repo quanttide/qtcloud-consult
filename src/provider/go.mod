@@ -2,7 +2,10 @@ module github.com/quanttide/qtcloud-consult-provider
 
 go 1.26.0
 
-require github.com/aliyun/aliyun-oss-go-sdk v3.0.2+incompatible
+require (
+	github.com/aliyun/aliyun-oss-go-sdk v3.0.2+incompatible
+	github.com/quanttide/quanttide-consult-toolkit/packages/go v0.1.0-beta.1
+)
 
 require (
 	golang.org/x/time v0.16.0 // indirect
