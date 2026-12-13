@@ -6,6 +6,13 @@
 
 ---
 
+## [0.1.0-rc.4] - 2026-12-14
+
+### Changed
+
+- 依赖固定到正式版：`quanttide-auth` `0.1.1`、`react-quanttide-auth` `0.1.1`（都写死版本，不给范围）。
+- 去掉上一版为绕开范围冲突加的 `overrides`：`react-quanttide-auth` 0.1.1 已把依赖固定到 `quanttide-auth` 0.1.1，不再需要补丁。
+
 ## [0.1.0-rc.3] - 2026-12-14
 
 ### Changed
