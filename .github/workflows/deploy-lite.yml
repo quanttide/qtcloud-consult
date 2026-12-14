@@ -36,7 +36,7 @@ jobs:
       - name: Build
         working-directory: src/lite
         env:
-          # 身份云地址：清单要登录才出，构建期注入
+          # 身份云地址：「我的」页登录用，构建期注入
           # 环境变量不带 VITE_ 前缀（仓库约定），vite.config.ts 的 injectEnv 映射进产物
           QTCLOUD_AUTH_BASE_URL: ${{ vars.QTCLOUD_AUTH_BASE_URL }}
           QTCLOUD_CONSULT_PROVIDER_URL: ${{ vars.QTCLOUD_CONSULT_PROVIDER_URL }}
