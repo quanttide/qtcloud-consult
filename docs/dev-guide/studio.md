@@ -27,6 +27,14 @@ flutter run -d chrome \
   --dart-define=QTCLOUD_AUTH_BASE_URL=https://api.quanttide.com/qtcloud-auth
 ```
 
+## 登录与账号系统冷启动
+
+身份云（`qtcloud-auth`）冷启动时登录接口会回 502/503/504 或超时。Studio 的处理：
+
+- 登录页 `initState` 先发 `GET /qtcloud-auth/healthz` 预热，把冷启动挡在用户提交之前（尽力而为，失败不弹错）；
+- `AuthClient.login` 对 502/503/504/429、超时与网络错误自动重试，延时序列 1 / 2 / 3 / 5 / 8 秒，重试期间界面显示「账号系统正在唤醒，请稍候…」；
+- 重试用完才报「账号系统暂时不可用，请稍后重试」，不把状态码露给用户；401 等业务错误仍照实显示服务端说法。
+
 ## 检查
 
 ```bash

@@ -10,6 +10,8 @@
 
 ### Changed
 
+- **studio 登录不再暴露账号系统冷启动 504**：登录页先 `GET /healthz` 预热；登录对 502/503/504/超时自动重试（1/2/3/5/8 秒）并提示「账号系统正在唤醒，请稍候…」，重试用完才提示「账号系统暂时不可用，请稍后重试」；401 等业务错误照实显示
+- **网关：修 qtcloud-auth 路由超时**：token / register / sms / userinfo / password-change 的 `ServiceTimeout` 从 60ms 改回 60000ms，healthz 从 10000ms 改 30000ms，冷启动不再被网关立即断成 504
 - **studio 增加「方案 / 实施」导航与响应式卡片**：宽屏侧边导航、窄屏底部导航；方案台账改为响应式卡片 + 详情（窄屏单列、宽屏多列），实施页先给空态占位
 - **studio 修复打开页面 504**：CanvasKit 与回退字体不再连 `gstatic.com`；构建加 `--no-web-resources-cdn`，`web/flutter_bootstrap.js` 把 `fontFallbackBaseUrl` 指到站内 `/fonts/fallback/`，自托管 Roboto 与 Noto Sans SC 分片；发 `studio/v0.1.0-alpha.3`
 - **lite 统一手机版顶栏与底栏**：参考 lite.class.quanttide.com，顶栏 appBar 居中标题 + 详情返回 + 右侧登录/头像，底栏白底蓝激活；卡片与登录样式对齐

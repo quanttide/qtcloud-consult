@@ -7,12 +7,27 @@ import 'package:http/testing.dart';
 import 'package:qtcloud_consult_studio/auth/session.dart';
 import 'package:qtcloud_consult_studio/screens/login_screen.dart';
 
-AuthClient _auth({required int status, required Object body}) {
+AuthClient _auth({
+  required List<int> statuses,
+  Object body = const {},
+  List<Duration> retryDelays = const [Duration.zero],
+}) {
+  var tokenCalls = 0;
   return AuthClient(
     baseUrl: 'http://auth.test/qtcloud-auth',
+    retryDelays: retryDelays,
     client: MockClient((request) async {
+      if (request.url.path == '/qtcloud-auth/healthz') {
+        return http.Response(
+          '{"status":"ok"}',
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
       expect(request.url.path, '/qtcloud-auth/oauth/token');
       expect(request.body, contains('grant_type=password'));
+      final status = statuses[tokenCalls.clamp(0, statuses.length - 1)];
+      tokenCalls++;
       return http.Response(
         body is String ? body : jsonEncode(body),
         status,
@@ -28,7 +43,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: LoginScreen(
-          auth: _auth(status: 200, body: {'access_token': 'qtpat_test'}),
+          auth: _auth(statuses: [200], body: {'access_token': 'qtpat_test'}),
           onLoggedIn: (value) => token = value,
         ),
       ),
@@ -46,7 +61,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: LoginScreen(
-          auth: _auth(status: 401, body: {'error': 'invalid_grant'}),
+          auth: _auth(statuses: [401], body: {'error': 'invalid_grant'}),
           onLoggedIn: (_) => fail('不该登录成功'),
         ),
       ),
@@ -61,11 +76,58 @@ void main() {
     expect(find.textContaining('invalid_grant'), findsOneWidget);
   });
 
+  testWidgets('账号系统 504 自动重试，不把 504 露给用户', (tester) async {
+    String? token;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginScreen(
+          auth: _auth(
+            statuses: [504, 200],
+            body: {'access_token': 'qtpat_test'},
+            retryDelays: const [Duration.zero],
+          ),
+          onLoggedIn: (value) => token = value,
+        ),
+      ),
+    );
+
+    await tester.enterText(find.widgetWithText(TextFormField, '用户名'), 'tester');
+    await tester.enterText(find.widgetWithText(TextFormField, '密码'), 'secret');
+    await tester.tap(find.widgetWithText(FilledButton, '登录'));
+    await tester.pumpAndSettle();
+
+    expect(token, 'qtpat_test');
+    expect(find.textContaining('504'), findsNothing);
+  });
+
+  testWidgets('账号系统持续不可用给友善提示，不露状态码', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LoginScreen(
+          auth: _auth(
+            statuses: [504],
+            body: {'error': 'gateway timeout'},
+            retryDelays: const [Duration.zero, Duration.zero],
+          ),
+          onLoggedIn: (_) => fail('不该登录成功'),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.widgetWithText(TextFormField, '用户名'), 'tester');
+    await tester.enterText(find.widgetWithText(TextFormField, '密码'), 'secret');
+    await tester.tap(find.widgetWithText(FilledButton, '登录'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('账号系统暂时不可用，请稍后重试'), findsOneWidget);
+    expect(find.textContaining('504'), findsNothing);
+  });
+
   testWidgets('用户名与密码都必填，空着不提交', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: LoginScreen(
-          auth: _auth(status: 200, body: {'access_token': 'x'}),
+          auth: _auth(statuses: [200], body: {'access_token': 'x'}),
           onLoggedIn: (_) => fail('空表单不该提交'),
         ),
       ),

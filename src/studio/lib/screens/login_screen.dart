@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../auth/session.dart';
@@ -25,6 +27,14 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
   bool _busy = false;
   String? _error;
+  String? _status;
+
+  @override
+  void initState() {
+    super.initState();
+    // 登录页打开就预热账号系统，把冷启动挡在提交之前。
+    unawaited(widget.auth.warmUp());
+  }
 
   @override
   void dispose() {
@@ -40,19 +50,29 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _busy = true;
       _error = null;
+      _status = null;
     });
     try {
       final token = await widget.auth.login(
         username: _username.text.trim(),
         password: _password.text,
+        onStatus: (status) {
+          if (mounted) {
+            setState(() => _status = status);
+          }
+        },
       );
       if (!mounted) {
         return;
       }
+      setState(() => _status = null);
       widget.onLoggedIn(token);
     } catch (e) {
       if (mounted) {
-        setState(() => _error = e.toString());
+        setState(() {
+          _error = e.toString();
+          _status = null;
+        });
       }
     } finally {
       if (mounted) {
@@ -98,11 +118,27 @@ class _LoginScreenState extends State<LoginScreen> {
                     validator: (value) =>
                         (value ?? '').isEmpty ? '密码不能为空' : null,
                   ),
+                  if (_status != null) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(_status!)),
+                      ],
+                    ),
+                  ],
                   if (_error != null) ...[
                     const SizedBox(height: 12),
                     Text(
                       _error!,
-                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 20),
