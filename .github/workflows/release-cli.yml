@@ -1,5 +1,5 @@
 # 发布 CLI：推送 tag（cli/*，如 cli/v0.1.0-alpha.4）时：
-#   check → quality-gates → build-binaries（五平台矩阵）→ upload-release-assets
+#   check → quality-gates → build-binaries（五平台，macOS 双架构合在一个 job）→ upload-release-assets
 #
 # 资产名与 src/cli/README.md 的下载表一一对应，改这里也要改那张表。
 # 版本唯一事实源是 src/cli/Cargo.toml，tag 必须与它一致，check 段会拦。
@@ -61,57 +61,64 @@ jobs:
 
   build-binaries:
     needs: quality-gates
+    name: build-binaries (${{ matrix.label }})
     strategy:
       matrix:
         include:
           - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-            asset: qtcloud-consult-x86_64-unknown-linux-gnu.tar.gz
+            label: linux-x86_64
+            targets: x86_64-unknown-linux-gnu
           - os: ubuntu-latest
-            target: aarch64-unknown-linux-gnu
-            asset: qtcloud-consult-aarch64-unknown-linux-gnu.tar.gz
+            label: linux-aarch64
+            targets: aarch64-unknown-linux-gnu
           - os: macos-latest
-            target: aarch64-apple-darwin
-            asset: qtcloud-consult-aarch64-apple-darwin.tar.gz
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            asset: qtcloud-consult-x86_64-apple-darwin.tar.gz
+            label: macos
+            targets: x86_64-apple-darwin aarch64-apple-darwin
           - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            asset: qtcloud-consult-x86_64-pc-windows-msvc.tar.gz
+            label: windows-x86_64
+            targets: x86_64-pc-windows-msvc
     runs-on: ${{ matrix.os }}
     defaults:
       run:
+        shell: bash
         working-directory: src/cli
     steps:
       - uses: actions/checkout@v5
       - uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          target: ${{ matrix.target }}
+
+      - name: 安装目标工具链
+        run: |
+          for target in ${{ matrix.targets }}; do
+            rustup target add "$target"
+          done
 
       - name: 交叉工具链（仅 linux aarch64）
-        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        if: contains(matrix.targets, 'aarch64-unknown-linux-gnu')
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-aarch64-linux-gnu
           echo "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc" >> "$GITHUB_ENV"
 
       - name: build
-        run: cargo build --release --locked --target ${{ matrix.target }}
+        run: |
+          for target in ${{ matrix.targets }}; do
+            cargo build --release --locked --target "$target"
+          done
 
       - name: 打包成 tar.gz（与 README 下载表一致）
-        shell: bash
         run: |
-          BIN="qtcloud-consult"
-          case "${{ matrix.target }}" in
-            *windows*) BIN="qtcloud-consult.exe" ;;
-          esac
-          tar -czf "${{ matrix.asset }}" -C "target/${{ matrix.target }}/release" "$BIN"
+          for target in ${{ matrix.targets }}; do
+            BIN="qtcloud-consult"
+            case "$target" in
+              *windows*) BIN="qtcloud-consult.exe" ;;
+            esac
+            tar -czf "qtcloud-consult-$target.tar.gz" -C "target/$target/release" "$BIN"
+          done
 
       - uses: actions/upload-artifact@v5
         with:
-          name: ${{ matrix.asset }}
-          path: src/cli/${{ matrix.asset }}
+          name: ${{ matrix.label }}
+          path: src/cli/qtcloud-consult-*.tar.gz
 
   upload-release-assets:
     needs: [check, build-binaries]
