@@ -15,6 +15,7 @@
 
 ### Added
 
+- **tests 新增双 CLI 输出对拍**：聚合检出下构建 `qtconsult`，同一份种子与操作序列对比两个 `solution` 命令行的输出与退出码，单仓检出跳过
 - **新增 tests/ 跨组件验收测试**：lite 种子 → CLI `publish` → provider 存取 → CLI `list`，覆盖认证、校验、`parent` 过滤、整条替换、删除与重启后仍在；配 `tests/VERSION`、`tests/CHANGELOG.md` 与 `tests/v0.1.0-alpha.1` 标签。
 
 ### Changed

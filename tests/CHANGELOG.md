@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增 `parity_test.go`：聚合检出下构建 `qtconsult` CLI，用同一份种子跑同一串 solution 操作，逐步骤比较两个 CLI 的输出与退出码（provider 地址归一）；单仓检出跳过。
+
 ### Changed
 
 - 跟进 CLI 命令重组：阶段 3/4/9/10/12 从 `publish` / `list` 换成 `solution create / get / update / delete / list`，新增 `--parent` 过滤与「文件 id 与目标不一致」断言。

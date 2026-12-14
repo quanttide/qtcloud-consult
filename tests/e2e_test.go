@@ -522,7 +522,7 @@ func testEnv(extra map[string]string) []string {
 		if !ok {
 			continue
 		}
-		if drop[key] || strings.HasPrefix(key, "QTCLOUD_CONSULT_") || strings.HasPrefix(key, "QTCLOUD_OSS_") {
+		if drop[key] || strings.HasPrefix(key, "QTCLOUD_CONSULT_") || strings.HasPrefix(key, "QTCLOUD_OSS_") || strings.HasPrefix(key, "QTCONSULT_") {
 			continue
 		}
 		out = append(out, kv)
