@@ -21,11 +21,12 @@ src/
 ├── routes.ts             # 路由路径与站外连接（lite、github）
 ├── main.tsx              # 入口文件
 ├── App.css / index.css   # 样式
-├── content.ts            # 定位、清单三层与 Lite 链接（页面唯一内容源）
+├── content.ts            # 四步故事与定位文案（页面唯一内容源）
 ├── components/
-│   └── Layout.tsx        # 站点外框（导航 + 内容区 + 页脚）
+│   ├── Layout.tsx        # 站点外框（导航 + 内容区 + 页脚）
+│   └── StoryArt.tsx      # 四步故事的 SVG 插图
 └── pages/
-    └── Home.tsx          # 首页（定位 / 清单三层）
+    └── Home.tsx          # 首页（首屏 / 四步故事 / 只做容器）
 ```
 
 ## 数据源

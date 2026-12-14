@@ -3,30 +3,47 @@
  * 具体方案、正文与步骤都在 Lite，这里不复制。
  */
 
-export const LITE_URL = 'https://lite.consult.cloud.quanttide.com/'
-
-export interface Layer {
-  name: string
+export interface StoryStep {
+  num: string
+  slug: string
+  title: string
   note: string
+  art: 'discover' | 'practice' | 'codify' | 'evolve'
 }
 
-export const layers: Layer[] = [
+export const steps: StoryStep[] = [
   {
-    name: '方向',
-    note: '方案归在哪个方向——软件工程、学习管理、咨询管理，先定边界。',
+    num: '01',
+    slug: 'DISCOVER',
+    title: '问题诊断',
+    note: '与企业团队一起看见问题，厘清真正需要解决的困境。',
+    art: 'discover',
   },
   {
-    name: '方案',
-    note: '标题、描述与正文收成一条记录，不散在聊天记录和零散文档里。',
+    num: '02',
+    slug: 'PRACTICE',
+    title: '实践验证',
+    note: '在项目与工作坊中反复试用，让方法经得起真实业务检验。',
+    art: 'practice',
   },
   {
-    name: '步骤',
-    note: '按顺序写清楚，换个人照着也能走。',
+    num: '03',
+    slug: 'CODIFY',
+    title: '方案沉淀',
+    note: '把有效经验整理为清晰的方案、步骤与可复用知识。',
+    art: 'codify',
+  },
+  {
+    num: '04',
+    slug: 'EVOLVE',
+    title: '复用迭代',
+    note: '新项目再次调用方案，新的经验继续反馈、更新与生长。',
+    art: 'evolve',
   },
 ]
 
-export const example =
-  '比如遇到「团队执行力不够」：先翻清单里有没有现成方案；没有就诊断、建模、设计、验证，把验证过的做法写成步骤，放回清单。'
-
-export const usage =
-  '看的人打开清单就能读；改的人通过接口提交、替换一条方案，不用改页面，也不用重新发版。'
+export const principle = {
+  label: 'OUR PRINCIPLE',
+  title: '只做容器。',
+  note: '容器不替人做判断。它让咨询实践中的判断留下来、找得到，并在下一次实践中继续生长。',
+}
