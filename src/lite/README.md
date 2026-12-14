@@ -1,6 +1,6 @@
 # qtcloud-consult-lite
 
-量潮咨询的**解决方案清单**——在研发中的那本清单，与咨询档案（quanttide-profile-of-consulting-management）分工：
+量潮咨询的**解决方案清单**——在研发中的那本清单，与咨询档案（quanttide-profile-of-consulting-management）分工。底部两个导航：**方案**公开看清单，**我的**登录后看账号。
 
 - **这里**：全部在研发中的方案，带描述与 Markdown 正文
 - **咨询档案**：方案的正本，兼记关系档案，步骤分解以档案为准
@@ -27,9 +27,10 @@ npm run build   # tsc -b && vite build
 ```
 src/
 ├── solutions.ts          # 从 provider 取清单，按标准库 Solution 校验
-├── Markdown.tsx          # 极简 Markdown 渲染（标题、段落、列表、粗体、行内代码）
-├── App.tsx               # 方案卡片列表
-└── App.test.tsx          # 取数、渲染与错误态断言（夹具内联）
+├── Markdown.tsx          # Markdown 渲染（react-markdown + remark-gfm）
+├── App.tsx               # 底部双导航与方案卡片列表
+├── components/LoginGate.tsx  # 「我的」页：未登录给表单，登录后给账号卡
+└── App.test.tsx          # 取数、渲染、导航与错误态断言（夹具内联）
 ```
 
 ## 许可

@@ -22,31 +22,22 @@ describe('登录门', () => {
     auth.info = null
   })
 
-  it('未登录只给登录卡，不出清单内容', () => {
-    render(
-      <LoginGate>
-        <p>清单内容</p>
-      </LoginGate>,
-    )
+  it('未登录只给登录表单', () => {
+    render(<LoginGate />)
 
-    expect(screen.getByRole('heading', { name: '登录后查看清单' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '登录' })).toBeInTheDocument()
     expect(screen.getByLabelText('用户名')).toBeInTheDocument()
     expect(screen.getByLabelText('密码')).toBeInTheDocument()
-    expect(screen.queryByText('清单内容')).not.toBeInTheDocument()
   })
 
-  it('已登录放行内容，并显示账号与退出', () => {
+  it('已登录显示账号卡与退出，不再显示登录表单', () => {
     auth.token = 'test-token'
     auth.info = { username: 'tester', nickname: '测试员' }
 
-    render(
-      <LoginGate>
-        <p>清单内容</p>
-      </LoginGate>,
-    )
+    render(<LoginGate />)
 
-    expect(screen.getByText('清单内容')).toBeInTheDocument()
-    expect(screen.getByText('已登录：测试员')).toBeInTheDocument()
+    expect(screen.getByText('测试员')).toBeInTheDocument()
+    expect(screen.getByText('@tester')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '退出' })).toBeInTheDocument()
     expect(screen.queryByLabelText('用户名')).not.toBeInTheDocument()
   })

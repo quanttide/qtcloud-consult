@@ -1,7 +1,50 @@
 .page {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 40px 20px 72px;
+  padding: 40px 20px 96px;
+  min-height: 100vh;
+}
+
+/* 微信式底部双导航 */
+.tabBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  background: #f7f7f7;
+  border-top: 1px solid #e5e5e5;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 56px;
+  border: none;
+  background: transparent;
+  color: #7a7f87;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tab svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tabActive {
+  color: #07c160;
 }
 
 .hero {
@@ -63,10 +106,10 @@
   padding-left: 20px;
 }
 
-/* 登录门与账号条 */
-.loginGate {
+/* 我的页：登录表单与账号卡 */
+.mePage .loginGate {
   max-width: 420px;
-  margin: 48px auto;
+  margin: 0;
   padding: 24px;
   border-radius: 12px;
   border: 1px solid #e3e3e3;
@@ -120,21 +163,55 @@
   margin: 0;
 }
 
-.accountBar {
+.accountCard {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-bottom: 16px;
-  color: #555;
-  font-size: 14px;
+  gap: 14px;
+  max-width: 420px;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #e4e7ee;
+  background: #fff;
+}
+
+.accountAvatar {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #07c160;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.accountMeta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.accountName {
+  font-size: 16px;
+  color: #1f2430;
+}
+
+.accountSub {
+  font-size: 13px;
+  color: #7a7f87;
 }
 
 .accountLogout {
   border: 1px solid #d6d6d6;
   border-radius: 8px;
   background: #fff;
-  padding: 6px 12px;
+  padding: 8px 14px;
+  color: #1f2430;
   cursor: pointer;
 }
 

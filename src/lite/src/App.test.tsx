@@ -1,19 +1,21 @@
 import { isSolution, type Solution } from 'quanttide-consult'
 import '@testing-library/jest-dom/vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// 清单页假设已登录：这里桩掉登录门，专测清单加载与渲染
+// 认证状态可变：「方案」页不碰登录，「我的」页才按登录态切换表单与账号卡
+const auth = {
+  token: null as string | null,
+  info: null as { sub?: string; username?: string; nickname?: string } | null,
+  infoError: null,
+  login: vi.fn(),
+  register: vi.fn(),
+  logout: vi.fn(),
+  reload: vi.fn(),
+}
+
 vi.mock('react-quanttide-auth', () => ({
-  useAuth: () => ({
-    token: 'test-token',
-    info: { sub: 'u_test', username: 'tester', nickname: '测试员' },
-    infoError: null,
-    login: vi.fn(),
-    register: vi.fn(),
-    logout: vi.fn(),
-    reload: vi.fn(),
-  }),
+  useAuth: () => auth,
   AuthProvider: ({ children }: { children: React.ReactNode }) => children,
 }))
 
@@ -52,6 +54,8 @@ function mockFetch(status = 200, body: unknown = solutions) {
 }
 
 beforeEach(() => {
+  auth.token = null
+  auth.info = null
   vi.stubEnv('QTCLOUD_CONSULT_PROVIDER_URL', 'https://api.example.com/qtcloud-consult')
 })
 
@@ -154,5 +158,56 @@ describe('解决方案清单', () => {
     for (const solution of solutions) {
       expect(isSolution(solution)).toBe(true)
     }
+  })
+})
+
+describe('底部导航', () => {
+  it('有「方案」与「我的」两个入口，默认停在「方案」', () => {
+    mockFetch()
+    render(<App />)
+
+    const nav = screen.getByRole('navigation', { name: '底部导航' })
+    expect(within(nav).getByRole('button', { name: '方案' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('button', { name: '我的' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('未登录也能在「方案」看清单，不出现登录表单', async () => {
+    mockFetch()
+    render(<App />)
+
+    await waitFor(() =>
+      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
+    )
+    expect(screen.queryByLabelText('用户名')).not.toBeInTheDocument()
+  })
+
+  it('未登录切到「我的」才要求登录', async () => {
+    mockFetch()
+    render(<App />)
+
+    await waitFor(() =>
+      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
+    )
+    fireEvent.click(screen.getByRole('button', { name: '我的' }))
+
+    expect(screen.getByRole('heading', { name: '登录' })).toBeInTheDocument()
+    expect(screen.getByLabelText('用户名')).toBeInTheDocument()
+    expect(screen.queryByText('示例方案')).not.toBeInTheDocument()
+  })
+
+  it('已登录的「我的」显示账号与退出', async () => {
+    auth.token = 'test-token'
+    auth.info = { sub: 'u_test', username: 'tester', nickname: '测试员' }
+    mockFetch()
+    render(<App />)
+
+    await waitFor(() =>
+      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
+    )
+    fireEvent.click(screen.getByRole('button', { name: '我的' }))
+
+    expect(screen.getByText('测试员')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '退出' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('用户名')).not.toBeInTheDocument()
   })
 })

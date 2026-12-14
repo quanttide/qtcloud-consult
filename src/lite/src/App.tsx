@@ -21,7 +21,7 @@ type LoadState =
   | { status: 'ready'; list: Solution[] }
   | { status: 'error'; message: string }
 
-/** 清单区：登录后才挂载，进来自动取一次；失败照实显示原因并可重取。 */
+/** 清单区：进来自动取一次；失败照实显示原因并可重取。 */
 function SolutionList() {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [nonce, setNonce] = useState(0)
@@ -78,9 +78,12 @@ function SolutionList() {
   )
 }
 
-export default function App() {
+type Tab = 'solutions' | 'me'
+
+/** 方案页：公开只读，不需要登录。 */
+function SolutionsPage() {
   return (
-    <main className="page">
+    <>
       <header className="hero">
         <h1>量潮咨询 · 解决方案清单</h1>
         <p>
@@ -88,10 +91,57 @@ export default function App() {
           handbook。
         </p>
       </header>
+      <SolutionList />
+    </>
+  )
+}
 
-      <LoginGate>
-        <SolutionList />
-      </LoginGate>
-    </main>
+/** 我的页：登录后查看账号。 */
+function MePage() {
+  return (
+    <section className="mePage">
+      <header className="hero">
+        <h1>我的</h1>
+        <p>查看当前登录的账号。</p>
+      </header>
+      <LoginGate />
+    </section>
+  )
+}
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('solutions')
+
+  return (
+    <div className="app">
+      <main className="page">{tab === 'solutions' ? <SolutionsPage /> : <MePage />}</main>
+
+      <nav className="tabBar" aria-label="底部导航">
+        <button
+          type="button"
+          className={tab === 'solutions' ? 'tab tabActive' : 'tab'}
+          aria-current={tab === 'solutions' ? 'page' : undefined}
+          onClick={() => setTab('solutions')}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z" />
+            <path d="M7.5 9h9M7.5 12.5h9M7.5 16h5.5" />
+          </svg>
+          <span>方案</span>
+        </button>
+        <button
+          type="button"
+          className={tab === 'me' ? 'tab tabActive' : 'tab'}
+          aria-current={tab === 'me' ? 'page' : undefined}
+          onClick={() => setTab('me')}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+            <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+          </svg>
+          <span>我的</span>
+        </button>
+      </nav>
+    </div>
   )
 }

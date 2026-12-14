@@ -67,7 +67,7 @@ qtcloud-consult solution get devops-engineering              # 字段与档案�
 qtcloud-consult solution list --parent devops-engineering    # 子方案挂对了
 ```
 
-再打开 `lite.consult.cloud.quanttide.com`（要登录）确认标题、描述、正文渲染出来——lite 运行时取数据面，刷新即见，不用发版。
+再打开 `lite.consult.cloud.quanttide.com`（「方案」不用登录）确认标题、描述、正文渲染出来——lite 运行时取数据面，刷新即见，不用发版。
 
 ### lite 发版
 

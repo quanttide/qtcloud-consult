@@ -13,11 +13,12 @@
 
 `App.tsx` 的清单区按 `loading / ready / error` 三态渲染：加载中给提示，失败照实显示状态码或解析原因并给「重取」，清单为空时说「数据面上还没有方案」。
 
-## 登录门
+## 底部导航与登录
 
+- 微信式底部双导航：**方案**与**我的**
+- **方案**不登录：直接渲染清单区（`GET /solutions` 读公开）
+- **我的**才登录：`components/LoginGate.tsx` 未登录只给登录表单，登录后给账号卡与退出
 - 根上包 `<AuthProvider client={...}>`：`main.tsx` 用 `QTCLOUD_AUTH_BASE_URL` 显式构造 `AuthClient`，不依赖包内对 `VITE_` 前缀变量的默认读取
-- `components/LoginGate.tsx`：未登录只给登录卡，不放行半屏内容；登录后顶部给账号与退出
-- 清单放在门内渲染；页头（产品名与一句话）留在门外
 
 ## 构建期变量
 

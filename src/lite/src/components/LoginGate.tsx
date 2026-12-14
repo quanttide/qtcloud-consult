@@ -1,11 +1,11 @@
-// 登录门：清单要登录才出。
+// 登录门：只用于「我的」页，方案页不经过这里。
 //
-// 未登录只给登录卡，不漏半屏内容；登录成功后由 AuthProvider 把 token 落到本地，
-// 组件重渲染才把 children 放出来。失败照实说，不吞成"请重试"。
-import { useState, type FormEvent, type ReactNode } from 'react'
+// 未登录只给登录表单；登录成功后由 AuthProvider 把 token 落到本地，
+// 组件重渲染显示账号卡与退出。失败照实说，不吞成"请重试"。
+import { useState, type FormEvent } from 'react'
 import { useAuth } from 'react-quanttide-auth'
 
-export default function LoginGate({ children }: { children: ReactNode }) {
+export default function LoginGate() {
   const { token, info, login, logout } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -13,16 +13,20 @@ export default function LoginGate({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null)
 
   if (token) {
+    const name = info?.nickname || info?.username || '已登录'
     return (
-      <>
-        <div className="accountBar">
-          <span className="accountName">已登录：{info?.nickname || info?.username || '…'}</span>
-          <button type="button" className="accountLogout" onClick={logout}>
-            退出
-          </button>
+      <section className="accountCard" aria-label="账号">
+        <div className="accountAvatar" aria-hidden="true">
+          {name.slice(0, 1)}
         </div>
-        {children}
-      </>
+        <div className="accountMeta">
+          <span className="accountName">{name}</span>
+          <span className="accountSub">{info?.username ? `@${info.username}` : '已登录'}</span>
+        </div>
+        <button type="button" className="accountLogout" onClick={logout}>
+          退出
+        </button>
+      </section>
     )
   }
 
@@ -44,8 +48,8 @@ export default function LoginGate({ children }: { children: ReactNode }) {
 
   return (
     <section className="loginGate" aria-label="登录">
-      <h2>登录后查看清单</h2>
-      <p className="loginHint">清单放在数据面上，登录后按你的账号给。</p>
+      <h2>登录</h2>
+      <p className="loginHint">登录后查看账号信息。</p>
       <form className="loginForm" onSubmit={submit}>
         <label>
           用户名
