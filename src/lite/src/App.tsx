@@ -116,7 +116,7 @@ function SolutionsPage() {
   return (
     <>
       <header className="hero">
-        <h1>量潮咨询 · 解决方案清单</h1>
+        <h1>量潮咨询云Lite</h1>
         <p>
           在研发中的咨询方案；每张卡片给出标题、描述与 Markdown 正文，方法本体在各域
           handbook。
