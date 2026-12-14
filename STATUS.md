@@ -38,9 +38,9 @@
 
 ## `src/studio`
 
-方案台账（Flutter Web），要登录才出台账。
+方案台账（Flutter Web），登录后可看响应式方案卡片与详情、编辑方案；实施页占位「建设中」。
 
-- 版本：`0.1.0-alpha.2`
+- 版本：`0.1.0-beta.1`
 - 发布：`studio/v*` → Deploy Studio（terraform studio 资源 → `flutter build web` → 桶 → CDN）
 - 线上：`studio.consult.cloud.quanttide.com`（http / https 均 200，HTTP 301 跳 HTTPS；证书 ZeroSSL，有效至 2027-03-13）
 
