@@ -1,17 +1,19 @@
 # studio 开发指南
 
-`src/studio` 是方案台账（Flutter Web）：登录后读 provider 的 `GET /solutions`，按标题列全部方案，点进一条看标识、摘要与 Markdown 正文。方案模型、仓储 Port 与错误类型来自标准库 `quanttide_consult`，本仓只保留 provider 的 HTTP 实现。
+`src/studio` 是方案台账（Flutter Web）：登录后在「方案」页读 provider 的 `GET /solutions`，以响应式卡片列全部方案，点卡片进详情看标识、摘要与 Markdown 正文。登录后外壳有「方案」与「实施」两个导航项：宽屏（≥840）用侧边导航，窄屏用底部导航；实施页数据面还没有资源，先给空态占位。方案模型、仓储 Port 与错误类型来自标准库 `quanttide_consult`，本仓只保留 provider 的 HTTP 实现。
 
 ## 结构
 
 ```
 lib/
 ├── main.dart                 入口：读两个构建参数
-├── app.dart                  外壳：地址缺 → 配置提示；未登录 → 登录页；登录后 → 台账
+├── app.dart                  外壳：地址缺 → 配置提示；未登录 → 登录页；登录后 → 导航外壳
 ├── auth/session.dart         身份云客户端：/oauth/token（password 模式）换令牌
 ├── screens/login_screen.dart 登录页
-├── screens/solution_list_screen.dart
-├── screens/solution_detail_screen.dart
+├── screens/home_screen.dart  导航外壳：宽屏侧边 / 窄屏底部，切方案与实施
+├── screens/solution_list_screen.dart   方案页：响应式卡片（最小宽 320，最多 4 列）
+├── screens/solution_detail_screen.dart 方案详情：标识、摘要与正文
+├── screens/engagement_list_screen.dart 实施页：空态占位
 └── services/provider_service.dart  实现标准库 SolutionQueryRepository 只读 Port
 ```
 

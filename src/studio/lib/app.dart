@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'auth/session.dart';
+import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
-import 'screens/solution_list_screen.dart';
 import 'services/provider_service.dart';
 
 /// 量潮咨询云 Studio 外壳：地址齐了先登录，登录后进方案台账；缺配置先提示怎么配。
@@ -51,7 +51,7 @@ class _StudioAppState extends State<StudioApp> {
         onLoggedIn: (token) => setState(() => _token = token),
       );
     }
-    return SolutionListScreen(
+    return HomeScreen(
       service: ProviderService(baseUrl: provider, token: _token),
     );
   }

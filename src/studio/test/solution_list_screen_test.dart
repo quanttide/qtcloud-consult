@@ -41,18 +41,46 @@ ProviderService _service(List<int> statuses, {Object body = _solutions}) {
 }
 
 Widget _page(ProviderService service) {
-  return MaterialApp(home: SolutionListScreen(service: service));
+  return MaterialApp(
+    home: Scaffold(body: SolutionListScreen(service: service)),
+  );
 }
 
 void main() {
-  testWidgets('列出全部方案，子方案标出 parent', (tester) async {
+  testWidgets('列出全部方案的卡片，子方案标出 parent', (tester) async {
     await tester.pumpWidget(_page(_service([200])));
     await tester.pumpAndSettle();
 
-    expect(find.text('量潮咨询云 Studio'), findsOneWidget);
+    expect(find.text('方案'), findsOneWidget);
+    expect(find.text('2 个'), findsOneWidget);
     expect(find.text('AI 编程'), findsOneWidget);
     expect(find.text('问题收集'), findsOneWidget);
     expect(find.textContaining('子方案 · software-engineering'), findsOneWidget);
+    expect(find.text('查看详情'), findsNWidgets(2));
+  });
+
+  testWidgets('卡片窄屏单列、宽屏多列', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    tester.view.physicalSize = const Size(390, 800);
+    await tester.pumpWidget(_page(_service([200])));
+    await tester.pumpAndSettle();
+    final narrowCards = find.byType(Card);
+    final narrowFirst = tester.getTopLeft(narrowCards.at(0));
+    final narrowSecond = tester.getTopLeft(narrowCards.at(1));
+    expect(narrowSecond.dx, narrowFirst.dx);
+    expect(narrowSecond.dy, greaterThan(narrowFirst.dy));
+
+    tester.view.physicalSize = const Size(1200, 800);
+    await tester.pumpWidget(_page(_service([200])));
+    await tester.pumpAndSettle();
+    final wideCards = find.byType(Card);
+    final wideFirst = tester.getTopLeft(wideCards.at(0));
+    final wideSecond = tester.getTopLeft(wideCards.at(1));
+    expect(wideSecond.dx, greaterThan(wideFirst.dx));
+    expect(wideSecond.dy, wideFirst.dy);
   });
 
   testWidgets('点一条方案进详情，正文可见', (tester) async {

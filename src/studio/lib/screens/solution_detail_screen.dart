@@ -14,28 +14,33 @@ class SolutionDetailScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(solution.title)),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: ListView(
+            padding: const EdgeInsets.all(24),
             children: [
-              Chip(label: Text(solution.name)),
-              if (solution.isChild)
-                Chip(label: Text('子方案 · ${solution.parent}')),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Chip(label: Text(solution.name)),
+                  if (solution.isChild)
+                    Chip(label: Text('子方案 · ${solution.parent}')),
+                ],
+              ),
+              if (solution.description.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(solution.description, style: theme.textTheme.titleMedium),
+              ],
+              const Divider(height: 32),
+              SelectableText(
+                solution.content.isEmpty ? '正文为空。' : solution.content,
+                style: theme.textTheme.bodyMedium?.copyWith(height: 1.7),
+              ),
             ],
           ),
-          if (solution.description.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(solution.description, style: theme.textTheme.titleMedium),
-          ],
-          const Divider(height: 32),
-          SelectableText(
-            solution.content.isEmpty ? '正文为空。' : solution.content,
-            style: theme.textTheme.bodyMedium?.copyWith(height: 1.7),
-          ),
-        ],
+        ),
       ),
     );
   }

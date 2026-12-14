@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## [Unreleased]
+
+- 增加导航栏，分「方案」与「实施」两个；宽屏侧边导航、窄屏底部导航。
+- 方案台账改为响应式卡片 + 详情：窄屏单列、宽屏多列，点卡片进详情；实施页先给空态占位。
+
 ## [0.1.0-alpha.3]
 
 - 接入标准库 `quanttide_consult` 0.1.0（依赖走 `hosted: https://pub.dev`，国内镜像尚未同步）：`Solution`、`SolutionQueryRepository` 与 `RepositoryError` / `ApplicationError` 改用标准库；删本地 `Solution` 副本与 `ProviderException`，`ProviderService` 只实现只读查询 Port，台账走 SDK `list` 应用操作。
