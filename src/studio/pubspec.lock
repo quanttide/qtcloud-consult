@@ -159,10 +159,10 @@ packages:
     dependency: "direct main"
     description:
       name: quanttide_consult
-      sha256: "4d52beb459ce935a89958e438ccef6e556577df44bbda166bb75af6ef480c420"
-      url: "https://pub.flutter-io.cn"
+      sha256: "151f56c79e231bccec4afbbbc166bf2bdd33dfd1fe628e12dd327c71162c8b90"
+      url: "https://pub.dev"
     source: hosted
-    version: "0.1.0-alpha.1"
+    version: "0.1.0"
   sky_engine:
     dependency: transitive
     description: flutter

@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- 接入标准库 `quanttide_consult` 0.1.0-alpha.2：`Solution`、`SolutionQueryRepository` 与 `RepositoryError` / `ApplicationError` 改用标准库；删本地 `Solution` 副本与 `ProviderException`，`ProviderService` 只实现只读查询 Port，台账走 SDK `list` 应用操作。
+- 接入标准库 `quanttide_consult` 0.1.0（依赖走 `hosted: https://pub.dev`，国内镜像尚未同步）：`Solution`、`SolutionQueryRepository` 与 `RepositoryError` / `ApplicationError` 改用标准库；删本地 `Solution` 副本与 `ProviderException`，`ProviderService` 只实现只读查询 Port，台账走 SDK `list` 应用操作。
 
 ## [0.1.0-alpha.2]
 

@@ -11,7 +11,9 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.8
   http: ^1.2.0
-  quanttide_consult: ^0.1.0-alpha.2
+  quanttide_consult:
+    hosted: https://pub.dev
+    version: ^0.1.0
 
 dev_dependencies:
   flutter_test:
