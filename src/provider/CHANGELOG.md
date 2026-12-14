@@ -10,6 +10,12 @@
 
 ## [Unreleased]
 
+## [provider/v0.1.0] - 2026-12-14
+
+### Added
+
+- 首个正式版：`/solutions` 增删改查、读公开写认证、CORS、严格 JSON 请求体与 `Cache-Control: no-store`，形成首个稳定 HTTP API 契约（见 `docs/api-references/provider.md`）
+
 ## [provider/v0.1.0-rc.1] - 2026-12-14
 
 ### Added
