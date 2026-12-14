@@ -12,7 +12,6 @@ function Layout({ children }: { children: ReactNode }) {
           </a>
           <div className="site-links">
             <a href="#layers">清单</a>
-            <a href="#members">看与写</a>
             <a href={EXTERNAL_LINKS.lite} target="_blank" rel="noreferrer">
               Lite
             </a>
@@ -23,7 +22,7 @@ function Layout({ children }: { children: ReactNode }) {
       <div className="content">{children}</div>
 
       <footer className="site-footer">
-        <span>量潮咨询云 · 方案清单与数据面</span>
+        <span>容器不替人做判断，只让判断留下来、找得到、继续长。</span>
         <div className="footer-links">
           <a href={EXTERNAL_LINKS.lite} target="_blank" rel="noreferrer">
             Lite

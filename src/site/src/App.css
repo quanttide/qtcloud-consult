@@ -1,14 +1,10 @@
-/* 首页：定位 + 清单三层 + 看与写两条路 */
+/* 首页：定位 + 清单三层一句话 */
 
 .hero {
   background: linear-gradient(135deg, var(--deep) 0%, var(--mid) 100%);
   color: #fff;
   border-radius: 16px;
   padding: 56px 48px;
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 40px;
-  align-items: center;
 }
 
 .eyebrow {
@@ -27,6 +23,7 @@
 
 .lead {
   margin-top: 16px;
+  max-width: 640px;
   font-size: 17px;
   line-height: 1.8;
   color: rgba(255, 255, 255, 0.82);
@@ -66,170 +63,44 @@
   border-color: #fff;
 }
 
-.hero-map {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 14px;
-  padding: 28px;
-}
-
-.map-tag {
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.65);
-  margin-bottom: 18px;
-}
-
-.hero-map ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.hero-map li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 18px;
-  font-weight: 700;
-  padding: 12px 16px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.hero-map li + li {
-  margin-left: 24px;
-}
-
-.hero-map li:nth-child(2) {
-  margin-left: 12px;
-}
-
-.hero-map li:nth-child(3) {
-  margin-left: 0;
-}
-
-.map-index {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--cream);
-  color: var(--deep);
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.layers,
-.members {
+.layers {
   margin-top: 56px;
 }
 
-.layers h2,
-.members h2 {
+.layers h2 {
   font-size: 26px;
   font-weight: 800;
   color: var(--leaf);
 }
 
-.layer-grid,
-.member-grid {
-  margin-top: 24px;
-  display: grid;
-  gap: 16px;
-}
-
-.layer-grid {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.member-grid {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.layer-card,
-.member-card {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.layer-index {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--deep);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
+.layer-line {
+  margin-top: 20px;
   display: flex;
   align-items: center;
-  justify-content: center;
-}
-
-.layer-card h3,
-.member-card h3 {
-  font-size: 18px;
+  gap: 14px;
+  font-size: 22px;
   font-weight: 800;
   color: var(--deep);
 }
 
-.layer-card p,
-.member-card p {
-  font-size: 15px;
-  line-height: 1.75;
-  color: #4a5563;
-}
-
-.member-tag {
-  align-self: flex-start;
-  font-size: 13px;
-  font-weight: 700;
+.layer-arrow {
   color: var(--leaf);
-  border: 1px solid rgba(36, 86, 62, 0.3);
-  border-radius: 999px;
-  padding: 2px 10px;
-}
-
-.member-link {
-  margin-top: auto;
-  padding-top: 8px;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--leaf);
-}
-
-.member-link:hover {
-  text-decoration: underline;
+  font-weight: 600;
 }
 
 .section-note {
-  margin-top: 18px;
-  font-size: 14px;
+  margin-top: 14px;
+  font-size: 15px;
   line-height: 1.7;
   color: rgba(21, 35, 27, 0.6);
 }
 
 @media (max-width: 860px) {
   .hero {
-    grid-template-columns: 1fr;
     padding: 40px 28px;
   }
 
   .hero h1 {
     font-size: 30px;
-  }
-
-  .layer-grid,
-  .member-grid {
-    grid-template-columns: 1fr;
   }
 }

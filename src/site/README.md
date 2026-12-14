@@ -2,7 +2,7 @@
 
 量潮咨询云的产品站。React + TypeScript + Vite，骨架照 qtconsult 的 `src/site`。
 
-定位：一份方案，三层就位；看的人去 Lite，改的人走 provider 接口。具体方案、正文与步骤不在这里重复，也不摆版本号。
+定位：解决方案的孵化容器——方案在咨询实践中逐步形成，摆在一处，需要时检索得到，用过的新经验还能接着改回去。具体方案、正文与步骤不在这里重复，也不摆版本号。
 
 ## 开发
 
@@ -21,11 +21,11 @@ src/
 ├── routes.ts             # 路由路径与站外连接（lite、github）
 ├── main.tsx              # 入口文件
 ├── App.css / index.css   # 样式
-├── content.ts            # 三层与看写两条路的文案（页面唯一内容源）
+├── content.ts            # 定位、清单三层与 Lite 链接（页面唯一内容源）
 ├── components/
 │   └── Layout.tsx        # 站点外框（导航 + 内容区 + 页脚）
 └── pages/
-    └── Home.tsx          # 首页（定位 / 三层 / 看与写）
+    └── Home.tsx          # 首页（定位 / 清单三层）
 ```
 
 ## 数据源
