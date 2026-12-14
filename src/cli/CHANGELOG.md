@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 依赖 `quanttide-consult` 0.1.0-alpha.2 的 `serde` 与 `cli` feature：删私有报文 DTO 与 `solution.rs`，`SolutionCommand` / `execute` / 渲染 / 校验 / 退出码统一由标准库提供；`main.rs` 只保留全局参数、凭据与仓库装配。
 - 改用标准库 `quanttide-consult` 的 `Solution`、`SolutionRepository`、`Target`、`resolve`、错误类型；删本地模型副本与错误枚举，定位与退出码行为与标准库统一。
 - HTTP 仓储实现提为公开库 API：`qtcloud_consult::HttpSolutionRepository::new(base, token)`；lib 名从 `qtcloud_consult_cli` 改成 `qtcloud_consult`，供 qtconsult 复用。
 - 文件入参类型改为 `PathBuf`；`update` 的 id 不一致回 `Validation`，文案随标准库。

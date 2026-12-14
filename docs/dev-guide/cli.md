@@ -8,18 +8,17 @@
 src/cli/
 ├── src/lib.rs          库入口：只导出数据面仓储与默认基址
 ├── src/client.rs       HttpSolutionRepository：实现标准库 SolutionRepository 的五个动作
-├── src/solution.rs     单条方案文件读取（create / update 吃的 JSON，二进制侧输入适配）
 ├── src/credentials.rs  按身份云地址从共享凭据文件取令牌（二进制侧 CLI 配置）
-└── src/main.rs         clap 子命令、定位与错误出口、终端排版
+└── src/main.rs         全局参数、凭据与仓库装配，solution 子树交给标准库 execute
 ```
 
-领域模型 `Solution`、定位 `Target` / `resolve`、存取 Port `SolutionRepository`、错误语义 `RepositoryError` / `ApplicationError` 都来自标准库 `quanttide-consult`。本仓的库只提供 HTTP 仓储实现，qtconsult 直接依赖它，不再各写一份 HTTP。
+领域模型、报文序列化（`serde`）、存取 Port、定位 `Target` / `resolve`、错误语义与 CLI 入口（`cli` feature 的 `SolutionCommand` / `execute` / 渲染）都来自标准库 `quanttide-consult`。本仓的库只提供 HTTP 仓储实现，qtconsult 直接依赖它，不再各写一份 HTTP。
 
 ## 怎么加一个子命令
 
 1. 在 `client.rs` 实现对应的仓储动作；写操作走 `authorized()`，没令牌直接报错，不发注定 401 的请求；HTTP 失败按标准库契约映射成 `RepositoryError`
-2. 纯逻辑（编码、文件解析、排版）提成可测的纯函数，用例覆盖分支
-3. `main.rs` 里挂子命令，写前先过领域校验，输出一行人话（`已新建` / `已替换` / `已删除`）
+2. solution 子树的形状、校验与排版归标准库；想改动词或帮助文案就改 `quanttide-consult` 的 `cli` 模块，不在应用里复制一份
+3. `main.rs` 只处理全局参数与凭据：写命令先取令牌再交给 `execute`，读命令不带令牌
 
 ## 发版
 

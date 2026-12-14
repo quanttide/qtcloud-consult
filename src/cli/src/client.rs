@@ -1,53 +1,6 @@
 //! 数据面仓储：provider `/solutions` 五个动作的 HTTP 实现。
 
 use quanttide_consult::{RepositoryError, Solution, SolutionRepository};
-use serde::{Deserialize, Serialize};
-
-/// 报文形状：与数据面 `Solution` 同口径；标准库 `serde` feature 落地后整段删。
-#[derive(Debug, Serialize, Deserialize)]
-struct WireSolution {
-    #[serde(default)]
-    id: String,
-    #[serde(default)]
-    name: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    parent: Option<String>,
-    #[serde(default)]
-    title: String,
-    #[serde(default)]
-    description: String,
-    #[serde(default)]
-    content: String,
-}
-
-impl From<WireSolution> for Solution {
-    fn from(wire: WireSolution) -> Self {
-        let solution = Solution::new(
-            wire.id,
-            wire.name,
-            wire.title,
-            wire.description,
-            wire.content,
-        );
-        match wire.parent.filter(|parent| !parent.is_empty()) {
-            Some(parent) => solution.with_parent(parent),
-            None => solution,
-        }
-    }
-}
-
-impl From<&Solution> for WireSolution {
-    fn from(solution: &Solution) -> Self {
-        Self {
-            id: solution.id.clone(),
-            name: solution.name.clone(),
-            parent: solution.parent.clone(),
-            title: solution.title.clone(),
-            description: solution.description.clone(),
-            content: solution.content.clone(),
-        }
-    }
-}
 
 /// 数据面仓储：基址 + 写操作令牌，实现标准库的 [`SolutionRepository`] Port。
 ///
@@ -96,16 +49,14 @@ impl HttpSolutionRepository {
     }
 
     fn decode_list(resp: ureq::Response) -> Result<Vec<Solution>, RepositoryError> {
-        resp.into_json::<Vec<WireSolution>>()
-            .map(|list| list.into_iter().map(Solution::from).collect())
+        resp.into_json::<Vec<Solution>>()
             .map_err(|err| RepositoryError::Unavailable {
                 message: format!("数据面给的清单读不出来：{err}"),
             })
     }
 
     fn decode_one(resp: ureq::Response) -> Result<Solution, RepositoryError> {
-        resp.into_json::<WireSolution>()
-            .map(Solution::from)
+        resp.into_json::<Solution>()
             .map_err(|err| RepositoryError::Unavailable {
                 message: format!("数据面给的方案读不出来：{err}"),
             })
@@ -134,22 +85,21 @@ impl SolutionRepository for HttpSolutionRepository {
 
     fn create(&self, solution: &Solution) -> Result<Solution, RepositoryError> {
         let url = self.url("/solutions");
-        let wire = WireSolution::from(solution);
         let resp = self
             .authorized(ureq::post(&url))?
-            .send_json(&wire)
+            .send_json(solution)
             .map_err(|err| self.transport(err))?;
         Self::decode_one(resp)
     }
 
     fn update(&self, id: &str, solution: &Solution) -> Result<Solution, RepositoryError> {
         let url = self.url(&format!("/solutions/{id}"));
-        let mut wire = WireSolution::from(solution);
+        let mut payload = solution.clone();
         // id 以入参为准：路径是 id 的唯一来源，body 与路径保持一致。
-        wire.id = id.to_string();
+        payload.id = id.to_string();
         let resp = self
             .authorized(ureq::put(&url))?
-            .send_json(&wire)
+            .send_json(&payload)
             .map_err(|err| match err {
                 ureq::Error::Status(404, _) => RepositoryError::NotFound { id: id.to_string() },
                 other => self.transport(other),
@@ -187,8 +137,6 @@ fn percent_encode(value: &str) -> String {
 mod tests {
     use super::*;
 
-    const ID: &str = "6f1c2a9e-3b4d-4c8a-9e2f-7a5b1d3c6e8f";
-
     #[test]
     fn encodes_parent_filter() {
         assert_eq!(
@@ -196,28 +144,5 @@ mod tests {
             "software-engineering"
         );
         assert_eq!(percent_encode("a b&c"), "a%20b%26c");
-    }
-
-    #[test]
-    fn wire_omits_absent_parent_and_maps_both_ways() {
-        let solution = Solution::new(ID, "devops-engineering", "工程交付", "摘要", "## 方案\n");
-        let wire = WireSolution::from(&solution);
-        let raw = serde_json::to_value(&wire).unwrap();
-        assert!(raw.get("parent").is_none());
-        assert_eq!(Solution::from(wire), solution);
-
-        let child = solution.with_parent("parent");
-        let wire = WireSolution::from(&child);
-        assert_eq!(wire.parent.as_deref(), Some("parent"));
-        assert_eq!(Solution::from(wire), child);
-    }
-
-    #[test]
-    fn wire_accepts_missing_and_empty_fields() {
-        let wire: WireSolution = serde_json::from_str(r#"{"name":"vibe-coding"}"#).unwrap();
-        let solution = Solution::from(wire);
-        assert_eq!(solution.id, "");
-        assert_eq!(solution.name, "vibe-coding");
-        assert_eq!(solution.parent, None);
     }
 }

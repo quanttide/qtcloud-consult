@@ -388,9 +388,14 @@ dependencies = [
 
 [[package]]
 name = "quanttide-consult"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "53cc16029c4f4c1ae97e643be0b1d38cc46c7cd0d3a26c6cff13dd04dc55a135"
+checksum = "ed5985b360bdfc8b1a32eff0cb81f88482b9888665dc64d4d2d5315fe3e16bdf"
+dependencies = [
+ "clap",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "quote"
