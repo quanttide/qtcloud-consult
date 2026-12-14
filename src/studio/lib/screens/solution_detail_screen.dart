@@ -12,8 +12,6 @@ class SolutionDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final parent = solution.parent;
-    final isChild = parent != null && parent.isNotEmpty;
     return Scaffold(
       appBar: AppBar(title: Text(solution.title)),
       body: ListView(
@@ -24,7 +22,8 @@ class SolutionDetailScreen extends StatelessWidget {
             runSpacing: 8,
             children: [
               Chip(label: Text(solution.name)),
-              if (isChild) Chip(label: Text('子方案 · $parent')),
+              if (solution.isChild)
+                Chip(label: Text('子方案 · ${solution.parent}')),
             ],
           ),
           if (solution.description.isNotEmpty) ...[

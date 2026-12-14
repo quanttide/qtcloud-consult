@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:quanttide_consult/quanttide_consult.dart';
 
-/// 方案数据面客户端：实现标准库 `SolutionRepository` Port。
+/// 方案数据面客户端：实现标准库的只读查询 Port `SolutionQueryRepository`。
 ///
-/// 读公开；写要身份云 Bearer 令牌，令牌缺了就说清楚，不发注定 401 的请求。
-class ProviderService implements SolutionRepository {
+/// 读公开；登录令牌存在时随请求带 `Authorization: Bearer`。
+class ProviderService implements SolutionQueryRepository {
   /// 构造客户端。
   ProviderService({required this.baseUrl, this.token, http.Client? client})
     : _client = client ?? http.Client();
@@ -14,28 +14,25 @@ class ProviderService implements SolutionRepository {
   /// provider 基址。
   final String baseUrl;
 
-  /// 登录拿到的令牌；读公开不传，写操作缺令牌直接报错。
+  /// 登录拿到的令牌；为空按匿名发。
   final String? token;
 
   final http.Client _client;
 
-  /// 带令牌的写请求头：没登录就不发请求，免得发一个注定 401 的请求。
-  Map<String, String> _writeHeaders() {
+  /// 带令牌的请求头：没登录就不加，免得发一个假的 Bearer。
+  Map<String, String> get _headers {
     final value = token;
     if (value == null || value.isEmpty) {
-      throw const RepositoryRejectedError('写操作要登录身份云');
+      return const {};
     }
-    return {
-      'Authorization': 'Bearer $value',
-      'Content-Type': 'application/json; charset=utf-8',
-    };
+    return {'Authorization': 'Bearer $value'};
   }
 
   @override
   Future<List<Solution>> list({String? parent}) async {
     final query = parent == null || parent.isEmpty ? null : {'parent': parent};
     final res = await _send(
-      () => _client.get(_uri('/solutions', query: query)),
+      () => _client.get(_uri('/solutions', query: query), headers: _headers),
     );
     if (res.statusCode != 200) {
       throw _error(res);
@@ -45,7 +42,9 @@ class ProviderService implements SolutionRepository {
 
   @override
   Future<Solution?> get(String id) async {
-    final res = await _send(() => _client.get(_uri('/solutions/$id')));
+    final res = await _send(
+      () => _client.get(_uri('/solutions/$id'), headers: _headers),
+    );
     if (res.statusCode == 404) {
       return null;
     }
@@ -53,57 +52,6 @@ class ProviderService implements SolutionRepository {
       throw _error(res);
     }
     return _decodeOne(res.body);
-  }
-
-  @override
-  Future<Solution> create(Solution solution) async {
-    final res = await _send(
-      () => _client.post(
-        _uri('/solutions'),
-        headers: _writeHeaders(),
-        body: jsonEncode(solution.toJson()),
-      ),
-    );
-    _ensureSuccess(res);
-    return _decodeOne(res.body);
-  }
-
-  @override
-  Future<Solution> update(String id, Solution solution) async {
-    final payload = Solution(
-      id: id,
-      name: solution.name,
-      parent: solution.parent,
-      title: solution.title,
-      description: solution.description,
-      content: solution.content,
-    );
-    final res = await _send(
-      () => _client.put(
-        _uri('/solutions/$id'),
-        headers: _writeHeaders(),
-        body: jsonEncode(payload.toJson()),
-      ),
-    );
-    if (res.statusCode == 404) {
-      throw RepositoryNotFoundError(id);
-    }
-    _ensureSuccess(res);
-    return _decodeOne(res.body);
-  }
-
-  @override
-  Future<void> delete(String id) async {
-    final res = await _send(
-      () => _client.delete(
-        _uri('/solutions/$id'),
-        headers: _writeHeaders(),
-      ),
-    );
-    if (res.statusCode == 404) {
-      throw RepositoryNotFoundError(id);
-    }
-    _ensureSuccess(res);
   }
 
   Future<http.Response> _send(Future<http.Response> Function() request) async {
@@ -116,24 +64,20 @@ class ProviderService implements SolutionRepository {
     }
   }
 
-  void _ensureSuccess(http.Response res) {
-    if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw _error(res);
-    }
-  }
-
   List<Solution> _decodeList(String body) {
     try {
       final decoded = jsonDecode(body);
       if (decoded is! List) {
         throw const FormatException('响应不是方案数组');
       }
-      return decoded.map((item) {
-        if (item is! Map<String, dynamic>) {
-          throw const FormatException('清单里有不是对象的条目');
-        }
-        return Solution.fromJson(item);
-      }).toList(growable: false);
+      return decoded
+          .map((item) {
+            if (item is! Map<String, dynamic>) {
+              throw const FormatException('清单里有不是对象的条目');
+            }
+            return Solution.fromJson(item);
+          })
+          .toList(growable: false);
     } catch (error) {
       throw RepositoryUnavailableError('数据面给的清单读不出来：$error');
     }

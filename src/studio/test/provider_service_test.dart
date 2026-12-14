@@ -148,86 +148,31 @@ void main() {
     );
   });
 
-  test('写操作缺令牌直接拒绝，不发请求', () async {
-    var called = false;
-    final client = MockClient((_) async {
-      called = true;
-      return http.Response('{}', 200);
-    });
-    final service = ProviderService(
-      baseUrl: 'http://provider.test',
-      client: client,
-    );
-
-    await expectLater(
-      service.create(
-        const Solution(
-          id: '',
-          name: 'vibe-coding',
-          title: 'AI 编程',
-          description: '',
-          content: '## 反馈\n',
-        ),
-      ),
-      throwsA(isA<RepositoryRejectedError>()),
-    );
-    expect(called, isFalse);
-  });
-
-  test('带令牌新建与更新走写法，404 转 RepositoryNotFoundError', () async {
-    final requests = <http.Request>[];
+  test('带令牌读请求随带 Bearer，无令牌则匿名', () async {
+    final authorizations = <String?>[];
     final client = MockClient((request) async {
-      requests.add(request);
-      if (request.method == 'DELETE') {
-        return http.Response(
-          '{"error":{"message":"方案不存在"}}',
-          404,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        );
-      }
+      authorizations.add(request.headers['Authorization']);
       return http.Response(
-        jsonEncode({
-          'id': '00000000-0000-4000-8000-000000000001',
-          'name': 'vibe-coding',
-          'title': 'AI 编程',
-          'description': '',
-          'content': '## 反馈\n',
-        }),
-        request.method == 'POST' ? 201 : 200,
+        jsonEncode(_solutions),
+        200,
         headers: {'content-type': 'application/json; charset=utf-8'},
       );
     });
-    final service = ProviderService(
+
+    final withToken = ProviderService(
       baseUrl: 'http://provider.test',
       token: 'qtpat_test',
       client: client,
     );
-    const input = Solution(
-      id: '',
-      name: 'vibe-coding',
-      title: 'AI 编程',
-      description: '',
-      content: '## 反馈\n',
+    await withToken.list();
+    expect(authorizations.last, 'Bearer qtpat_test');
+
+    final anonymous = ProviderService(
+      baseUrl: 'http://provider.test',
+      client: client,
     );
-
-    final created = await service.create(input);
-    expect(created.id, '00000000-0000-4000-8000-000000000001');
-    expect(requests.last.method, 'POST');
-    expect(requests.last.headers['Authorization'], 'Bearer qtpat_test');
-    expect(jsonDecode(requests.last.body), input.toJson());
-
-    final updated = await service.update(created.id, input);
-    expect(updated.id, created.id);
-    expect(requests.last.method, 'PUT');
-    expect(requests.last.headers['Authorization'], 'Bearer qtpat_test');
-    expect(jsonDecode(requests.last.body)['id'], created.id);
-
-    await expectLater(
-      service.delete(created.id),
-      throwsA(
-        isA<RepositoryNotFoundError>().having((e) => e.id, 'id', created.id),
-      ),
-    );
+    await anonymous.list();
+    expect(authorizations.last, isNull);
   });
 
   test('网络失败转 RepositoryUnavailableError', () async {

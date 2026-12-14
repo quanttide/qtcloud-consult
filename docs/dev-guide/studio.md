@@ -12,7 +12,7 @@ lib/
 ├── screens/login_screen.dart 登录页
 ├── screens/solution_list_screen.dart
 ├── screens/solution_detail_screen.dart
-└── services/provider_service.dart  实现标准库 SolutionRepository Port
+└── services/provider_service.dart  实现标准库 SolutionQueryRepository 只读 Port
 ```
 
 ## 构建参数

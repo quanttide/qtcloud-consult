@@ -29,7 +29,7 @@ flutter build web --release
 lib/
 ├── main.dart                       入口：读构建参数，起 StudioApp
 ├── app.dart                        外壳：地址齐了进台账，缺了给配置提示
-├── services/provider_service.dart  实现标准库 SolutionRepository Port 的 provider 客户端
+├── services/provider_service.dart  实现标准库 SolutionQueryRepository Port 的 provider 客户端
 └── screens/
     ├── solution_list_screen.dart   台账：加载 / 错误重试 / 空态 / 点进详情
     └── solution_detail_screen.dart 详情：标识、摘要与正文
