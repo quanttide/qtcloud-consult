@@ -18,4 +18,4 @@ qtcloud-consult 的产品文档：五个组件各干什么、怎么用、怎么�
 ## 参考
 
 - [API 参考（provider）](api-references/provider.md) — 路由、字段、状态码与错误码
-- [命令行用法](api-references/cli.md) — `list` 看清单，`publish` 把 lite 清单推到数据面
+- [命令行用法](api-references/cli.md) — `solution list / get / create / update / delete`

@@ -24,32 +24,37 @@ cargo install --path src/cli
 
 ## 用法
 
+命令都挂在 `solution` 下，与数据面的五条路由一一对应：
+
 ```bash
-# 看数据面上已上架的方案
-qtcloud-consult list
+# 列清单（读公开）
+qtcloud-consult solution list
+qtcloud-consult solution list --parent software-engineering
 
-# 先算一遍：这一趟会新建几条、替换几条、跳过几条
-qtcloud-consult publish src/lite/src/data/solutions.json --dry-run
+# 看一条：目标接受 id 或 name（读公开）
+qtcloud-consult solution get software-engineering
 
-# 真推：没有的新建，内容变了的整条替换，一样的不动（按 id 对表，重复跑无副作用）
-qtcloud-consult publish src/lite/src/data/solutions.json
+# 新建 / 整条替换 / 删除（写，要登录）
+qtcloud-consult solution create devops.json
+qtcloud-consult solution update software-engineering software-engineering.json
+qtcloud-consult solution delete software-engineering
 ```
 
 数据面地址用 `--provider` 或 `QTCLOUD_CONSULT_PROVIDER_URL` 改；默认走生产网关 `https://api.quanttide.com/qtcloud-consult`，本地开发指 `http://localhost:8080`。
 
 ## 登录
 
-`list` 不用登录（读公开）；`publish` 是写操作，要带令牌：
+`list` 与 `get` 不用登录（读公开）；`create` / `update` / `delete` 是写操作，要带令牌：
 
 - 令牌从身份云的共享凭据文件里按地址取：`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改
 - 令牌所属的身份云地址用 `--auth` 或 `QTCLOUD_CONSULT_AUTH_URL` 改，默认 `https://api.quanttide.com/qtcloud-auth`，**须与登录时用的地址一致**，否则那一节取不到
 - 取不到令牌直接报错，不会静默降级成匿名写入
 
-## 清单从哪来
+## 方案文件
 
-就是 lite 的 `src/lite/src/data/solutions.json`——里面那几条就是「确定上架的」。CLI 不另立清单、不藏第二份：lite 上架什么，数据面就存什么。
+`create` / `update` 吃一份单条方案 JSON：`id` 可省（新建时服务端生成），子方案带 `parent` 且 `name` 以 `父名-` 开头，服务端按标准库校验。`get` 的输出改改就能喂回 `update`；`update` 以命令里的目标为准，文件里的 `id` 与目标不一致直接报错。
 
-父方案先于子方案推：先有 `software-engineering`，才有 `software-engineering-collect` 这类子方案（子方案的 `name` 以 `父名-` 开头，服务端按标准库 `Validate` 校验）。
+lite 的 `src/lite/src/data/solutions.json` 是种子与测试数据，CLI 不读它；数据面初次导入逐条 `solution create`。
 
 ## 开发
 

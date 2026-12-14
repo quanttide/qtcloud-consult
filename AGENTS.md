@@ -10,8 +10,8 @@ qtcloud-consult 仓的 AI 代理工作约定。
 - `src/lite` —— 解决方案清单静态站（Vite + React）：读自己的数据文件出页面。
 - `src/site` —— 产品站（Vite + React）：讲清单的三层结构与看写两条路，入口指向 lite。
 - `src/studio` —— 方案台账（Flutter）：列 provider 里的全部方案，点开看正文；首版只读。
-- `src/cli` —— 命令行（Rust）：读 lite 的清单推到数据面；provider 只存取，不判断哪条该上架。
-- `tests` —— 跨组件验收测试（Go）：lite 种子 → CLI publish → provider 存取 → CLI list，重启后仍在。
+- `src/cli` —— 命令行（Rust）：对着数据面看方案、改方案；provider 只存取，不判断哪条该上架。
+- `tests` —— 跨组件验收测试（Go）：lite 种子 → CLI solution create → provider 存取 → CLI solution list，重启后仍在。
 
 ## 关键文件
 
@@ -26,7 +26,7 @@ qtcloud-consult 仓的 AI 代理工作约定。
 | `src/site/CHANGELOG.md` | 产品站版本条目（`site/v*`） |
 | `src/studio/README.md` | 方案台账结构、运行命令与部署 |
 | `src/studio/CHANGELOG.md` | Studio 版本条目（`studio/v*`） |
-| `src/cli/README.md` | CLI 用法：`list` / `publish` / `--dry-run`、清单来源 |
+| `src/cli/README.md` | CLI 用法：`solution list / get / create / update / delete`、方案文件、登录 |
 | `src/cli/CHANGELOG.md` | CLI 版本条目（`cli/v*`） |
 | `tests/README.md` | 验收链路、运行命令与发版口径 |
 | `tests/CHANGELOG.md` | 验收测试版本条目（`tests/v*`） |

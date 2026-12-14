@@ -3,16 +3,16 @@
 qtcloud-consult 的跨组件验收测试。单元测试各管一摊，这里只验一条完整的路：
 
 ```text
-lite 种子 → CLI publish → provider 存取 → CLI list → 重启后仍在
+lite 种子 → CLI solution create → provider 存取 → CLI solution list → 重启后仍在
 ```
 
-一条方案从 `src/lite/src/data/solutions.json` 出发，经 CLI 推到 provider；随后用接口读、过滤、改写、删除，再把 provider 重启一次，确认数据没丢；最后用 CLI `list` 读回同一份清单。
+一条方案从 `src/lite/src/data/solutions.json` 出发，经 CLI 逐条建到 provider；随后用接口读、过滤，用 CLI 改写、删除，再把 provider 重启一次，确认数据没丢；最后用 CLI `solution list` 读回同一份清单。
 
 ## 覆盖什么
 
 - **认证分界**：读公开；无令牌写回 `401 authorization_required`。
-- **契约一致**：种子逐条过标准库 `Solution.Validate`，推上去再读回来逐字段相同。
-- **CLI 幂等**：第一次 `publish` 新建全部，第二次全部跳过。
+- **契约一致**：种子逐条过标准库 `Solution.Validate`，建上去再读回来逐字段相同。
+- **CLI 读写**：`solution create` 逐条上架、`get` 按 name / id 认目标且不存在报错、`update` 整条替换（文件 id 与目标不一致直接报错）、`delete` 删子方案、`list` 带 `--parent` 过滤。
 - **接口行为**：`parent` 精确过滤、单条读取、缺字段 `400`、同 id `409`、整条替换、删除后 `404`。
 - **持久化**：重启 provider 后数据仍在，落盘文件合法且按 id 排。
 - **版本**：`/version` 与 `src/provider/internal/version` 一致；`tests/VERSION` 与 CHANGELOG 条目一致。

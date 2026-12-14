@@ -1,8 +1,8 @@
 // Package e2e_test 是 qtcloud-consult 的跨组件验收测试。
 //
-// 一条完整的链路：lite 的种子清单 → CLI publish → provider 存取 → CLI list，
-// 中间穿插认证、校验、整条替换、删除与重启后仍在。测试只在本机起进程，
-// 不碰生产数据面；落盘目录用 t.TempDir()，进程结束即清。
+// 一条完整的链路：lite 的种子清单 → CLI solution create → provider 存取 →
+// CLI solution list，中间穿插认证、校验、整条替换、删除与重启后仍在。测试
+// 只在本机起进程，不碰生产数据面；落盘目录用 t.TempDir()，进程结束即清。
 package e2e_test
 
 import (
@@ -96,25 +96,46 @@ func TestConsultCloudEndToEnd(t *testing.T) {
 	}
 	assertAPIError(t, raw, "authorization_required")
 
-	// 阶段 3：CLI 把 lite 种子推到数据面。父方案先于子方案由 CLI 自己排。
-	t.Log("阶段 3：CLI publish 初次上架")
-	out, err := runCLI(t, cliBin, credsPath, "--provider", base, "--auth", authBase, "publish", seedPath)
-	if err != nil {
-		t.Fatalf("CLI publish 失败：%v\n%s", err, out)
-	}
-	want := fmt.Sprintf("上架完成：新建 %d 条，替换 0 条", len(seed.Solutions))
-	if !strings.Contains(out, want) {
-		t.Fatalf("初次 publish 输出不含 %q：\n%s", want, out)
+	// 阶段 3：CLI 逐条把 lite 种子建到数据面。
+	t.Log("阶段 3：CLI solution create 初次上架")
+	var out string
+	var err error
+	for _, sol := range seed.Solutions {
+		file := writeSolution(t, sol)
+		out, err = runCLI(t, cliBin, credsPath, "--provider", base, "--auth", authBase, "solution", "create", file)
+		if err != nil {
+			t.Fatalf("CLI create %s 失败：%v\n%s", sol.Name, err, out)
+		}
+		want := fmt.Sprintf("已新建 %s（%s）", sol.Name, sol.ID)
+		if !strings.Contains(out, want) {
+			t.Fatalf("create %s 输出不含 %q：\n%s", sol.Name, want, out)
+		}
 	}
 
-	// 阶段 4：重复跑无副作用。按 id 对表，内容一样就跳过。
-	t.Log("阶段 4：CLI publish 重复跑")
-	out, err = runCLI(t, cliBin, credsPath, "--provider", base, "--auth", authBase, "publish", seedPath)
-	if err != nil {
-		t.Fatalf("CLI publish 重跑失败：%v\n%s", err, out)
+	// 阶段 4：CLI 单条读取，按 name 与按 id 认目标；不存在直接报错。
+	t.Log("阶段 4：CLI solution get")
+	target := seed.Solutions[0]
+	for _, goal := range []string{target.Name, target.ID} {
+		out, err = runCLI(t, cliBin, "", "--provider", base, "solution", "get", goal)
+		if err != nil {
+			t.Fatalf("CLI get %s 失败：%v\n%s", goal, err, out)
+		}
+		for _, want := range []string{
+			"id:          " + target.ID,
+			"name:        " + target.Name,
+			"title:       " + target.Title,
+		} {
+			if !strings.Contains(out, want) {
+				t.Fatalf("get %s 输出不含 %q：\n%s", goal, want, out)
+			}
+		}
 	}
-	if !strings.Contains(out, "上架完成：新建 0 条，替换 0 条") {
-		t.Fatalf("重复 publish 应无副作用：\n%s", out)
+	out, err = runCLI(t, cliBin, "", "--provider", base, "solution", "get", "no-such-solution")
+	if err == nil {
+		t.Fatalf("不存在的 name 应报错：\n%s", out)
+	}
+	if !strings.Contains(out, "数据面上没有方案") {
+		t.Fatalf("get 不存在的方案应报「数据面上没有方案」：\n%s", out)
 	}
 
 	// 阶段 5：清单与种子逐字段一致，按 name 排。
@@ -211,39 +232,52 @@ func TestConsultCloudEndToEnd(t *testing.T) {
 	}
 	assertAPIError(t, raw, "conflict")
 
-	// 阶段 9：整条替换；body id 与路径不一致 400。
-	t.Log("阶段 9：整条替换")
+	// 阶段 9：整条替换走 CLI；文件 id 与目标不一致直接报错；接口契约 400。
+	t.Log("阶段 9：CLI solution update 整条替换")
 	updated := seed.Solutions[0]
 	updated.Title += "（验收）"
 	updated.Description = "验收测试改写过的摘要"
-	status, raw = call(t, http.MethodPut, base+"/solutions/"+updated.ID, updated, testToken)
-	if status != http.StatusOK {
-		t.Fatalf("PUT 方案 = %d，want 200：%s", status, raw)
+	out, err = runCLI(t, cliBin, credsPath, "--provider", base, "--auth", authBase,
+		"solution", "update", seed.Solutions[0].Name, writeSolution(t, updated))
+	if err != nil {
+		t.Fatalf("CLI update 失败：%v\n%s", err, out)
 	}
-	if got := decode[consult.Solution](t, raw); got != updated {
-		t.Fatalf("PUT 回包不一致：\n got %+v\nwant %+v", got, updated)
+	if want := fmt.Sprintf("已替换 %s（%s）", updated.Name, updated.ID); !strings.Contains(out, want) {
+		t.Fatalf("update 输出不含 %q：\n%s", want, out)
 	}
 	status, raw = call(t, http.MethodGet, base+"/solutions/"+updated.ID, nil, "")
 	if got := decode[consult.Solution](t, raw); got != updated {
-		t.Fatalf("PUT 后单条读取不一致：\n got %+v\nwant %+v", got, updated)
+		t.Fatalf("替换后单条读取不一致：\n got %+v\nwant %+v", got, updated)
 	}
 	mismatch := updated
 	mismatch.ID = "00000000-0000-4000-8000-000000000000"
+	out, err = runCLI(t, cliBin, credsPath, "--provider", base, "--auth", authBase,
+		"solution", "update", updated.Name, writeSolution(t, mismatch))
+	if err == nil {
+		t.Fatalf("文件 id 与目标不一致的 update 应报错：\n%s", out)
+	}
+	if !strings.Contains(out, "与目标") {
+		t.Fatalf("id 不一致应报与目标不一致：\n%s", out)
+	}
 	status, raw = call(t, http.MethodPut, base+"/solutions/"+updated.ID, mismatch, testToken)
 	if status != http.StatusBadRequest {
 		t.Fatalf("body id 与路径不一致 = %d，want 400：%s", status, raw)
 	}
 	assertAPIError(t, raw, "invalid_id")
 
-	// 阶段 10：删除一条子方案，读不到即 404。
-	t.Log("阶段 10：删除")
+	// 阶段 10：CLI 删除一条子方案，读不到即 404。
+	t.Log("阶段 10：CLI solution delete")
 	victim := *child
 	if victim.ID == updated.ID {
 		t.Fatal("更新目标与删除目标撞了，种子结构不满足本用例")
 	}
-	status, raw = call(t, http.MethodDelete, base+"/solutions/"+victim.ID, nil, testToken)
-	if status != http.StatusOK {
-		t.Fatalf("DELETE = %d，want 200：%s", status, raw)
+	out, err = runCLI(t, cliBin, credsPath, "--provider", base, "--auth", authBase,
+		"solution", "delete", victim.Name)
+	if err != nil {
+		t.Fatalf("CLI delete 失败：%v\n%s", err, out)
+	}
+	if want := fmt.Sprintf("已删除 %s（%s）", victim.Name, victim.ID); !strings.Contains(out, want) {
+		t.Fatalf("delete 输出不含 %q：\n%s", want, out)
 	}
 	status, raw = call(t, http.MethodGet, base+"/solutions/"+victim.ID, nil, "")
 	if status != http.StatusNotFound {
@@ -288,11 +322,11 @@ func TestConsultCloudEndToEnd(t *testing.T) {
 		}
 	}
 
-	// 阶段 12：CLI list 读得到重启后的清单，读不需要令牌。
-	t.Log("阶段 12：CLI list")
-	out, err = runCLI(t, cliBin, "", "--provider", base, "list")
+	// 阶段 12：CLI solution list 读得到重启后的清单，读不需要令牌。
+	t.Log("阶段 12：CLI solution list")
+	out, err = runCLI(t, cliBin, "", "--provider", base, "solution", "list")
 	if err != nil {
-		t.Fatalf("CLI list 失败：%v\n%s", err, out)
+		t.Fatalf("CLI solution list 失败：%v\n%s", err, out)
 	}
 	header := fmt.Sprintf("%d 条方案（%s）", len(restarted), base)
 	if !strings.Contains(out, header) {
@@ -302,6 +336,15 @@ func TestConsultCloudEndToEnd(t *testing.T) {
 		if !strings.Contains(out, sol.Name) || !strings.Contains(out, sol.Title) {
 			t.Fatalf("list 输出缺 %s（%s）：\n%s", sol.Name, sol.Title, out)
 		}
+	}
+
+	// --parent 过滤与接口同口径；victim 已在阶段 10 删掉，少一条。
+	out, err = runCLI(t, cliBin, "", "--provider", base, "solution", "list", "--parent", child.Parent)
+	if err != nil {
+		t.Fatalf("CLI solution list --parent 失败：%v\n%s", err, out)
+	}
+	if got, want := strings.Count(out, " — "), wantChildren-1; got != want {
+		t.Fatalf("list --parent=%s 应回 %d 条，输出里有 %d 条：\n%s", child.Parent, want, got, out)
 	}
 
 	// 阶段 13：/version 与源码里的版本号一致。
@@ -558,6 +601,20 @@ func runCLI(t *testing.T, bin, creds string, args ...string) (string, error) {
 	cmd.Stderr = &out
 	err := cmd.Run()
 	return out.String(), err
+}
+
+// writeSolution 把一条方案写成 CLI create / update 吃的单条 JSON 文件。
+func writeSolution(t *testing.T, sol consult.Solution) string {
+	t.Helper()
+	raw, err := json.Marshal(sol)
+	if err != nil {
+		t.Fatalf("编码方案 %s 失败：%v", sol.Name, err)
+	}
+	path := filepath.Join(t.TempDir(), fmt.Sprintf("%s.json", sol.Name))
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		t.Fatalf("写方案文件 %s 失败：%v", path, err)
+	}
+	return path
 }
 
 // writeCredentials 写一份共享凭据文件：身份云地址 → 令牌。

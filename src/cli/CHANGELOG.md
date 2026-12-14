@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [Unreleased]
+
+- 命令重组为 `solution list / get / create / update / delete`，与数据面五条路由一一对应；删掉顶层 `list` 与 `publish`。
+- `list` 加 `--parent` 过滤；`get` / `update` / `delete` 的目标接受 id 或 name（UUID 形状按 id 查，否则按 name 查）。
+- `create` / `update` 吃单条方案 JSON 文件；`update` 以命令里的目标为准，文件里的 `id` 与目标不一致直接报错。
+- 不再读 lite 的 `solutions.json`：`publish` 的批量对表与 `--dry-run` 一并移除，数据面初次导入逐条 `solution create`。
+
 ## [0.1.0-alpha.4]
 
 - 发版走 `.github/workflows/release-cli.yml`：`cli/v*` 标签先过版本门禁（tag ↔ `Cargo.toml` ↔ CHANGELOG）与质量门禁（fmt / test / clippy），再出五平台二进制挂到 GitHub Release 资产上。

@@ -1,24 +1,23 @@
 # CLI 开发指南
 
-`src/cli` 是量潮咨询云命令行工具：人手里的那一端，读 lite 的清单、对着数据面做事。provider 只管存取，不判断哪条该上架。
+`src/cli` 是量潮咨询云命令行工具：人手里的那一端，对着数据面看方案、改方案。provider 只管存取，不判断哪条该上架。
 
 ## 结构
 
 ```
 src/cli/
 ├── src/lib.rs          错误类型、地址解析（provider_url / auth_url）
-├── src/bundle.rs       读 lite 的 solutions.json；父方案排在子方案前
-├── src/client.rs       provider 四个动作：list / get / create / update
-├── src/plan.rs         对表：新建 / 替换 / 跳过
+├── src/solution.rs     单条方案结构与文件读取（create / update 吃的 JSON）
+├── src/client.rs       provider 五个动作：list / get / create / update / delete，目标认 id 或 name
 ├── src/credentials.rs  按身份云地址从共享凭据文件取令牌
-└── src/main.rs         clap 子命令：list / publish
+└── src/main.rs         clap 子命令：solution list / get / create / update / delete
 ```
 
 ## 怎么加一个子命令
 
-1. 在 `plan.rs` 先把「该做什么」算成纯函数（不碰网络），用例覆盖分支
-2. 在 `client.rs` 加对应的 HTTP 动作；写操作走 `authorized()`，没令牌直接报错，不发注定 401 的请求
-3. `main.rs` 里挂子命令，`--dry-run` 一类的「只算不写」照 `publish` 的写法
+1. 在 `client.rs` 加对应的 HTTP 动作；写操作走 `authorized()`，没令牌直接报错，不发注定 401 的请求
+2. 纯逻辑（认目标、编码、文件解析）提成可测的纯函数，用例覆盖分支
+3. `main.rs` 里挂子命令，输出一行人话（`已新建` / `已替换` / `已删除`）
 
 ## 发版
 
@@ -30,5 +29,5 @@ src/cli/
 
 ## 边界
 
-- 清单不另立第二份：只读 `src/lite/src/data/solutions.json`
+- 方案文件是一条 JSON，不读 lite 的清单、不另立第二份
 - 令牌只从凭据文件取，不落配置文件、不写进仓库；取不到直接报错，不静默降级成匿名写入

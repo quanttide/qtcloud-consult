@@ -1,12 +1,12 @@
 # 方案上线指南
 
-把咨询档案里的方案搬到数据面（provider），lite 在运行时从数据面取清单。这条流程是**档案摘录 + `publish` 上架**：改一条方案不再需要重发 lite。
+把咨询档案里的方案搬到数据面（provider），lite 在运行时从数据面取清单。这条流程是**档案摘录 + 单条上架**：改一条方案不再需要重发 lite。
 
 1. 在档案侧确认方向有稳定入口，把方案摘录成一条记录（字段见下）
-2. 记录进 `src/lite/src/data/solutions.json`（种子），或直接用 CLI 提交单条
-3. `qtcloud-consult publish src/lite/src/data/solutions.json` 推到数据面
+2. 写成一份单条 JSON 文件（`qtcloud-consult solution get` 的输出改改就是）
+3. `qtcloud-consult solution create devops.json` 新建；之后改动用 `qtcloud-consult solution update <目标> devops.json`
 
-`src/lite/src/data/solutions.json` 只是种子与初次导入的输入；运行时的清单在数据面上。
+`src/lite/src/data/solutions.json` 是 lite 的种子与测试数据；运行时的清单在数据面上。
 
 ## 边界
 

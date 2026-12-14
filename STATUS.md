@@ -13,7 +13,7 @@
 
 ## `src/cli`
 
-命令行（Rust）：`list` 看清单、`publish` 把种子清单推到数据面。
+命令行（Rust）：`solution list / get / create / update / delete` 对着数据面看方案、改方案。
 
 - 版本：`0.1.0-alpha.4`
 - 发布：`cli/v*` → release-cli（版本门禁 → fmt/test/clippy → 五平台二进制 → GitHub Release 资产）
@@ -46,7 +46,7 @@
 
 ## `tests`
 
-跨组件验收测试（Go）：lite 种子 → CLI publish → provider 存取 → CLI list。
+跨组件验收测试（Go）：lite 种子 → CLI solution create → provider 存取 → CLI solution list。
 
 - 版本：`0.1.0-alpha.1`
 - 发布：`tests/v*` → Tests（版本一致 → go test）

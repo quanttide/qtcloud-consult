@@ -2,6 +2,12 @@
 
 `tests/` 的变更记录。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [Unreleased]
+
+### Changed
+
+- 跟进 CLI 命令重组：阶段 3/4/9/10/12 从 `publish` / `list` 换成 `solution create / get / update / delete / list`，新增 `--parent` 过滤与「文件 id 与目标不一致」断言。
+
 ## [tests/v0.1.0-alpha.1] - 2026-12-14
 
 ### Added

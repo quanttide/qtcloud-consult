@@ -6,8 +6,8 @@
 
 - 清单从 provider 取：`GET ${QTCLOUD_CONSULT_PROVIDER_URL}/solutions`（读接口公开，不带令牌）
 - `src/solutions.ts` 只管取与校验：回包不是数组、或任一条过不了标准库 `isSolution`，就整页报错，不半截渲染
-- `src/data/solutions.json` 是**种子**，不是运行数据：测试拿它当回包，`qtcloud-consult publish` 拿它做初次导入
-- 改一条方案 = 改数据面上的对象（`qtcloud-consult publish`），不用重发 lite；lite 发版只跟界面与逻辑走
+- `src/data/solutions.json` 是**种子**，不是运行数据：测试拿它当回包；数据面初次导入逐条 `qtcloud-consult solution create`
+- 改一条方案 = 改数据面上的对象（`qtcloud-consult solution update`），不用重发 lite；lite 发版只跟界面与逻辑走
 
 ## 三态
 

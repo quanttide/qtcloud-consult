@@ -10,7 +10,7 @@
 | lite | `src/lite` | React + TS | 方案清单站，登录后看清单 | `lite.consult.cloud.quanttide.com` |
 | site | `src/site` | React + TS | 产品站：讲清单结构与看写两条路，入口指 lite | `consult.cloud.quanttide.com` |
 | studio | `src/studio` | Flutter | 方案台账，登录后读 `GET /solutions` | `studio.consult.cloud.quanttide.com` |
-| cli | `src/cli` | Rust | 命令行：看清单、把 lite 清单推到数据面 | GitHub Releases 二进制 |
+| cli | `src/cli` | Rust | 命令行：`solution list / get / create / update / delete` 对着数据面看方案、改方案 | GitHub Releases 二进制 |
 
 ## 文档
 

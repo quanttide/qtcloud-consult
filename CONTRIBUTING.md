@@ -43,7 +43,7 @@ tests（`tests`）：
 
 ```bash
 cd tests
-go test ./... -count=1 -v   # 跨组件验收：lite 种子 → CLI publish → provider → CLI list
+go test ./... -count=1 -v   # 跨组件验收：lite 种子 → CLI solution CRUD → provider → CLI list
 ```
 
 studio（`src/studio`）：

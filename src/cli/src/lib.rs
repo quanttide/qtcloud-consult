@@ -1,12 +1,11 @@
 //! 量潮咨询云命令行工具。
 //!
-//! 分工与 qtcloud-read 一致：CLI 是人手里的那一端——读 lite 的本地清单，
-//! 对着数据面做事；provider 只负责存取，不判断哪条该上架。
+//! 分工与 qtcloud-read 一致：CLI 是人手里的那一端——对着数据面看方案、改方案；
+//! provider 只负责存取，不判断哪条该上架。
 
-pub mod bundle;
 pub mod client;
 pub mod credentials;
-pub mod plan;
+pub mod solution;
 
 use thiserror::Error;
 
@@ -15,8 +14,8 @@ pub const DEFAULT_PROVIDER_URL: &str = "https://api.quanttide.com/qtcloud-consul
 
 #[derive(Debug, Error)]
 pub enum Error {
-    #[error("读清单失败：{path}：{reason}")]
-    Bundle { path: String, reason: String },
+    #[error("读方案文件失败：{path}：{reason}")]
+    File { path: String, reason: String },
 
     #[error("连不上数据面 {url}：{reason}")]
     Provider { url: String, reason: String },
@@ -26,6 +25,12 @@ pub enum Error {
 
     #[error("数据面给的清单读不出来：{0}")]
     Decode(String),
+
+    #[error("数据面上没有方案：{0}")]
+    NotFound(String),
+
+    #[error("name「{0}」对上 {1} 条方案，改用 id")]
+    Ambiguous(String, usize),
 
     #[error("取令牌失败：{path}：{reason}")]
     Credentials { path: String, reason: String },
