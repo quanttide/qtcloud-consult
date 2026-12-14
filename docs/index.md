@@ -4,6 +4,7 @@ qtcloud-consult 的产品文档：五个组件各干什么、怎么用、怎么�
 
 ## 指南（给用的人）
 
+- [安装与使用](user-guide/install.md) — 下载预编译二进制或从源码安装，看方案、改方案、登录与换数据面
 - [方案上线指南](user-guide/solution.md) — 档案摘录成单条 JSON，`solution create` 上架到数据面
 
 ## 开发指南（给改的人）

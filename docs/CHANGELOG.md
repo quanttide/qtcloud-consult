@@ -4,6 +4,12 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [Unreleased]
+
+### Added
+
+- 新增 `user-guide/install.md`：CLI 安装（预编译二进制 / 源码）、验证、看与改方案、登录与换数据面；`myst.yml`、`index.md` 与 README 同步加入口。
+
 ## [0.1.0-alpha.2] - 2026-12-14
 
 ### Changed

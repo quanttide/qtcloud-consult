@@ -11,6 +11,7 @@ project:
     - file: index.md
     - title: 用户指南
       children:
+        - file: user-guide/install.md
         - file: user-guide/solution.md
     - title: 开发指南
       children:
