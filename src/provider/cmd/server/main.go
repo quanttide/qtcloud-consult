@@ -50,7 +50,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           api.WithCORS(api.Router(state)),
+		Handler:           api.WithNoStore(api.WithCORS(api.Router(state))),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 

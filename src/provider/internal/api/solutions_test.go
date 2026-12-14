@@ -71,7 +71,7 @@ func newServer(t *testing.T, path string) *httptest.Server {
 	if err != nil {
 		t.Fatalf("NewState: %v", err)
 	}
-	return httptest.NewServer(Router(state))
+	return httptest.NewServer(WithNoStore(Router(state)))
 }
 
 // reload 从同一份数据文件重新起状态：断言的是落盘状态，不是响应文本。
@@ -337,6 +337,75 @@ func TestCreateValidation(t *testing.T) {
 	}
 }
 
+// 请求体必须是恰好一个 JSON 对象：空体、非对象根、类型错、多个根值都拒。
+func TestCreateRejectsInvalidJSONShapes(t *testing.T) {
+	srv, _ := newTestServer(t)
+	defer srv.Close()
+
+	valid := `{"name":"a","title":"A","content":"C"}`
+	cases := []struct {
+		name string
+		body string
+	}{
+		{"空请求体", ""},
+		{"根不是对象", `[]`},
+		{"根是 null", `null`},
+		{"字段类型错", `{"name":"a","title":1,"content":"C"}`},
+		{"多个根值", valid + valid},
+		{"尾随内容", valid + " trailing"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			status, raw := request(t, http.MethodPost, srv.URL+"/solutions", tc.body)
+			if status != http.StatusBadRequest {
+				t.Fatalf("POST = %d, want 400（%s）", status, raw)
+			}
+			errorShape(t, raw, "bad_request")
+		})
+	}
+}
+
+// 未知字段忽略，不禁掉未来版本可能多带的字段。
+func TestCreateIgnoresUnknownFields(t *testing.T) {
+	stubID(t)
+	srv, _ := newTestServer(t)
+	defer srv.Close()
+
+	body := `{"name":"a","title":"A","content":"C","unknown":true}`
+	status, raw := request(t, http.MethodPost, srv.URL+"/solutions", body)
+	if status != http.StatusCreated {
+		t.Fatalf("POST = %d, want 201（%s）", status, raw)
+	}
+}
+
+// 请求体超过上限回 413，不无界读入。
+func TestCreateRejectsOversizedBody(t *testing.T) {
+	srv, _ := newTestServer(t)
+	defer srv.Close()
+
+	body := `{"name":"a","title":"A","content":"` + strings.Repeat("x", maxBodyBytes) + `"}`
+	status, raw := request(t, http.MethodPost, srv.URL+"/solutions", body)
+	if status != http.StatusRequestEntityTooLarge {
+		t.Fatalf("POST = %d, want 413（%s）", status, raw)
+	}
+	errorShape(t, raw, "payload_too_large")
+}
+
+// API 响应不带缓存：方案内容随时可改，读公开不等于可缓存。
+func TestResponsesDisableCaching(t *testing.T) {
+	srv, _ := newTestServer(t)
+	defer srv.Close()
+
+	resp, err := http.Get(srv.URL + "/solutions")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if got := resp.Header.Get("Cache-Control"); got != "no-store" {
+		t.Fatalf("Cache-Control = %q, want no-store", got)
+	}
+}
+
 // PUT 时 body 里的 id 与路径不一致要拒绝，不能让一条记录被悄悄换 id。
 func TestUpdateRejectsMismatchedID(t *testing.T) {
 	stubID(t)
@@ -451,7 +520,7 @@ func TestAuthErrorMapping(t *testing.T) {
 			if err != nil {
 				t.Fatalf("NewState: %v", err)
 			}
-			srv := httptest.NewServer(Router(state))
+			srv := httptest.NewServer(WithNoStore(Router(state)))
 			defer srv.Close()
 
 			status, raw := request(t, http.MethodPost, srv.URL+"/solutions", sampleBody)
@@ -474,7 +543,7 @@ func TestAuthUpstreamDown(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewState: %v", err)
 	}
-	srv := httptest.NewServer(Router(state))
+	srv := httptest.NewServer(WithNoStore(Router(state)))
 	defer srv.Close()
 
 	status, raw := request(t, http.MethodPost, srv.URL+"/solutions", sampleBody)

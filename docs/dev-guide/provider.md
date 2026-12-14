@@ -11,6 +11,8 @@ src/provider/
 └── internal/
     ├── api/
     │   ├── router.go          # 路由表（Go 1.22+ 方法 + 路径模式）
+    │   ├── cors.go            # CORS 中间件
+    │   ├── cache.go           # Cache-Control: no-store 中间件
     │   ├── response.go        # WriteJSON / WriteError——成功与错误的唯一出口
     │   ├── solutions.go       # solutions CRUD 与入参规整
     │   ├── state.go           # 运行态：内存索引 + 整份落盘 + 回滚

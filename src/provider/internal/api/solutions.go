@@ -1,8 +1,10 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"sort"
@@ -10,6 +12,35 @@ import (
 
 	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
+
+// maxBodyBytes 是请求体上限：超过回 413，避免无界读入。
+const maxBodyBytes = 1 << 20
+
+// decodeSolution 读一个完整 JSON 对象：未知字段忽略；空体、类型错、非对象根、
+// 多个根值或尾随内容都归 bad_request，超过上限归 payload_too_large。
+func decodeSolution(w http.ResponseWriter, r *http.Request) (Solution, *Error) {
+	var in Solution
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBodyBytes))
+	if err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			return in, &Error{Status: http.StatusRequestEntityTooLarge, Code: "payload_too_large", Message: "请求体过大"}
+		}
+		return in, &Error{Status: http.StatusBadRequest, Code: "bad_request", Message: "请求体不是合法 JSON"}
+	}
+	trimmed := bytes.TrimSpace(body)
+	if len(trimmed) == 0 || trimmed[0] != '{' {
+		return in, &Error{Status: http.StatusBadRequest, Code: "bad_request", Message: "请求体必须是 JSON 对象"}
+	}
+	dec := json.NewDecoder(bytes.NewReader(trimmed))
+	if err := dec.Decode(&in); err != nil {
+		return in, &Error{Status: http.StatusBadRequest, Code: "bad_request", Message: "请求体不是合法 JSON"}
+	}
+	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
+		return in, &Error{Status: http.StatusBadRequest, Code: "bad_request", Message: "请求体只能包含一个 JSON 对象"}
+	}
+	return in, nil
+}
 
 // prepare 校验并规整客户端提交的字段：去空白，空 id 由调用方补。
 //
@@ -121,9 +152,9 @@ func (s *State) CreateSolution(w http.ResponseWriter, r *http.Request) {
 	if !s.requireIdentity(w, r) {
 		return
 	}
-	var in Solution
-	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-		WriteError(w, "bad_request", "请求体不是合法 JSON", http.StatusBadRequest)
+	in, apiErr := decodeSolution(w, r)
+	if apiErr != nil {
+		writeAPIError(w, apiErr)
 		return
 	}
 	sol, apiErr := prepare(in)
@@ -174,9 +205,9 @@ func (s *State) UpdateSolution(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := r.PathValue("id")
-	var in Solution
-	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-		WriteError(w, "bad_request", "请求体不是合法 JSON", http.StatusBadRequest)
+	in, apiErr := decodeSolution(w, r)
+	if apiErr != nil {
+		writeAPIError(w, apiErr)
 		return
 	}
 	sol, apiErr := prepare(in)

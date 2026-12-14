@@ -10,6 +10,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- 请求体收紧为恰好一个 JSON 对象：空体、非对象根、字段类型错误、多个根值或尾随内容一律 400 `bad_request`，未知字段忽略；请求体超过 1 MiB 回 413 `payload_too_large`
+- 所有 API 响应带 `Cache-Control: no-store`
+
 ## [provider/v0.1.0-beta.1] - 2026-12-14
 
 ### Changed

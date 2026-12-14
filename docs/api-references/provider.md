@@ -8,13 +8,21 @@
 
 `code` 给程序分支，`message` 给人看。客户端只按这一种形状解析错误。
 
+所有 API 响应带 `Cache-Control: no-store`，不做 HTTP 缓存。
+
 ## 认证
 
 **读公开，写要认人**：`GET` 不用登录；`POST` / `PUT` / `DELETE` 必须带 `Authorization: Bearer <令牌>`，服务端拿它回查身份云的 `/userinfo`，身份不明一律不写。
 
 身份云地址由 `QTCLOUD_CONSULT_API_BASE_URL` 派生成 `<base>/qtcloud-auth`，不另立一项配置。
 
-鉴权在解析请求体与校验之前：写请求缺凭据或凭据无效时先回 `401` / `502`，不关心请求体是否合法。
+鉴权在解析请求体与校验之前：写请求缺凭据或凭据无效时先回 `401` / `502`，不关心请求体是否合法。身份云结果按下面的口径映射：
+
+| 身份云情况 | 本服务响应 |
+|---|---|
+| 无 `Bearer` 头、非 Bearer 方案、401/403 且不是撤销或过期 | `401` `authorization_required` |
+| 401/403 且错误码为 `token_revoked` / `token_expired` | `401` `token_revoked` / `401` `token_expired` |
+| 超时、连不上、5xx、200 但响应不是合法 JSON 或缺 `sub` | `502` `auth_upstream_unavailable` |
 
 ## 跨域
 
@@ -28,6 +36,21 @@
 
 `OPTIONS` 预检直接回 `204`，不进鉴权与业务处理。任意来源放行是因为读公开、写靠 `Authorization` 判身份，不靠 Cookie。
 
+## 请求体
+
+`POST` / `PUT` 的请求体必须是恰好一个 JSON 对象：
+
+| 情况 | 行为 |
+|---|---|
+| 未知字段 | 忽略 |
+| 字段类型错误 | `400` `bad_request` |
+| 请求体为空 | `400` `bad_request` |
+| 根节点不是 JSON 对象（含 `null`、数组） | `400` `bad_request` |
+| 存在多个 JSON 根值或尾随内容 | `400` `bad_request` |
+| 请求体超过 1 MiB | `413` `payload_too_large` |
+
+不校验请求头 `Content-Type`，只按 JSON 解析请求体。
+
 ---
 
 ## solutions
@@ -35,6 +58,8 @@
 一条咨询方案，字段直接取标准库 `quanttide-consult-toolkit` 的 Go 包（`Solution`）——本服务不另立字段，lite 与其它语言包读的是同一份口径。
 
 一个文件夹是一份方案，文件夹里的条目是它的子方案：`name` 顶层用目录名，子方案用 `{parent}-{child}`，`parent` 指回父方案。正文是 Markdown，按 需求 → 意图 → 方案 → 验收 四段组织。
+
+父子关系只做标准库定义的命名校验：`parent` 非空时 `name` 必须以 `{parent}-` 开头。服务端不检查 `parent` 是否指向已存在的方案，也不限制嵌套层级；删除或改名父方案不级联修改子方案，也不因此拒绝写操作。这些属于领域规则，若要收紧应在标准库定义，不在本服务另写一套。
 
 ### 字段
 
@@ -54,18 +79,20 @@
 | 方法与路径 | 用途 | 成功 | 失败 |
 |---|---|---|---|
 | `GET /solutions` | 列表，`?parent=` 精确过滤；按 `name` 排，同名按 `id` 兜底 | `200` + 数组 | `500` |
-| `POST /solutions` | 新建；不带 `id` 时服务端生成 UUID v4 | `201` + 单条 | `400` `401` `409` `500` `502` |
+| `POST /solutions` | 新建；不带 `id` 时服务端生成 UUID v4 | `201` + 单条 | `400` `401` `409` `413` `500` `502` |
 | `GET /solutions/{id}` | 单条 | `200` + 单条 | `404` `500` |
-| `PUT /solutions/{id}` | 整条替换；`id` 以路径为准，body 里的 `id` 可省，带了与路径不一致回 400 | `200` + 单条 | `400` `401` `404` `500` `502` |
+| `PUT /solutions/{id}` | 整条替换；`id` 以路径为准，body 里的 `id` 可省，带了与路径不一致回 400 | `200` + 单条 | `400` `401` `404` `413` `500` `502` |
 | `DELETE /solutions/{id}` | 删除 | `200` + `{"deleted":"<id>"}` | `401` `404` `500` `502` |
 
 `GET /solutions` 无命中回空数组 `[]`，不回 `null`。`PUT` 是整条替换：未提交的可选字段按空值覆盖，不做局部合并，也不隐式保留旧值。
+
+`POST` 不保证幂等：网络中断后重试，不带 `id` 可能建出两份；需要安全重试的客户端应自己生成并固定 `id`，重复提交会收到 `409 conflict`。
 
 ### 状态码与错误码
 
 | 状态码 | code | 触发条件 |
 |---|---|---|
-| `400` | `bad_request` | 请求体不是合法 JSON |
+| `400` | `bad_request` | 请求体不是恰好一个合法 JSON 对象 |
 | `400` | `invalid_solution` | 标准库 `Solution.Validate` 不通过：`id` 不是 UUID、`title`/`name`/`content` 为空、子方案的 `name` 没带父前缀 |
 | `400` | `invalid_id` | PUT 时 body 里的 `id` 与路径不一致 |
 | `401` | `authorization_required` | 写操作没带令牌，或令牌无效 |
@@ -73,6 +100,7 @@
 | `401` | `token_expired` | 令牌已过期，需重新创建 |
 | `404` | `not_found` | `{id}` 不存在（GET / PUT / DELETE） |
 | `409` | `conflict` | POST 时同 `id` 已存在 |
+| `413` | `payload_too_large` | 请求体超过 1 MiB |
 | `500` | `internal` | 生成 id 失败、落盘失败等服务内部错误；细节只进日志，不出接口 |
 | `502` | `auth_upstream_unavailable` | 身份云不可用；身份判定不本地化，不放行 |
 
@@ -104,6 +132,14 @@ curl -s -X DELETE localhost:8080/solutions/<id> \
   -H 'Authorization: Bearer <令牌>'
 # 200 → {"deleted":"<id>"}
 ```
+
+---
+
+## 持久化与一致性
+
+数据整份驻留进程内存：启动时整份读入，写操作先改内存再整份覆盖存储，落盘失败回滚内存。`file` 驱动只用于本地与测试，生产走 `oss` 驱动。
+
+当前契约只支持单实例部署：多个实例各自持有内存副本，并发写会互相覆盖，走共享 OSS 也一样。多实例支持不在本版范围内；将来换共享数据库时 HTTP API 契约保持不变。
 
 ---
 
