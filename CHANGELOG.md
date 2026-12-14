@@ -14,7 +14,7 @@
 - **lite 删掉手写 Markdown 解析器**：改用 `react-markdown` + `remark-gfm`，正文标题层级映射保持卡片内 h3–h6
 - **lite 删掉仓内方案数据副本**：`src/lite/src/data/solutions.json` 移除，清单正本只在数据面；lite 与跨组件验收测试改用内联合成夹具
 - **studio 接入标准库 `quanttide_consult` 0.1.0-alpha.2**：删本地 `Solution` 副本与 `ProviderException`，`Solution`、`SolutionQueryRepository` 与错误类型改用标准库；`ProviderService` 只实现只读查询 Port，台账经 SDK `list` 应用操作取数，HTTP 与响应失败收成 `RepositoryError` / `ApplicationError` 子类
-- **cli 消费标准库 `serde` 与 `cli` feature（`quanttide-consult` 0.1.0-alpha.2）**：删私有报文 DTO 与 `solution.rs`，`HttpSolutionRepository` 直接收发 `Solution`；`SolutionCommand` / `execute` / 渲染 / 校验 / 退出码全部来自标准库，`main.rs` 只剩全局参数、凭据与仓库装配
+- **cli 消费标准库 `serde` 与 `cli` feature（`quanttide-consult` 0.1.1）**：删私有报文 DTO 与 `solution.rs`，`HttpSolutionRepository` 直接收发 `Solution`；`SolutionCommand` / `execute` / 渲染 / 校验 / 退出码全部来自标准库，`main.rs` 只剩全局参数、凭据与仓库装配
 - **cli 接入标准库 `quanttide-consult`**：删本地 `Solution` 副本、错误枚举与定位逻辑，模型与 `validate`、仓储 Port、`Target` / `resolve`、`RepositoryError` / `ApplicationError` 统一来自标准库；CLI 错误文案随标准库统一（`没有方案：…`、`方案不合规：…`）
 - **HTTP 仓储提为公开库 API**：`qtcloud_consult::HttpSolutionRepository::new(base, token)` 实现 `SolutionRepository`，lib 名从 `qtcloud_consult_cli` 改成 `qtcloud_consult`，qtconsult 可直接依赖复用
 
