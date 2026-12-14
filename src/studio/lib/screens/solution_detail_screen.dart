@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:quanttide_consult/quanttide_consult.dart';
 
+import '../widgets/section_card.dart';
 import 'solution_edit_screen.dart';
 
-/// 方案详情：标识、摘要与 Markdown 正文，可进编辑表单。
+/// 方案详情：基本信息与正文分区展示，可进编辑表单。
 class SolutionDetailScreen extends StatefulWidget {
   /// 构造详情页。
   const SolutionDetailScreen({
@@ -56,7 +57,7 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
     final solution = _solution;
     return Scaffold(
       appBar: AppBar(
-        title: Text(solution.title),
+        title: const Text('方案详情'),
         actions: [
           IconButton(
             onPressed: _edit,
@@ -71,46 +72,88 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  Chip(label: Text(solution.name)),
-                  if (solution.isChild)
-                    Chip(label: Text('子方案 · ${solution.parent}')),
-                ],
-              ),
-              if (solution.description.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(solution.description, style: theme.textTheme.titleMedium),
-              ],
-              const Divider(height: 32),
-              if (solution.content.isEmpty)
-                Text(
-                  '正文为空。',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                )
-              else
-                MarkdownBody(
-                  data: solution.content,
-                  selectable: true,
-                  styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
-                    p: theme.textTheme.bodyMedium?.copyWith(height: 1.7),
-                    h1: theme.textTheme.headlineMedium,
-                    h2: theme.textTheme.titleLarge,
-                    h3: theme.textTheme.titleMedium,
-                    blockquoteDecoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ),
+              SectionCard(
+                title: '基本信息',
+                child: Column(
+                  children: [
+                    _FieldRow(label: '方案名', value: solution.name),
+                    const Divider(height: 24),
+                    _FieldRow(label: '父方案', value: solution.parent ?? ''),
+                    const Divider(height: 24),
+                    _FieldRow(label: '标题', value: solution.title),
+                    const Divider(height: 24),
+                    _FieldRow(label: '摘要', value: solution.description),
+                  ],
                 ),
+              ),
+              const SizedBox(height: 20),
+              SectionCard(
+                title: '正文',
+                child: solution.content.isEmpty
+                    ? Text(
+                        '正文为空。',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      )
+                    : MarkdownBody(
+                        data: solution.content,
+                        selectable: true,
+                        styleSheet: MarkdownStyleSheet.fromTheme(theme)
+                            .copyWith(
+                              p: theme.textTheme.bodyMedium?.copyWith(
+                                height: 1.7,
+                              ),
+                              h1: theme.textTheme.headlineMedium,
+                              h2: theme.textTheme.titleLarge,
+                              h3: theme.textTheme.titleMedium,
+                              blockquoteDecoration: BoxDecoration(
+                                color: theme.colorScheme.surface,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                      ),
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _FieldRow extends StatelessWidget {
+  const _FieldRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final empty = value.trim().isEmpty;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 72,
+          child: Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        Expanded(
+          child: SelectableText(
+            empty ? '—' : value,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: empty ? theme.colorScheme.onSurfaceVariant : null,
+              height: 1.6,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

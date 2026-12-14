@@ -12,8 +12,9 @@ lib/
 ├── screens/login_screen.dart 登录页
 ├── screens/home_screen.dart  导航外壳：宽屏侧边 / 窄屏底部，切方案与实施
 ├── screens/solution_list_screen.dart   方案页：响应式卡片（最小宽 320，最多 4 列），只留数量与刷新
-├── screens/solution_detail_screen.dart 方案详情：Markdown 渲染与编辑入口
-├── screens/solution_edit_screen.dart   编辑表单：name / parent / title / description / content
+├── screens/solution_detail_screen.dart 方案详情：基本信息与正文分区，Markdown 渲染与编辑入口
+├── screens/solution_edit_screen.dart   编辑表单：与详情同序的 name / parent / title / description / content
+├── widgets/section_card.dart          详情与编辑共用的分区卡片
 ├── screens/engagement_list_screen.dart 实施页：图标与「建设中」
 └── services/provider_service.dart  实现标准库 SolutionRepository 读写 Port
 ```
@@ -38,7 +39,7 @@ flutter run -d chrome \
 
 ## 编辑方案
 
-详情页右上角「编辑方案」进 `SolutionEditScreen`，表单五项：方案名、父方案（可选）、标题、摘要、正文。保存调用标准库 `update(repository, id, solution)`（先整条校验），由 `ProviderService.update` 发 `PUT /solutions/{id}` 并带 `Authorization: Bearer`；成功回到详情并刷新台账清单，失败把应用层错误文案留在表单里。`ProviderService` 实现完整 `SolutionRepository`，`create` / `update` / `delete` 分别对 `POST /solutions`、`PUT /solutions/{id}`、`DELETE /solutions/{id}`。
+详情页右上角「编辑方案」进 `SolutionEditScreen`。详情与编辑共用 `SectionCard` 分区，字段顺序一致：方案名、父方案、标题、摘要、正文；详情页 AppBar 是「方案详情」，基本信息与正文各在一张描边卡片里，正文区单独渲染 Markdown。保存调用标准库 `update(repository, id, solution)`（先整条校验），由 `ProviderService.update` 发 `PUT /solutions/{id}` 并带 `Authorization: Bearer`；成功回到详情并刷新台账清单，失败把应用层错误文案留在表单里。`ProviderService` 实现完整 `SolutionRepository`，`create` / `update` / `delete` 分别对 `POST /solutions`、`PUT /solutions/{id}`、`DELETE /solutions/{id}`。
 
 ## 检查
 

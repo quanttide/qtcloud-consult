@@ -38,7 +38,7 @@ class _FakeRepository implements SolutionRepository {
 }
 
 void main() {
-  testWidgets('详情页展示标识、摘要与 Markdown 正文', (tester) async {
+  testWidgets('详情页按基本信息与正文分区展示，正文用 Markdown 渲染', (tester) async {
     const solution = Solution(
       id: '00000000-0000-4000-8000-000000000001',
       name: 'vibe-coding',
@@ -57,10 +57,17 @@ void main() {
       ),
     );
 
-    expect(find.text('AI 编程'), findsOneWidget);
+    expect(find.text('方案详情'), findsOneWidget);
+    expect(find.text('基本信息'), findsOneWidget);
+    expect(find.text('方案名'), findsOneWidget);
     expect(find.text('vibe-coding'), findsOneWidget);
-    expect(find.textContaining('子方案 · software-engineering'), findsOneWidget);
-    expect(find.textContaining('新员工照着手册'), findsOneWidget);
+    expect(find.text('父方案'), findsOneWidget);
+    expect(find.text('software-engineering'), findsOneWidget);
+    expect(find.text('标题'), findsOneWidget);
+    expect(find.text('AI 编程'), findsOneWidget);
+    expect(find.text('摘要'), findsOneWidget);
+    expect(find.text('新员工照着手册把仓库跑起来。'), findsOneWidget);
+    expect(find.text('正文'), findsOneWidget);
     expect(find.byType(MarkdownBody), findsOneWidget);
     expect(find.textContaining('仓库要能跑。'), findsOneWidget);
   });
@@ -107,16 +114,24 @@ void main() {
     await tester.tap(find.byTooltip('编辑方案'));
     await tester.pumpAndSettle();
     expect(find.byType(SolutionEditScreen), findsOneWidget);
+    expect(find.text('基本信息'), findsOneWidget);
+    expect(find.text('正文'), findsOneWidget);
 
     await tester.enterText(
-      find.widgetWithText(TextFormField, '方案名'),
+      find.byKey(const Key('solution-name-field')),
       'vibe-coding-2',
     );
-    await tester.enterText(find.widgetWithText(TextFormField, '父方案（可选）'), '');
-    await tester.enterText(find.widgetWithText(TextFormField, '标题'), 'AI 编程 2');
-    await tester.enterText(find.widgetWithText(TextFormField, '摘要'), '新摘要');
+    await tester.enterText(find.byKey(const Key('solution-parent-field')), '');
     await tester.enterText(
-      find.widgetWithText(TextFormField, '正文'),
+      find.byKey(const Key('solution-title-field')),
+      'AI 编程 2',
+    );
+    await tester.enterText(
+      find.byKey(const Key('solution-description-field')),
+      '新摘要',
+    );
+    await tester.enterText(
+      find.byKey(const Key('solution-content-field')),
       '## 反馈\n\n新正文。',
     );
     await tester.tap(find.widgetWithText(FilledButton, '保存'));
@@ -149,9 +164,9 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.widgetWithText(TextFormField, '方案名'), '');
-    await tester.enterText(find.widgetWithText(TextFormField, '标题'), '');
-    await tester.enterText(find.widgetWithText(TextFormField, '正文'), '');
+    await tester.enterText(find.byKey(const Key('solution-name-field')), '');
+    await tester.enterText(find.byKey(const Key('solution-title-field')), '');
+    await tester.enterText(find.byKey(const Key('solution-content-field')), '');
     await tester.tap(find.widgetWithText(FilledButton, '保存'));
     await tester.pumpAndSettle();
 

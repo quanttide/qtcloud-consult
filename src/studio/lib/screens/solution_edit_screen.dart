@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:quanttide_consult/quanttide_consult.dart';
 
-/// 方案编辑表单：name / parent / title / description / content 整条保存。
+import '../widgets/section_card.dart';
+
+/// 方案编辑表单：与详情页同序分区，整条保存基本信息与正文。
 class SolutionEditScreen extends StatefulWidget {
   /// 构造编辑页。
   const SolutionEditScreen({
@@ -99,57 +101,73 @@ class _SolutionEditScreenState extends State<SolutionEditScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextFormField(
-                    controller: _name,
-                    decoration: const InputDecoration(labelText: '方案名'),
-                    textInputAction: TextInputAction.next,
-                    validator: (value) =>
-                        (value ?? '').trim().isEmpty ? '方案名不能为空' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _parent,
-                    decoration: const InputDecoration(
-                      labelText: '父方案（可选）',
-                      helperText: '子方案的方案名要以父方案名加 - 开头',
+                  SectionCard(
+                    title: '基本信息',
+                    child: Column(
+                      children: [
+                        TextFormField(
+                          key: const Key('solution-name-field'),
+                          controller: _name,
+                          decoration: const InputDecoration(labelText: '方案名'),
+                          textInputAction: TextInputAction.next,
+                          validator: (value) =>
+                              (value ?? '').trim().isEmpty ? '方案名不能为空' : null,
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          key: const Key('solution-parent-field'),
+                          controller: _parent,
+                          decoration: const InputDecoration(
+                            labelText: '父方案',
+                            helperText: '可选；子方案名要以父方案名加 - 开头',
+                          ),
+                          textInputAction: TextInputAction.next,
+                          validator: (value) {
+                            final parent = (value ?? '').trim();
+                            final name = _name.text.trim();
+                            if (parent.isNotEmpty &&
+                                !name.startsWith('$parent-')) {
+                              return '子方案名要以「$parent-」开头';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          key: const Key('solution-title-field'),
+                          controller: _title,
+                          decoration: const InputDecoration(labelText: '标题'),
+                          textInputAction: TextInputAction.next,
+                          validator: (value) =>
+                              (value ?? '').trim().isEmpty ? '标题不能为空' : null,
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          key: const Key('solution-description-field'),
+                          controller: _description,
+                          decoration: const InputDecoration(labelText: '摘要'),
+                          maxLines: 2,
+                          textInputAction: TextInputAction.next,
+                        ),
+                      ],
                     ),
-                    textInputAction: TextInputAction.next,
-                    validator: (value) {
-                      final parent = (value ?? '').trim();
-                      final name = _name.text.trim();
-                      if (parent.isNotEmpty && !name.startsWith('$parent-')) {
-                        return '子方案名要以「$parent-」开头';
-                      }
-                      return null;
-                    },
                   ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _title,
-                    decoration: const InputDecoration(labelText: '标题'),
-                    textInputAction: TextInputAction.next,
-                    validator: (value) =>
-                        (value ?? '').trim().isEmpty ? '标题不能为空' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _description,
-                    decoration: const InputDecoration(labelText: '摘要'),
-                    maxLines: 2,
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _content,
-                    decoration: const InputDecoration(
-                      labelText: '正文',
-                      alignLabelWithHint: true,
+                  const SizedBox(height: 20),
+                  SectionCard(
+                    title: '正文',
+                    child: TextFormField(
+                      key: const Key('solution-content-field'),
+                      controller: _content,
+                      decoration: const InputDecoration(
+                        hintText: 'Markdown 正文',
+                        border: InputBorder.none,
+                      ),
+                      minLines: 12,
+                      maxLines: null,
+                      keyboardType: TextInputType.multiline,
+                      validator: (value) =>
+                          (value ?? '').trim().isEmpty ? '正文不能为空' : null,
                     ),
-                    minLines: 12,
-                    maxLines: null,
-                    keyboardType: TextInputType.multiline,
-                    validator: (value) =>
-                        (value ?? '').trim().isEmpty ? '正文不能为空' : null,
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 12),

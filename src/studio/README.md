@@ -30,11 +30,12 @@ lib/
 ├── main.dart                       入口：读构建参数，起 StudioApp
 ├── app.dart                        外壳：地址齐了进导航外壳，缺了给配置提示
 ├── services/provider_service.dart  实现标准库 SolutionRepository Port 的 provider 客户端（读 + 写）
+├── widgets/section_card.dart       详情与编辑共用的分区卡片
 └── screens/
     ├── home_screen.dart            导航：宽屏侧边 / 窄屏底部，切方案与实施
     ├── solution_list_screen.dart   方案台账：响应式卡片 + 加载 / 错误重试 / 空态
-    ├── solution_detail_screen.dart 方案详情：Markdown 渲染 + 编辑入口
-    ├── solution_edit_screen.dart   编辑表单：方案名 / 父方案 / 标题 / 摘要 / 正文
+    ├── solution_detail_screen.dart 方案详情：基本信息与正文分区、Markdown 渲染、编辑入口
+    ├── solution_edit_screen.dart   编辑表单：与详情同序的方案名 / 父方案 / 标题 / 摘要 / 正文
     └── engagement_list_screen.dart 实施页：建设中占位
 ```
 
