@@ -1,6 +1,6 @@
 # studio 开发指南
 
-`src/studio` 是方案台账（Flutter Web）：登录后在「方案」页读 provider 的 `GET /solutions`，以响应式卡片列全部方案，点卡片进详情看标识、摘要与 Markdown 正文。登录后外壳有「方案」与「实施」两个导航项：宽屏（≥840）用侧边导航，窄屏用底部导航；实施页数据面还没有资源，先给空态占位。方案模型、仓储 Port 与错误类型来自标准库 `quanttide_consult`，本仓只保留 provider 的 HTTP 实现。
+`src/studio` 是方案台账（Flutter Web）：登录后在「方案」页读 provider 的 `GET /solutions`，以响应式卡片列全部方案，点卡片进详情看标识、摘要与 Markdown 正文（`flutter_markdown_plus` 渲染）；详情页右上角进编辑表单，整条保存方案名、父方案、标题、摘要与正文。登录后外壳有「方案」与「实施」两个导航项：宽屏（≥840）用侧边导航，窄屏用底部导航；实施页数据面还没有资源，只给图标与「建设中」占位。方案模型、仓储 Port 与错误类型来自标准库 `quanttide_consult`，本仓只保留 provider 的 HTTP 实现。
 
 ## 结构
 
@@ -11,10 +11,11 @@ lib/
 ├── auth/session.dart         身份云客户端：/oauth/token（password 模式）换令牌
 ├── screens/login_screen.dart 登录页
 ├── screens/home_screen.dart  导航外壳：宽屏侧边 / 窄屏底部，切方案与实施
-├── screens/solution_list_screen.dart   方案页：响应式卡片（最小宽 320，最多 4 列）
-├── screens/solution_detail_screen.dart 方案详情：标识、摘要与正文
-├── screens/engagement_list_screen.dart 实施页：空态占位
-└── services/provider_service.dart  实现标准库 SolutionQueryRepository 只读 Port
+├── screens/solution_list_screen.dart   方案页：响应式卡片（最小宽 320，最多 4 列），只留数量与刷新
+├── screens/solution_detail_screen.dart 方案详情：Markdown 渲染与编辑入口
+├── screens/solution_edit_screen.dart   编辑表单：name / parent / title / description / content
+├── screens/engagement_list_screen.dart 实施页：图标与「建设中」
+└── services/provider_service.dart  实现标准库 SolutionRepository 读写 Port
 ```
 
 ## 构建参数
@@ -34,6 +35,10 @@ flutter run -d chrome \
 - 登录页 `initState` 先发 `GET /qtcloud-auth/healthz` 预热，把冷启动挡在用户提交之前（尽力而为，失败不弹错）；
 - `AuthClient.login` 对 502/503/504/429、超时与网络错误自动重试，延时序列 1 / 2 / 3 / 5 / 8 秒，重试期间界面显示「账号系统正在唤醒，请稍候…」；
 - 重试用完才报「账号系统暂时不可用，请稍后重试」，不把状态码露给用户；401 等业务错误仍照实显示服务端说法。
+
+## 编辑方案
+
+详情页右上角「编辑方案」进 `SolutionEditScreen`，表单五项：方案名、父方案（可选）、标题、摘要、正文。保存调用标准库 `update(repository, id, solution)`（先整条校验），由 `ProviderService.update` 发 `PUT /solutions/{id}` 并带 `Authorization: Bearer`；成功回到详情并刷新台账清单，失败把应用层错误文案留在表单里。`ProviderService` 实现完整 `SolutionRepository`，`create` / `update` / `delete` 分别对 `POST /solutions`、`PUT /solutions/{id}`、`DELETE /solutions/{id}`。
 
 ## 检查
 

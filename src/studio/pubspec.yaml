@@ -14,6 +14,7 @@ dependencies:
   quanttide_consult:
     hosted: https://pub.dev
     version: ^0.1.0
+  flutter_markdown_plus: ^1.1.0
 
 dev_dependencies:
   flutter_test:

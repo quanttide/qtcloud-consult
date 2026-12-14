@@ -1,10 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quanttide_consult/quanttide_consult.dart';
 import 'package:qtcloud_consult_studio/screens/solution_detail_screen.dart';
+import 'package:qtcloud_consult_studio/screens/solution_edit_screen.dart';
+
+class _FakeRepository implements SolutionRepository {
+  _FakeRepository(this.solutions);
+
+  final List<Solution> solutions;
+  String? updatedId;
+  Solution? updated;
+
+  @override
+  Future<List<Solution>> list({String? parent}) async => solutions;
+
+  @override
+  Future<Solution?> get(String id) async {
+    for (final solution in solutions) {
+      if (solution.id == id) return solution;
+    }
+    return null;
+  }
+
+  @override
+  Future<Solution> create(Solution solution) async => solution;
+
+  @override
+  Future<Solution> update(String id, Solution solution) async {
+    updatedId = id;
+    updated = solution;
+    return solution;
+  }
+
+  @override
+  Future<void> delete(String id) async {}
+}
 
 void main() {
-  testWidgets('详情页展示标识、摘要与正文', (tester) async {
+  testWidgets('详情页展示标识、摘要与 Markdown 正文', (tester) async {
     const solution = Solution(
       id: '00000000-0000-4000-8000-000000000001',
       name: 'vibe-coding',
@@ -15,13 +49,19 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const MaterialApp(home: SolutionDetailScreen(solution: solution)),
+      MaterialApp(
+        home: SolutionDetailScreen(
+          solution: solution,
+          repository: _FakeRepository([solution]),
+        ),
+      ),
     );
 
     expect(find.text('AI 编程'), findsOneWidget);
     expect(find.text('vibe-coding'), findsOneWidget);
     expect(find.textContaining('子方案 · software-engineering'), findsOneWidget);
     expect(find.textContaining('新员工照着手册'), findsOneWidget);
+    expect(find.byType(MarkdownBody), findsOneWidget);
     expect(find.textContaining('仓库要能跑。'), findsOneWidget);
   });
 
@@ -35,9 +75,89 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const MaterialApp(home: SolutionDetailScreen(solution: solution)),
+      MaterialApp(
+        home: SolutionDetailScreen(
+          solution: solution,
+          repository: _FakeRepository([solution]),
+        ),
+      ),
     );
 
     expect(find.text('正文为空。'), findsOneWidget);
+    expect(find.byType(MarkdownBody), findsNothing);
+  });
+
+  testWidgets('从详情进编辑表单，保存后回写更新', (tester) async {
+    const solution = Solution(
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'vibe-coding',
+      parent: 'software-engineering',
+      title: 'AI 编程',
+      description: '旧摘要',
+      content: '## 反馈\n\n旧正文。',
+    );
+    final repository = _FakeRepository([solution]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SolutionDetailScreen(solution: solution, repository: repository),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('编辑方案'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SolutionEditScreen), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, '方案名'),
+      'vibe-coding-2',
+    );
+    await tester.enterText(find.widgetWithText(TextFormField, '父方案（可选）'), '');
+    await tester.enterText(find.widgetWithText(TextFormField, '标题'), 'AI 编程 2');
+    await tester.enterText(find.widgetWithText(TextFormField, '摘要'), '新摘要');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, '正文'),
+      '## 反馈\n\n新正文。',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pumpAndSettle();
+
+    expect(repository.updatedId, '00000000-0000-4000-8000-000000000001');
+    expect(repository.updated?.name, 'vibe-coding-2');
+    expect(repository.updated?.parent, isNull);
+    expect(repository.updated?.title, 'AI 编程 2');
+    expect(repository.updated?.description, '新摘要');
+    expect(repository.updated?.content, '## 反馈\n\n新正文。');
+    expect(find.byType(SolutionEditScreen), findsNothing);
+    expect(find.text('AI 编程 2'), findsOneWidget);
+    expect(find.textContaining('新正文。'), findsOneWidget);
+  });
+
+  testWidgets('编辑表单必填校验阻止保存', (tester) async {
+    const solution = Solution(
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'vibe-coding',
+      title: 'AI 编程',
+      description: '',
+      content: '旧正文。',
+    );
+    final repository = _FakeRepository([solution]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SolutionEditScreen(solution: solution, repository: repository),
+      ),
+    );
+
+    await tester.enterText(find.widgetWithText(TextFormField, '方案名'), '');
+    await tester.enterText(find.widgetWithText(TextFormField, '标题'), '');
+    await tester.enterText(find.widgetWithText(TextFormField, '正文'), '');
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('方案名不能为空'), findsOneWidget);
+    expect(find.text('标题不能为空'), findsOneWidget);
+    expect(find.text('正文不能为空'), findsOneWidget);
+    expect(repository.updated, isNull);
   });
 }

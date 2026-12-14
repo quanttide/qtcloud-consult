@@ -175,6 +175,78 @@ void main() {
     expect(authorizations.last, isNull);
   });
 
+  test('update 走 PUT /solutions/{id}，带 Bearer 与完整 JSON', () async {
+    final requests = <http.Request>[];
+    final client = MockClient((request) async {
+      requests.add(request);
+      return http.Response(
+        jsonEncode({
+          'id': '00000000-0000-4000-8000-000000000001',
+          'name': 'vibe-coding',
+          'title': 'AI 编程 2',
+          'description': '新摘要',
+          'content': '新正文',
+        }),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
+    final service = ProviderService(
+      baseUrl: 'http://provider.test',
+      token: 'qtpat_test',
+      client: client,
+    );
+    const solution = Solution(
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'vibe-coding',
+      title: 'AI 编程 2',
+      description: '新摘要',
+      content: '新正文',
+    );
+
+    final saved = await service.update(solution.id, solution);
+
+    expect(saved.title, 'AI 编程 2');
+    expect(requests, hasLength(1));
+    expect(requests.single.method, 'PUT');
+    expect(requests.single.url.path, '/solutions/${solution.id}');
+    expect(requests.single.headers['Authorization'], 'Bearer qtpat_test');
+    expect(
+      requests.single.headers['Content-Type'],
+      contains('application/json'),
+    );
+    expect(jsonDecode(requests.single.body), solution.toJson());
+  });
+
+  test('update 404 收成 RepositoryNotFoundError', () async {
+    final client = MockClient((_) async {
+      return http.Response(
+        '{"error":{"message":"方案不存在"}}',
+        404,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
+    final service = ProviderService(
+      baseUrl: 'http://provider.test',
+      token: 'qtpat_test',
+      client: client,
+    );
+    const solution = Solution(
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'vibe-coding',
+      title: 'AI 编程',
+      description: '',
+      content: '正文',
+    );
+
+    await expectLater(
+      service.update(solution.id, solution),
+      throwsA(
+        isA<RepositoryNotFoundError>().having((e) => e.id, 'id', solution.id),
+      ),
+    );
+  });
+
   test('网络失败转 RepositoryUnavailableError', () async {
     final client = MockClient((_) async {
       throw http.ClientException('connection refused');

@@ -51,8 +51,9 @@ void main() {
     await tester.pumpWidget(_page(_service([200])));
     await tester.pumpAndSettle();
 
-    expect(find.text('方案'), findsOneWidget);
     expect(find.text('2 个'), findsOneWidget);
+    expect(find.text('方案'), findsNothing);
+    expect(find.text('点开一张卡片看方案正文。'), findsNothing);
     expect(find.text('AI 编程'), findsOneWidget);
     expect(find.text('问题收集'), findsOneWidget);
     expect(find.textContaining('子方案 · software-engineering'), findsOneWidget);

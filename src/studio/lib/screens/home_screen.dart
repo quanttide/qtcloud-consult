@@ -12,8 +12,8 @@ class HomeScreen extends StatefulWidget {
   /// 构造外壳。
   const HomeScreen({super.key, required this.service});
 
-  /// 方案查询 Port。
-  final SolutionQueryRepository service;
+  /// 方案仓储 Port。
+  final SolutionRepository service;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();

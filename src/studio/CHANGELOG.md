@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 - 登录不再把账号系统冷启动的 504 直接露给用户：登录页打开先 `GET /healthz` 预热；登录遇 502/503/504/超时自动重试并提示「账号系统正在唤醒，请稍候…」，重试用完才提示「账号系统暂时不可用，请稍后重试」。
+- 方案页去掉重复的「方案」标题与说明，只留数量与刷新；实施页只留图标与「建设中」。
+- 方案详情改用 `flutter_markdown_plus` 渲染 Markdown 正文。
+- 方案详情新增编辑入口与编辑表单，支持方案名、父方案、标题、摘要、正文完整编辑；保存经标准库 `update` 走 provider `PUT /solutions/{id}`，`ProviderService` 实现完整 `SolutionRepository`。
 
 ## [0.1.0-alpha.4]
 

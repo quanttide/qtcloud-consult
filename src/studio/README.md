@@ -1,8 +1,8 @@
 # qtcloud-consult-studio
 
-量潮咨询云 Studio：咨询团队的**方案台账**。Flutter 客户端，方案模型与仓储 Port 接入标准库 `quanttide_consult`，读 provider 的 `GET /solutions`，以响应式卡片列出全部方案，点卡片进详情看标识、摘要与 Markdown 正文。导航栏分「方案」与「实施」：宽屏走侧边导航，窄屏走底部导航；实施页等数据面有实施资源后接入。
+量潮咨询云 Studio：咨询团队的**方案台账**。Flutter 客户端，方案模型与仓储 Port 接入标准库 `quanttide_consult`，读 provider 的 `GET /solutions`，以响应式卡片列出全部方案，点卡片进详情看标识、摘要与 Markdown 正文。详情页右上角可进编辑表单，整条保存方案名、父方案、标题、摘要与正文。导航栏分「方案」与「实施」：宽屏走侧边导航，窄屏走底部导航；实施页当前只留图标与「建设中」。
 
-接入账号系统：台账要登录才出——先账号密码换令牌，登录后看清单，请求带 `Authorization: Bearer`。登录页打开先 `GET /healthz` 预热账号系统；登录遇冷启动的 502/503/504/超时自动重试，界面提示「账号系统正在唤醒，请稍候…」，不把 504 露给用户。写接口的编辑入口还没做。
+接入账号系统：台账要登录才出——先账号密码换令牌，登录后看清单，请求带 `Authorization: Bearer`。登录页打开先 `GET /healthz` 预热账号系统；登录遇冷启动的 502/503/504/超时自动重试，界面提示「账号系统正在唤醒，请稍候…」，不把 504 露给用户。
 
 ## 运行
 
@@ -29,12 +29,13 @@ flutter build web --release --no-web-resources-cdn
 lib/
 ├── main.dart                       入口：读构建参数，起 StudioApp
 ├── app.dart                        外壳：地址齐了进导航外壳，缺了给配置提示
-├── services/provider_service.dart  实现标准库 SolutionQueryRepository Port 的 provider 客户端
+├── services/provider_service.dart  实现标准库 SolutionRepository Port 的 provider 客户端（读 + 写）
 └── screens/
     ├── home_screen.dart            导航：宽屏侧边 / 窄屏底部，切方案与实施
     ├── solution_list_screen.dart   方案台账：响应式卡片 + 加载 / 错误重试 / 空态
-    ├── solution_detail_screen.dart 方案详情：标识、摘要与正文
-    └── engagement_list_screen.dart 实施台账：先给空态占位
+    ├── solution_detail_screen.dart 方案详情：Markdown 渲染 + 编辑入口
+    ├── solution_edit_screen.dart   编辑表单：方案名 / 父方案 / 标题 / 摘要 / 正文
+    └── engagement_list_screen.dart 实施页：建设中占位
 ```
 
 ## 发布

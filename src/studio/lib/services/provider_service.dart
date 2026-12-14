@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:quanttide_consult/quanttide_consult.dart';
 
-/// 方案数据面客户端：实现标准库的只读查询 Port `SolutionQueryRepository`。
+/// 方案数据面客户端：实现标准库的 `SolutionRepository` 读写 Port。
 ///
-/// 读公开；登录令牌存在时随请求带 `Authorization: Bearer`。
-class ProviderService implements SolutionQueryRepository {
+/// 读公开；写要登录令牌，随请求带 `Authorization: Bearer`。
+class ProviderService implements SolutionRepository {
   /// 构造客户端。
   ProviderService({required this.baseUrl, this.token, http.Client? client})
     : _client = client ?? http.Client();
@@ -27,6 +27,11 @@ class ProviderService implements SolutionQueryRepository {
     }
     return {'Authorization': 'Bearer $value'};
   }
+
+  Map<String, String> get _jsonHeaders => {
+    ..._headers,
+    'Content-Type': 'application/json; charset=utf-8',
+  };
 
   @override
   Future<List<Solution>> list({String? parent}) async {
@@ -52,6 +57,52 @@ class ProviderService implements SolutionQueryRepository {
       throw _error(res);
     }
     return _decodeOne(res.body);
+  }
+
+  @override
+  Future<Solution> create(Solution solution) async {
+    final res = await _send(
+      () => _client.post(
+        _uri('/solutions'),
+        headers: _jsonHeaders,
+        body: jsonEncode(solution.toJson()),
+      ),
+    );
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw _error(res);
+    }
+    return _decodeOne(res.body);
+  }
+
+  @override
+  Future<Solution> update(String id, Solution solution) async {
+    final res = await _send(
+      () => _client.put(
+        _uri('/solutions/$id'),
+        headers: _jsonHeaders,
+        body: jsonEncode(solution.toJson()),
+      ),
+    );
+    if (res.statusCode == 404) {
+      throw RepositoryNotFoundError(id);
+    }
+    if (res.statusCode != 200) {
+      throw _error(res);
+    }
+    return _decodeOne(res.body);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    final res = await _send(
+      () => _client.delete(_uri('/solutions/$id'), headers: _headers),
+    );
+    if (res.statusCode == 404) {
+      throw RepositoryNotFoundError(id);
+    }
+    if (res.statusCode != 200) {
+      throw _error(res);
+    }
   }
 
   Future<http.Response> _send(Future<http.Response> Function() request) async {

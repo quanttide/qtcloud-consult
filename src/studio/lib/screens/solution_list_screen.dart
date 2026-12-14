@@ -8,8 +8,8 @@ class SolutionListScreen extends StatefulWidget {
   /// 构造台账页。
   const SolutionListScreen({super.key, required this.service});
 
-  /// 方案查询 Port。
-  final SolutionQueryRepository service;
+  /// 方案仓储 Port。
+  final SolutionRepository service;
 
   @override
   State<SolutionListScreen> createState() => _SolutionListScreenState();
@@ -28,6 +28,20 @@ class _SolutionListScreenState extends State<SolutionListScreen> {
     setState(() {
       _solutions = list(widget.service);
     });
+  }
+
+  Future<void> _openDetail(Solution solution) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SolutionDetailScreen(
+          solution: solution,
+          repository: widget.service,
+        ),
+      ),
+    );
+    if (mounted) {
+      _reload();
+    }
   }
 
   @override
@@ -50,40 +64,17 @@ class _SolutionListScreenState extends State<SolutionListScreen> {
   Widget _header(BuildContext context, int? count) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 16, 8),
+      padding: const EdgeInsets.fromLTRB(24, 12, 16, 0),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text('方案', style: theme.textTheme.titleLarge),
-                    if (count != null) ...[
-                      const SizedBox(width: 8),
-                      Text(
-                        '$count 个',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '点开一张卡片看方案正文。',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+          if (count != null)
+            Text(
+              '$count 个',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
+          const Spacer(),
           IconButton(
             onPressed: _reload,
             tooltip: '刷新',
@@ -105,14 +96,15 @@ class _SolutionListScreenState extends State<SolutionListScreen> {
     if (solutions.isEmpty) {
       return const Center(child: Text('服务端还没有方案。'));
     }
-    return _SolutionCards(solutions: solutions);
+    return _SolutionCards(solutions: solutions, onOpen: _openDetail);
   }
 }
 
 class _SolutionCards extends StatelessWidget {
-  const _SolutionCards({required this.solutions});
+  const _SolutionCards({required this.solutions, required this.onOpen});
 
   final List<Solution> solutions;
+  final ValueChanged<Solution> onOpen;
 
   static const double _minCardWidth = 320;
   static const double _spacing = 16;
@@ -138,14 +130,7 @@ class _SolutionCards extends StatelessWidget {
                   width: cardWidth,
                   child: _SolutionCard(
                     solution: solution,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              SolutionDetailScreen(solution: solution),
-                        ),
-                      );
-                    },
+                    onTap: () => onOpen(solution),
                   ),
                 ),
             ],

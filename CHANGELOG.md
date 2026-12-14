@@ -10,6 +10,8 @@
 
 ### Changed
 
+- **studio 方案详情改 Markdown 渲染并增加编辑表单**：正文改用 `flutter_markdown_plus` 渲染；详情右上角进编辑表单，可改方案名、父方案、标题、摘要与正文，保存经标准库 `update` 走 provider `PUT /solutions/{id}`；`ProviderService` 实现完整 `SolutionRepository`
+- **studio 清理导航页头部**：方案页去掉重复的「方案」标题与说明，只留数量与刷新；实施页只留图标与「建设中」
 - **studio 登录不再暴露账号系统冷启动 504**：登录页先 `GET /healthz` 预热；登录对 502/503/504/超时自动重试（1/2/3/5/8 秒）并提示「账号系统正在唤醒，请稍候…」，重试用完才提示「账号系统暂时不可用，请稍后重试」；401 等业务错误照实显示
 - **网关：修 qtcloud-auth 路由超时**：token / register / sms / userinfo / password-change 的 `ServiceTimeout` 从 60ms 改回 60000ms，healthz 从 10000ms 改 30000ms，冷启动不再被网关立即断成 504
 - **studio 增加「方案 / 实施」导航与响应式卡片**：宽屏侧边导航、窄屏底部导航；方案台账改为响应式卡片 + 详情（窄屏单列、宽屏多列），实施页先给空态占位

@@ -52,7 +52,7 @@ void main() {
     await tester.tap(find.text('实施'));
     await tester.pumpAndSettle();
 
-    expect(find.text('实施台账还没接入'), findsOneWidget);
+    expect(find.text('建设中'), findsOneWidget);
     expect(find.text('AI 编程'), findsNothing);
 
     await tester.tap(find.text('方案'));
