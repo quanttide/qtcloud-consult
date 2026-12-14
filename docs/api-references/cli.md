@@ -1,6 +1,16 @@
 # 命令行用法
 
-`qtcloud-consult` 是量潮咨询云命令行工具。它干两件事：看数据面上已上架的方案，把 lite 里定下来的方案推上去。
+`qtcloud-consult` 是量潮咨询云命令行工具：看数据面上的方案，对它们做增删改。命令按资源分组，挂在 `solution` 下，与数据面的五条路由一一对应：
+
+```text
+qtcloud-consult solution list      列清单
+qtcloud-consult solution get       看一条
+qtcloud-consult solution create    新建
+qtcloud-consult solution update    整条替换
+qtcloud-consult solution delete    删除
+```
+
+下面写 `<目标>` 的地方，都接受 id 或 name：是 UUID 就按 id 查，否则按 name 查（`name` 是方案的唯一标识）。
 
 ## 安装
 
@@ -12,32 +22,70 @@ cargo install --path src/cli
 
 或从 [GitHub Releases](https://github.com/quanttide/qtcloud-consult/releases) 下对应平台的压缩包解出来。
 
+## 全局参数
+
+| 参数 | 环境变量 | 默认 |
+|---|---|---|
+| `--provider` | `QTCLOUD_CONSULT_PROVIDER_URL` | `https://api.quanttide.com/qtcloud-consult` |
+| `--auth` | `QTCLOUD_CONSULT_AUTH_URL` | `https://api.quanttide.com/qtcloud-auth` |
+
+`--provider` 指数据面，本地开发用 `--provider http://localhost:8080` 指本地服务；`--auth` 指令牌所属的身份云地址，须与登录时一致。两个参数对所有子命令生效。
+
 ## 看清单
 
 ```bash
-qtcloud-consult list
+qtcloud-consult solution list
+
+# 只看某个父方案下的子方案
+qtcloud-consult solution list --parent software-engineering
 ```
 
-默认打生产网关 `https://api.quanttide.com/qtcloud-consult`；本地开发指本地服务：
+按 `name` 排，子方案标出父方案。读公开，不需要登录。
+
+## 看一条
 
 ```bash
-qtcloud-consult list --provider http://localhost:8080
+qtcloud-consult solution get software-engineering
+qtcloud-consult solution get 857b440a-…
 ```
 
-读公开，不需要登录。
+整条打出来，正文是 Markdown 原样输出。查不到直接报错，不伪装成空。读公开，不需要登录。
 
-## 上架方案
+## 新建
 
-清单就是 lite 的那份 `src/lite/src/data/solutions.json`——里面那几条就是「确定上架的」。
+文件是一条方案的 JSON，字段与数据面 `Solution` 同口径；`id` 可省，服务端生成。
 
 ```bash
-# 先算一遍：这一趟会新建几条、替换几条、跳过几条
-qtcloud-consult publish src/lite/src/data/solutions.json --dry-run
-
-# 真推
-qtcloud-consult publish src/lite/src/data/solutions.json
+qtcloud-consult solution create devops.json
 ```
 
-按 id 对表：没有的新建、内容变了的整条替换、一样的不动，重复跑无副作用。父方案先推，子方案后推。
+```json
+{
+  "name": "devops-engineering",
+  "title": "DevOps 工程",
+  "description": "一句话摘要",
+  "content": "## 需求\n\n发布总出事。"
+}
+```
 
-写操作要登录：令牌从身份云的共享凭据文件里按地址取（`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改），地址用 `--auth` 或 `QTCLOUD_CONSULT_AUTH_URL` 指定，默认 `https://api.quanttide.com/qtcloud-auth`，须与登录时一致。取不到令牌直接报错，不会静默降级成匿名写入。
+子方案在文件里带 `parent`，且 `name` 以 `父名-` 开头——服务端按标准库校验，不通过回 400。
+
+## 整条替换
+
+```bash
+qtcloud-consult solution update software-engineering software-engineering.json
+```
+
+是整条替换，不是打补丁：文件就是替换后的完整方案，没带的字段按空处理。目标与文件里的 `id` 不一致会报错，以命令里的目标为准。
+
+## 删除
+
+```bash
+qtcloud-consult solution delete software-engineering
+```
+
+删了就没了，没有回收站。只删这一条，子方案不跟着删，要删得逐条删。
+
+## 认证
+
+`list` 和 `get` 读公开，不用登录。`create` / `update` / `delete` 是写操作，要带令牌：从身份云的共享凭据文件里按地址取（`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改），地址就是上面的 `--auth`，须与登录时一致。取不到令牌直接报错，不会静默降级成匿名写入。
