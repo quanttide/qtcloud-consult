@@ -20,7 +20,7 @@ qtcloud-consult 的跨组件验收测试。单元测试各管一摊，这里只�
 
 ## 运行
 
-前置：Go 1.26+、Rust/Cargo（测试会构建 provider 与 CLI）。
+前置：Go 1.26.4+、Rust/Cargo（测试会构建 provider 与 CLI）。
 
 ```bash
 cd tests

@@ -48,7 +48,7 @@
 
 跨组件验收测试（Go）：合成方案夹具 → CLI solution create → provider 存取 → CLI solution list。
 
-- 版本：`0.1.0-alpha.1`
+- 版本：`0.1.0`
 - 发布：`tests/v*` → Tests（版本一致 → go test）
 - 线上：本机
 
