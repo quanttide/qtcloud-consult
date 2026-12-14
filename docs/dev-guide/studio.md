@@ -30,8 +30,10 @@ flutter run -d chrome \
 ```bash
 flutter analyze
 flutter test
-flutter build web --release
+flutter build web --release --no-web-resources-cdn
 ```
+
+`--no-web-resources-cdn` 让 CanvasKit 打进 `build/web/canvaskit/`；回退字体在 `web/fonts/fallback/` 自托管，`web/flutter_bootstrap.js` 把 `fontFallbackBaseUrl` 指向站内。部署版不能依赖 `gstatic.com`：国内直连会失败（常见 504），页面缺字或一直等。升级 Flutter 后按引擎 `font_fallback_data.dart` 对齐分片路径。
 
 ## 发版
 

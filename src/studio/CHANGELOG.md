@@ -1,8 +1,9 @@
 # CHANGELOG
 
-## [Unreleased]
+## [0.1.0-alpha.3]
 
 - 接入标准库 `quanttide_consult` 0.1.0（依赖走 `hosted: https://pub.dev`，国内镜像尚未同步）：`Solution`、`SolutionQueryRepository` 与 `RepositoryError` / `ApplicationError` 改用标准库；删本地 `Solution` 副本与 `ProviderException`，`ProviderService` 只实现只读查询 Port，台账走 SDK `list` 应用操作。
+- 修复打开页面 504：CanvasKit 与回退字体不再连 `www.gstatic.com` / `fonts.gstatic.com`。构建加 `--no-web-resources-cdn` 用站内 `canvaskit/`；`web/flutter_bootstrap.js` 把 `fontFallbackBaseUrl` 指向 `/fonts/fallback/`，按 Flutter 3.44.9 引擎分片清单自托管 Roboto 与 Noto Sans SC。
 
 ## [0.1.0-alpha.2]
 

@@ -20,7 +20,7 @@ flutter run -d chrome \
 ```bash
 flutter analyze
 flutter test
-flutter build web --release
+flutter build web --release --no-web-resources-cdn
 ```
 
 ## 结构
