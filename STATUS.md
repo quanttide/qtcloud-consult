@@ -1,13 +1,14 @@
 # STATUS
 
-> 更新日期：2026-12-14
-> 最新 commit：b3363e1
+> 快照日期：2026-12-14
+> 最新主仓 commit：见 `git log -1`
+> 主仓版本：`v0.1.0`
 
 ## `src/provider`
 
 方案数据面（Go）：`/solutions` 增删改查，数据落 OSS 桶；清单正本在这里。
 
-- 版本：`0.1.0-alpha.4`
+- 版本：`0.1.1`
 - 发布：`provider/v*` → Deploy Provider（镜像推 ACR → terraform apply → 回读版本）
 - 线上：`api.quanttide.com/qtcloud-consult`
 
@@ -21,18 +22,18 @@
 
 ## `src/lite`
 
-方案清单站（Vite + React），要登录才出清单。
+方案清单站（Vite + React），方案页公开看、我的页登录。
 
-- 版本：`0.1.0-rc.4`
+- 版本：`0.1.4`
 - 数据：运行时 `GET ${PROVIDER}/solutions`，不打包方案内容，仓内不留方案数据
 - 发布：`lite/v*` → Deploy Lite（构建 → 桶 → CDN）
 - 线上：`lite.consult.cloud.quanttide.com`
 
 ## `src/site`
 
-产品站（Vite + React），只做介绍，不接登录。
+产品站（Vite + React），解决方案的孵化容器，只做介绍，不接登录。
 
-- 版本：`0.1.0-alpha.1`
+- 版本：`0.1.0`
 - 发布：`site/v*` → Deploy Site（terraform 建桶 / CDN / DNS → 构建上传 → 刷新 CDN）
 - 线上：`consult.cloud.quanttide.com`（https 200，HTTP 301 跳 HTTPS；证书 ZeroSSL，已装续期重绑钩子）
 

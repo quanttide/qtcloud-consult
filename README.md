@@ -2,19 +2,19 @@
 
 量潮咨询云应用。当前提供五件交付物，外加一层跨组件验收测试：
 
-- **site**（`src/site`）——产品站（Vite + React）：讲清清单的三层结构与看写两条路，入口指向 lite。
+- **site**（`src/site`）——产品站（Vite + React）：解决方案的孵化容器，讲四步故事，入口指向 lite。
 - **cli**（`src/cli`）——命令行（Rust）：`solution list / get / create / update / delete` 对着数据面看方案、改方案。
-- **lite**（`src/lite`）——解决方案清单静态站（Vite + React）：在研发中的咨询方案按方向、方案、步骤三层上架。
-- **studio**（`src/studio`）——方案台账（Flutter）：咨询团队列 provider 里的全部方案，点开看正文；首版只读。
-- **provider**（`src/provider`）——清单的数据面服务（Go）：lite 背后的接口，让方案提交不必改前端数据文件再发版。模块 `github.com/quanttide/qtcloud-consult-provider`，二进制 `qtcloud-consult-provider`，环境变量前缀 `QTCLOUD_CONSULT_`（OSS 凭证沿用组织统一的 `QTCLOUD_OSS_`）。
-- **tests**（`tests`）——跨组件验收测试（Go）：合成方案夹具 → CLI solution create → provider 存取 → CLI solution list，重启后仍在。
+- **lite**（`src/lite`）——解决方案清单站（Vite + React）：运行时从 provider 取清单，方案页公开看、我的页登录；点卡片进 Markdown 详情。
+- **studio**（`src/studio`）——方案台账（Flutter Web）：登录后列 provider 里的方案，响应式卡片与详情、Markdown 渲染与完整编辑；实施页占位「建设中」。
+- **provider**（`src/provider`）——方案数据面服务（Go）：清单正本在这里，lite / studio / cli 经接口读写，改方案不用发版前端。模块 `github.com/quanttide/qtcloud-consult-provider`，二进制 `qtcloud-consult-provider`，环境变量前缀 `QTCLOUD_CONSULT_`（OSS 凭证沿用组织统一的 `QTCLOUD_OSS_`）。
+- **tests**（`tests`）——跨组件验收测试（Go）：合成方案夹具 → CLI solution create → provider 存取 → CLI solution list，重启后仍在；聚合检出下对拍两个 CLI。
 
 ## 目录
 
 - `docs` — 产品文档（MyST）：方案上线指南、开发指南、API 参考，线上 [docs.consult.cloud.quanttide.com](https://docs.consult.cloud.quanttide.com)
 - `src/site` — 产品站（Vite + React，见其 [README](src/site/README.md)）
 - `src/cli` — 命令行工具（Rust，见其 [README](src/cli/README.md)）
-- `src/lite` — 解决方案清单静态站（Vite + React）
+- `src/lite` — 解决方案清单站（Vite + React）
 - `src/studio` — 方案台账（Flutter，见其 [README](src/studio/README.md)）
 - `src/provider` — 解决方案清单数据面服务（Go，见其 [README](src/provider/README.md)）
 - `tests` — 跨组件验收测试（Go，见其 [README](tests/README.md)）
@@ -30,6 +30,7 @@
 - [API 参考](docs/api-references/provider.md) — 路由、字段、状态码与错误码
 - [命令行用法](docs/api-references/cli.md) — `solution list / get / create / update / delete`
 - [在线文档](https://docs.consult.cloud.quanttide.com) — 同一份文档的 MyST 站点
+- [STATUS.md](STATUS.md) — 各 scope 的版本与线上状态快照
 
 ## docs 部署
 

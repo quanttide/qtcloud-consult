@@ -8,6 +8,13 @@
 
 ## [Unreleased]
 
+## [v0.1.0] - 2026-12-14
+
+主仓首个正式版：provider、cli、lite、site、studio、tests、docs 七个 scope 全部形成正式发布，方案清单正本在 provider 数据面，lite / studio / cli 经同一份标准库契约读写。
+
+- 各 scope 已发正式版：provider `0.1.1`、cli `0.1.0`、lite `0.1.4`、site `0.1.0`、studio `0.1.0`、tests `0.1.0`、docs `0.1.0`；版本与线上状态见 [STATUS.md](STATUS.md)。
+- 文档站 `docs.consult.cloud.quanttide.com` 与方案台账 `studio.consult.cloud.quanttide.com` 上线；provider 数据面走 API 网关 `api.quanttide.com/qtcloud-consult`。
+
 ### Changed
 
 - **studio 详情与编辑字段对齐、正文单独成区**：详情页与编辑表单统一按方案名 / 父方案 / 标题 / 摘要 / 正文排序；详情页 AppBar 改「方案详情」，基本信息与正文分两张描边卡片，正文区独立展示 Markdown；发 `studio/v0.1.0` 正式版
