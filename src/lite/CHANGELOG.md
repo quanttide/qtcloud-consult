@@ -6,6 +6,12 @@
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- `quanttide-consult` 升级到 `0.1.0-beta.1`：标准库补齐 Domain 校验与 Application 层，`isSolution` 与 `validate` 同口径，`criteriaOf` 改从 `## 反馈` 章节提取验收标准。
+
 ## [0.1.0] - 2026-12-14
 
 首个正式版：清单从 provider 取，本端不再带任何方案数据；登录走身份云，产物里无 `VITE_` 前缀变量。
