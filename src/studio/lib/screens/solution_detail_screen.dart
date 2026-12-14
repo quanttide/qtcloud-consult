@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-import '../models/solution.dart';
+import 'package:quanttide_consult/quanttide_consult.dart';
 
 /// 方案详情：标识、摘要与 Markdown 正文，正文可选中复制。
 class SolutionDetailScreen extends StatelessWidget {
@@ -13,6 +12,8 @@ class SolutionDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final parent = solution.parent;
+    final isChild = parent != null && parent.isNotEmpty;
     return Scaffold(
       appBar: AppBar(title: Text(solution.title)),
       body: ListView(
@@ -23,8 +24,7 @@ class SolutionDetailScreen extends StatelessWidget {
             runSpacing: 8,
             children: [
               Chip(label: Text(solution.name)),
-              if (solution.isChild)
-                Chip(label: Text('子方案 · ${solution.parent}')),
+              if (isChild) Chip(label: Text('子方案 · $parent')),
             ],
           ),
           if (solution.description.isNotEmpty) ...[

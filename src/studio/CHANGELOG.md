@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## [Unreleased]
+
+- 接入标准库 `quanttide_consult` 0.1.0-alpha.1：`Solution`、`SolutionRepository` 与 `RepositoryError` / `ApplicationError` 改用标准库；删本地 `Solution` 副本与 `ProviderException`，`ProviderService` 实现仓储五动词。
+
 ## [0.1.0-alpha.2]
 
 - 接入账号系统：台账要登录才出。未登录先给登录页（账号密码换令牌），登录后进方案台账，请求带 `Authorization: Bearer`。

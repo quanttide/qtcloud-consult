@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qtcloud_consult_studio/models/solution.dart';
+import 'package:quanttide_consult/quanttide_consult.dart';
 import 'package:qtcloud_consult_studio/screens/solution_detail_screen.dart';
 
 void main() {
@@ -11,7 +11,7 @@ void main() {
       parent: 'software-engineering',
       title: 'AI 编程',
       description: '新员工照着手册把仓库跑起来。',
-      content: '## 需求\n\n仓库要能跑。',
+      content: '## 反馈\n\n仓库要能跑。',
     );
 
     await tester.pumpWidget(
@@ -29,7 +29,6 @@ void main() {
     const solution = Solution(
       id: '00000000-0000-4000-8000-000000000002',
       name: 'problem',
-      parent: '',
       title: '问题',
       description: '',
       content: '',

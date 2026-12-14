@@ -14,7 +14,7 @@ const List<Map<String, String>> _solutions = [
     'parent': '',
     'title': 'AI 编程',
     'description': '新员工照着手册把仓库跑起来。',
-    'content': '## 需求\n\n仓库要能跑。',
+    'content': '## 反馈\n\n仓库要能跑。',
   },
   {
     'id': '00000000-0000-4000-8000-000000000002',
@@ -79,7 +79,9 @@ void main() {
   });
 
   testWidgets('空清单给空态，不留白', (tester) async {
-    await tester.pumpWidget(_page(_service([200], body: const <Map<String, String>>[])));
+    await tester.pumpWidget(
+      _page(_service([200], body: const <Map<String, String>>[])),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('服务端还没有方案。'), findsOneWidget);

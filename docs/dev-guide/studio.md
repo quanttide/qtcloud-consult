@@ -1,6 +1,6 @@
 # studio 开发指南
 
-`src/studio` 是方案台账（Flutter Web）：登录后读 provider 的 `GET /solutions`，按标题列全部方案，点进一条看标识、摘要与 Markdown 正文。
+`src/studio` 是方案台账（Flutter Web）：登录后读 provider 的 `GET /solutions`，按标题列全部方案，点进一条看标识、摘要与 Markdown 正文。方案模型、仓储 Port 与错误类型来自标准库 `quanttide_consult`，本仓只保留 provider 的 HTTP 实现。
 
 ## 结构
 
@@ -12,8 +12,7 @@ lib/
 ├── screens/login_screen.dart 登录页
 ├── screens/solution_list_screen.dart
 ├── screens/solution_detail_screen.dart
-├── models/solution.dart
-└── services/provider_service.dart
+└── services/provider_service.dart  实现标准库 SolutionRepository Port
 ```
 
 ## 构建参数

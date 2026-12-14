@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:quanttide_consult/quanttide_consult.dart';
 
-import '../models/solution.dart';
-import '../services/provider_service.dart';
 import 'solution_detail_screen.dart';
 
 /// 方案台账：列 provider 的全部方案，点一条看正文。
@@ -9,8 +8,8 @@ class SolutionListScreen extends StatefulWidget {
   /// 构造台账页。
   const SolutionListScreen({super.key, required this.service});
 
-  /// provider 客户端。
-  final ProviderService service;
+  /// 方案仓储 Port。
+  final SolutionRepository service;
 
   @override
   State<SolutionListScreen> createState() => _SolutionListScreenState();
@@ -22,12 +21,12 @@ class _SolutionListScreenState extends State<SolutionListScreen> {
   @override
   void initState() {
     super.initState();
-    _solutions = widget.service.fetchSolutions();
+    _solutions = widget.service.list();
   }
 
   void _reload() {
     setState(() {
-      _solutions = widget.service.fetchSolutions();
+      _solutions = widget.service.list();
     });
   }
 
@@ -66,16 +65,17 @@ class _SolutionListScreenState extends State<SolutionListScreen> {
             separatorBuilder: (_, _) => const Divider(height: 1),
             itemBuilder: (context, index) {
               final solution = solutions[index];
+              final parent = solution.parent;
+              final isChild = parent != null && parent.isNotEmpty;
               return ListTile(
                 title: Text(solution.title),
                 subtitle: Text(
                   [
-                    if (solution.isChild) '子方案 · ${solution.parent}',
+                    if (isChild) '子方案 · $parent',
                     if (solution.description.isNotEmpty) solution.description,
                   ].join('\n'),
                 ),
-                isThreeLine:
-                    solution.isChild && solution.description.isNotEmpty,
+                isThreeLine: isChild && solution.description.isNotEmpty,
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
                   Navigator.of(context).push(
