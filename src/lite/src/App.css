@@ -1,203 +1,317 @@
-.topBar {
+:root {
+  --ink: #1f2328;
+  --ink-soft: #59636e;
+  --line: #d8dee4;
+  --bg: #f6f8fa;
+  --card: #fff;
+  --accent: #0969da;
+  --green: #1a7f37;
+  --red: #cf222e;
+  --amber: #9a6700;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.liteApp {
+  max-width: 760px;
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 顶部导航（参考 lite.class.quanttide.com） ---------- */
+
+.appBar {
   position: sticky;
   top: 0;
   z-index: 10;
-  height: 48px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.4rem;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.appBarTitle {
+  margin: 0;
+  text-align: center;
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.appBarSlot {
+  width: 44px;
+  display: block;
+}
+
+.appBarBack {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #ededed;
-  border-bottom: 1px solid #dcdcdc;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
 }
 
-.topBarTitle {
-  font-size: 17px;
-  font-weight: 600;
-  color: #1f2430;
+.appBarMe {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
 }
 
-.page {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 16px 20px 96px;
-  min-height: calc(100vh - 48px);
+.appBarLoginText {
+  color: var(--accent);
+  font-size: 0.92rem;
 }
 
-/* 微信式底部双导航 */
+.appBarAvatar {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.liteMain {
+  flex: 1;
+  padding: 0.9rem 1.1rem 5rem;
+}
+
+/* ---------- 底部导航 ---------- */
+
 .tabBar {
-  position: fixed;
-  left: 0;
-  right: 0;
+  position: sticky;
   bottom: 0;
   z-index: 10;
   display: flex;
-  background: #f7f7f7;
-  border-top: 1px solid #e5e5e5;
+  background: var(--card);
+  border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-.tab {
+.tabItem {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  height: 56px;
+  gap: 2px;
+  padding: 0.35rem 0 0.4rem;
   border: none;
-  background: transparent;
-  color: #7a7f87;
-  font-size: 12px;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
   cursor: pointer;
 }
 
-.tab svg {
+.tabItem.active {
+  color: var(--accent);
+}
+
+.tabIcon {
+  display: inline-flex;
+}
+
+.tabIcon svg {
   width: 24px;
   height: 24px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.tabActive {
-  color: #07c160;
+.tabLabel {
+  font-size: 0.72rem;
 }
 
+/* ---------- 方案卡片 ---------- */
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.9rem;
 }
 
 .card {
-  background: #fff;
-  border: 1px solid #e4e7ee;
-  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
   overflow: hidden;
 }
 
-.cardButton {
+.learnCard {
   width: 100%;
-  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.2rem;
   border: none;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   cursor: pointer;
+}
+
+.courseTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
 }
 
 .cardTitle {
-  font-size: 17px;
-  font-weight: 800;
-  color: #10356b;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
 }
 
-.cardMore {
-  font-size: 13px;
-  color: #07c160;
+.summary {
+  margin: 0.55rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  line-height: 1.6;
 }
 
-.detail {
-  max-width: 760px;
+.courseHomeLink {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 0.88rem;
 }
 
-.backButton {
-  border: none;
-  background: transparent;
-  color: #07c160;
-  font-size: 15px;
-  padding: 0 0 16px;
-  cursor: pointer;
-}
+/* ---------- 方案详情 ---------- */
 
 .detailBody {
-  background: #fff;
-  border: 1px solid #e4e7ee;
-  border-radius: 14px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
 }
 
 .detailBody h2 {
-  font-size: 20px;
-  font-weight: 800;
-  color: #10356b;
-}
-
-.description {
-  font-size: 14px;
-  line-height: 1.7;
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.4;
 }
 
 .content {
-  font-size: 14px;
-  line-height: 1.8;
-  color: #3d4452;
+  margin-top: 1rem;
+  font-size: 0.98rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.content > :first-child {
+  margin-top: 0;
 }
 
 .content p {
-  margin: 0;
+  margin: 0.7rem 0 0;
 }
 
-.content ol,
-.content ul {
-  margin: 0;
-  padding-left: 20px;
+.content h1,
+.content h2,
+.content h3,
+.content h4,
+.content h5,
+.content h6 {
+  margin: 1.3rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 600;
 }
 
-/* 我的页：登录表单与账号卡 */
+.content ul,
+.content ol {
+  margin: 0.7rem 0 0;
+  padding-left: 1.4rem;
+}
+
+.content li {
+  margin: 0.3rem 0;
+}
+
+.content code {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.9em;
+}
+
+/* ---------- 我的页：登录表单与账号卡 ---------- */
+
 .mePage .loginGate {
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 24px;
+  padding: 1.2rem;
   border-radius: 12px;
-  border: 1px solid #e3e3e3;
-  background: #fff;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.loginGate h2 {
+  margin: 0;
+  font-size: 1.1rem;
 }
 
 .loginHint {
-  color: #666;
-  margin-top: -8px;
+  color: var(--ink-soft);
+  margin: 0.6rem 0 0;
+  font-size: 0.94rem;
 }
 
 .loginForm {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 0.8rem;
+  margin-top: 1rem;
 }
 
 .loginForm label {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-  color: #333;
+  gap: 0.35rem;
+  font-size: 0.94rem;
+  color: var(--ink);
 }
 
 .loginForm input {
-  padding: 10px 12px;
-  border: 1px solid #d6d6d6;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  font-size: 16px;
+  background: var(--bg);
+  font: inherit;
+  color: inherit;
 }
 
 .loginForm button {
-  padding: 10px 16px;
+  padding: 0.7rem;
   border: none;
   border-radius: 8px;
-  background: #24563e;
+  background: var(--accent);
   color: #fff;
-  font-size: 16px;
+  font: inherit;
   cursor: pointer;
 }
 
@@ -207,34 +321,32 @@
 }
 
 .loginError {
-  color: #b3261e;
+  color: var(--red);
   margin: 0;
+  font-size: 0.88rem;
 }
 
 .accountCard {
   display: flex;
   align-items: center;
-  gap: 14px;
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 18px;
+  gap: 0.9rem;
+  padding: 1.2rem;
   border-radius: 12px;
-  border: 1px solid #e4e7ee;
-  background: #fff;
+  border: 1px solid var(--line);
+  background: var(--card);
 }
 
 .accountAvatar {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  background: #07c160;
-  color: #fff;
-  font-size: 20px;
-  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink-soft);
+  font-size: 1.5rem;
 }
 
 .accountMeta {
@@ -242,48 +354,56 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0.2rem;
 }
 
 .accountName {
-  font-size: 16px;
-  color: #1f2430;
+  font-size: 1.1rem;
+  color: var(--ink);
 }
 
 .accountSub {
-  font-size: 13px;
-  color: #7a7f87;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
 }
 
 .accountLogout {
-  border: 1px solid #d6d6d6;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
-  padding: 8px 14px;
-  color: #1f2430;
+  background: var(--card);
+  padding: 0.45rem 0.8rem;
+  color: var(--red);
+  font: inherit;
   cursor: pointer;
 }
 
-/* 清单加载态与失败态：失败带原因和重取按钮，不吞成「请重试」 */
+/* ---------- 清单加载态与失败态 ---------- */
+
 .listLoading,
 .listEmpty {
-  margin: 2rem 0;
-  color: #666;
+  margin: 1.2rem 0;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
 }
 
 .listError {
-  margin: 2rem 0;
-  padding: 1rem 1.25rem;
-  border: 1px solid #e0b4b4;
-  border-radius: 8px;
-  background: #fdf3f3;
+  margin: 1.2rem 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
 }
 
 .listError p {
   margin: 0 0 0.75rem;
+  color: var(--ink-soft);
 }
 
 .listError button {
   padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--accent);
   cursor: pointer;
 }

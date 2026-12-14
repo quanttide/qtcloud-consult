@@ -12,6 +12,7 @@
 
 - **studio 增加「方案 / 实施」导航与响应式卡片**：宽屏侧边导航、窄屏底部导航；方案台账改为响应式卡片 + 详情（窄屏单列、宽屏多列），实施页先给空态占位
 - **studio 修复打开页面 504**：CanvasKit 与回退字体不再连 `gstatic.com`；构建加 `--no-web-resources-cdn`，`web/flutter_bootstrap.js` 把 `fontFallbackBaseUrl` 指到站内 `/fonts/fallback/`，自托管 Roboto 与 Noto Sans SC 分片；发 `studio/v0.1.0-alpha.3`
+- **lite 统一手机版顶栏与底栏**：参考 lite.class.quanttide.com，顶栏 appBar 居中标题 + 详情返回 + 右侧登录/头像，底栏白底蓝激活；卡片与登录样式对齐
 - **lite 顶部改居中标题「量潮咨询」**：删掉页内大标题与说明文字；浏览器 title 保持「量潮咨询云Lite」
 - **lite 标题改为「量潮咨询云Lite」**：页面标题与浏览器 title 同步
 - **lite 方案页改为卡片+详情**：清单只显示标题与描述，点卡片进详情看 Markdown 正文并带返回

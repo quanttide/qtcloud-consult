@@ -75,8 +75,8 @@ describe('解决方案清单', () => {
     mockFetch()
     render(<App />)
 
-    expect(screen.getByRole('banner')).toHaveTextContent('量潮咨询')
-    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: '量潮咨询' })).toBeInTheDocument()
+    expect(screen.queryByText('量潮咨询云Lite')).not.toBeInTheDocument()
   })
 
   it('向 provider 的 /solutions 取清单', async () => {
@@ -182,7 +182,7 @@ describe('底部导航', () => {
     mockFetch()
     render(<App />)
 
-    const nav = screen.getByRole('navigation', { name: '底部导航' })
+    const nav = screen.getByRole('navigation', { name: '主导航' })
     expect(within(nav).getByRole('button', { name: '方案' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('button', { name: '我的' })).not.toHaveAttribute('aria-current')
   })
@@ -200,7 +200,11 @@ describe('底部导航', () => {
     render(<App />)
 
     await waitForCards()
-    fireEvent.click(screen.getByRole('button', { name: '我的' }))
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: '主导航' })).getByRole('button', {
+        name: '我的',
+      }),
+    )
 
     expect(screen.getByRole('heading', { name: '登录' })).toBeInTheDocument()
     expect(screen.getByLabelText('用户名')).toBeInTheDocument()
@@ -214,7 +218,11 @@ describe('底部导航', () => {
     render(<App />)
 
     await waitForCards()
-    fireEvent.click(screen.getByRole('button', { name: '我的' }))
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: '主导航' })).getByRole('button', {
+        name: '我的',
+      }),
+    )
 
     expect(screen.getByText('测试员')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '退出' })).toBeInTheDocument()
