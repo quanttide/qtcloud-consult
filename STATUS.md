@@ -15,7 +15,7 @@
 
 命令行（Rust）：`solution list / get / create / update / delete` 对着数据面看方案、改方案。
 
-- 版本：`0.1.0-beta.1`
+- 版本：`0.1.0-rc.1`
 - 发布：`cli/v*` → release-cli（版本门禁 → fmt/test/clippy → 五平台二进制 → GitHub Release 资产）
 - 线上：本机
 
