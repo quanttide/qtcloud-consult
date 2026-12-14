@@ -4,7 +4,7 @@ qtcloud-consult 的产品文档：五个组件各干什么、怎么用、怎么�
 
 ## 指南（给用的人）
 
-- [方案上线指南](user-guide/solution.md) — 从咨询档案同步到 lite，打 tag 发版
+- [方案上线指南](user-guide/solution.md) — 档案摘录成单条 JSON，`solution create` 上架到数据面
 
 ## 开发指南（给改的人）
 

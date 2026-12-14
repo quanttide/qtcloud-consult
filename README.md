@@ -23,7 +23,7 @@
 ## 文档
 
 - [文档总览](docs/index.md) — 五个组件各干什么、怎么用、怎么改
-- [方案上线指南](docs/user-guide/solution.md) — 从咨询档案同步到 lite，打 tag 发版
+- [方案上线指南](docs/user-guide/solution.md) — 档案摘录成单条 JSON，`solution create` 上架到数据面
 - [开发指南总览](docs/dev-guide/index.md) — 五个组件、字段口径与认证分界
 - [API 参考](docs/api-references/provider.md) — 路由、字段、状态码与错误码
 - [命令行用法](docs/api-references/cli.md) — `solution list / get / create / update / delete`
