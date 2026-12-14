@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## [0.1.0-rc.2]
+
+- 发版工作流把 macOS 双架构合并到一个构建 job，避免 macOS runner 排队卡住发布。
+
 ## [0.1.0-rc.1]
 
 - 依赖标准库 `quanttide-consult` 0.1.1 的 `serde` 与 `cli` feature：删私有报文 DTO 与 `solution.rs`，`SolutionCommand` / `execute` / 渲染 / 校验 / 退出码统一由标准库提供；`main.rs` 只保留全局参数、凭据与仓库装配。
