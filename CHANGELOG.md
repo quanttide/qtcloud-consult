@@ -31,6 +31,7 @@
 
 ### Added
 
+- **docs 补全并同步当前实现**：新增 CLI 安装指南与跨组件验收测试开发指南；方案正文口径统一为困境 / 原因 / 处方 / 反馈，provider / lite / site 开发指南按当前实现更新；发 `docs/v0.1.0`
 - **tests 新增双 CLI 输出对拍**：聚合检出下构建 `qtconsult`，同一份种子与操作序列对比两个 `solution` 命令行的输出与退出码，单仓检出跳过；发 `tests/v0.1.0`
 - **新增 tests/ 跨组件验收测试**：lite 种子 → CLI `publish` → provider 存取 → CLI `list`，覆盖认证、校验、`parent` 过滤、整条替换、删除与重启后仍在；配 `tests/VERSION`、`tests/CHANGELOG.md` 与 `tests/v0.1.0-alpha.1` 标签。
 

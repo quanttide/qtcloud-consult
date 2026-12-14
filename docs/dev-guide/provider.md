@@ -40,8 +40,8 @@ src/provider/
 
 ## 服务边界
 
-- **provider 是数据面，lite 是展示面**：lite 读自己的数据文件出静态站，provider 给「不改前端、不发版」的提交路径。两边共用一份口径（方向 → 方案 → 步骤），但各存各的，provider 不读 lite 的文件。
-- **事实只活在本仓**：solutions 数据的正本是本仓的 OSS 桶对象；不从其它仓取事实源，也不把本仓数据写到别处。
+- **provider 是数据面，lite 是展示面**：lite 运行时从 `GET /solutions` 取清单，不再打包方案数据；改一条方案只需写数据面，不用发 lite。两边共用标准库的 `Solution` 字段口径（`id` / `name` / `parent` / `title` / `description` / `content`）。
+- **清单正本在数据面**：方案清单一律由本服务持有，落 OSS 桶对象；lite、studio、CLI 都经接口读写，不各自另存一份，provider 也不读其它组件的文件。
 - **存储驱动的分界**：`file` 只给本地与 CI，生产只走 `oss`；驱动缺配置一律拒绝启动，不静默降级。
 - **错误分界**：接口只出 `code`/`message`，堆栈与底层错误细节只进日志。
 - **密钥边界**：OSS 凭证只经环境变量进来，不进代码、不进镜像层、不进日志。

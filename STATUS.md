@@ -56,6 +56,6 @@
 
 产品文档（MyST）。
 
-- 版本：`0.1.0-alpha.2`
+- 版本：`0.1.0`
 - 发布：`docs/v*` → Deploy Docs（`myst build --html` → terraform docs 资源 → 桶 → CDN）
 - 线上：`docs.consult.cloud.quanttide.com`

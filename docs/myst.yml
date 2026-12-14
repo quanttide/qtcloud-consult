@@ -1,7 +1,7 @@
 version: 1
 project:
   title: 量潮咨询云文档
-  description: qtcloud-consult 的产品文档：五个组件各干什么、怎么用、怎么改。
+  description: qtcloud-consult 的产品文档：五个组件与验收测试各干什么、怎么用、怎么改。
   keywords: [量潮, 咨询云, 方案]
   authors:
     - name: 量潮科技
@@ -21,6 +21,7 @@ project:
         - file: dev-guide/lite.md
         - file: dev-guide/studio.md
         - file: dev-guide/site.md
+        - file: dev-guide/tests.md
     - title: 参考
       children:
         - file: api-references/provider.md

@@ -6,7 +6,7 @@ qtcloud-consult 的文档源文件，用 MyST Markdown 写，发布到 [docs.con
 
 - `index.md` — 文档总览，按用户指南、开发指南、参考三路分。
 - `user-guide/` — 给用的人：安装与使用、方案上线指南。
-- `dev-guide/` — 给改的人：五个组件、字段口径与认证分界。
+- `dev-guide/` — 给改的人：五个组件与跨组件验收测试、字段口径与认证分界。
 - `api-references/` — 给查签名的人：provider 路由与命令行用法。
 
 ## 导航

@@ -64,7 +64,7 @@ qtcloud-consult solution create devops.json
   "name": "devops-engineering",
   "title": "DevOps 工程",
   "description": "一句话摘要",
-  "content": "## 需求\n\n发布总出事。"
+  "content": "## 困境\n\n发布总出事。"
 }
 ```
 
@@ -76,7 +76,7 @@ qtcloud-consult solution create devops.json
 qtcloud-consult solution update software-engineering software-engineering.json
 ```
 
-是整条替换，不是打补丁：文件就是替换后的完整方案，没带的字段按空处理。目标与文件里的 `id` 不一致会报错，以命令里的目标为准。
+是整条替换，不是打补丁：文件就是替换后的完整方案，没带的字段按空处理。文件里的 `id` 与命令目标不一致直接报错；文件里缺 `id` 时补目标 `id`。
 
 ## 删除
 

@@ -29,7 +29,7 @@ lite 不存方案数据：上架只写数据面，不在仓内同步或另存清
 | `parent` | 父方案，如 `devops-engineering`；顶层方案为空 |
 | `title` | 方案标题 |
 | `description` | 一句话摘要，取档案首段 |
-| `content` | 正文 Markdown：步骤写成有序列表，说明写成段落 |
+| `content` | 正文 Markdown：按困境、原因、处方、反馈四段组织；验收标准写进 `## 反馈` 的任务列表 |
 
 每个方案对应档案里的一个文件夹或文件：`name` 用 `{parent}-{child}`，`parent` 指回上一级。一个文件夹下可以有多条子方案。
 
@@ -44,7 +44,7 @@ lite 不存方案数据：上架只写数据面，不在仓内同步或另存清
   "name": "devops-engineering",
   "title": "DevOps 工程",
   "description": "从规划到监控的工程全流程规范",
-  "content": "## 需求\n\n发布总出事。"
+  "content": "## 困境\n\n发布总出事。\n\n## 反馈\n\n- [ ] 一条命令上线。"
 }
 ```
 

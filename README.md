@@ -22,10 +22,11 @@
 
 ## 文档
 
-- [文档总览](docs/index.md) — 五个组件各干什么、怎么用、怎么改
+- [文档总览](docs/index.md) — 五个组件与验收测试各干什么、怎么用、怎么改
 - [安装与使用](docs/user-guide/install.md) — 安装 CLI，看方案、改方案
 - [方案上线指南](docs/user-guide/solution.md) — 档案摘录成单条 JSON，`solution create` 上架到数据面
-- [开发指南总览](docs/dev-guide/index.md) — 五个组件、字段口径与认证分界
+- [开发指南总览](docs/dev-guide/index.md) — 五个组件、验收测试、字段口径与认证分界
+- [跨组件验收测试开发指南](docs/dev-guide/tests.md) — 验收链路、双 CLI 对拍与发版
 - [API 参考](docs/api-references/provider.md) — 路由、字段、状态码与错误码
 - [命令行用法](docs/api-references/cli.md) — `solution list / get / create / update / delete`
 - [在线文档](https://docs.consult.cloud.quanttide.com) — 同一份文档的 MyST 站点

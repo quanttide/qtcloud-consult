@@ -8,17 +8,20 @@
 |------|------|------|--------|------|
 | provider | `src/provider` | Go | 方案数据面：`/solutions` 增删改查，数据落 OSS 桶 | `api.quanttide.com/qtcloud-consult` |
 | lite | `src/lite` | React + TS | 方案清单站，底部双导航：方案公开看，我的要登录 | `lite.consult.cloud.quanttide.com` |
-| site | `src/site` | React + TS | 产品站：讲清单结构与看写两条路，入口指 lite | `consult.cloud.quanttide.com` |
-| studio | `src/studio` | Flutter | 方案台账，登录后读 `GET /solutions` | `studio.consult.cloud.quanttide.com` |
+| site | `src/site` | React + TS | 产品站：解决方案的孵化容器，讲四步故事，入口指 lite | `consult.cloud.quanttide.com` |
+| studio | `src/studio` | Flutter | 方案台账，登录后可看响应式卡片、详情与编辑方案 | `studio.consult.cloud.quanttide.com` |
 | cli | `src/cli` | Rust | 命令行：`solution list / get / create / update / delete` 对着数据面看方案、改方案 | GitHub Releases 二进制 |
+
+跨组件验收测试在 `tests/`（Go）：把 provider、CLI 与标准库契约串成一条真进程链路，并在聚合检出里对拍 `qtcloud-consult` 与 `qtconsult` 两个 CLI。
 
 ## 文档
 
 - [provider.md](provider.md) — provider 目录落位、怎么加一个资源、认证与存储边界
-- [cli.md](cli.md) — CLI 分层、上架计划怎么算、发版与二进制矩阵
-- [lite.md](lite.md) — lite 的数据来源与登录门
+- [cli.md](cli.md) — CLI 分层、仓储实现与发版
+- [lite.md](lite.md) — lite 的数据来源、底部双导航与登录门
 - [studio.md](studio.md) — studio 的结构、构建参数与测试
-- [site.md](site.md) — site 的定位与不接登录的理由
+- [site.md](site.md) — site 的孵化容器定位与不接登录的理由
+- [tests.md](tests.md) — 跨组件验收链路、双 CLI 对拍与发版
 
 ## 分界
 

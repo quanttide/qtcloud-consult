@@ -6,9 +6,17 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
+- 新增 `dev-guide/tests.md`：跨组件验收测试的结构、运行方式、双 CLI 对拍与发版口径；`myst.yml`、`index.md`、开发指南总览与 README 加入口。
 - 新增 `user-guide/install.md`：CLI 安装（预编译二进制 / 源码）、验证、看与改方案、登录与换数据面；`myst.yml`、`index.md` 与 README 同步加入口。
+
+### Changed
+
+- `api-references/provider.md`、`api-references/cli.md` 与 `user-guide/solution.md`：方案正文口径同步为困境 → 原因 → 处方 → 反馈四段；CLI `update` 改为说明文件 id 与目标不一致直接报错、缺 id 时补目标 id。
+- 开发指南按当前实现同步：provider 服务边界改为 lite 运行时从数据面取清单；lite 补顶部栏、详情与底部导航说明；site 改为解决方案孵化容器与四步故事；总览补编辑能力与验收测试入口。
 
 ## [0.1.0-alpha.2] - 2026-12-14
 

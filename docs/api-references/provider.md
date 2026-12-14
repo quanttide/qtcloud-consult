@@ -57,7 +57,7 @@
 
 一条咨询方案，字段直接取标准库 `quanttide-consult-toolkit` 的 Go 包（`Solution`）——本服务不另立字段，lite 与其它语言包读的是同一份口径。
 
-一个文件夹是一份方案，文件夹里的条目是它的子方案：`name` 顶层用目录名，子方案用 `{parent}-{child}`，`parent` 指回父方案。正文是 Markdown，按 需求 → 意图 → 方案 → 验收 四段组织。
+一个文件夹是一份方案，文件夹里的条目是它的子方案：`name` 顶层用目录名，子方案用 `{parent}-{child}`，`parent` 指回父方案。正文是 Markdown，按困境 → 原因 → 处方 → 反馈四段组织；验收标准写在 `## 反馈` 章节的任务列表里，由标准库 `criteria` 提取。
 
 父子关系只做标准库定义的命名校验：`parent` 非空时 `name` 必须以 `{parent}-` 开头。服务端不检查 `parent` 是否指向已存在的方案，也不限制嵌套层级；删除或改名父方案不级联修改子方案，也不因此拒绝写操作。这些属于领域规则，若要收紧应在标准库定义，不在本服务另写一套。
 
@@ -115,7 +115,7 @@
 curl -s -X POST localhost:8080/solutions \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer <令牌>' \
-  -d '{"name":"devops-engineering","title":"DevOps 工程","description":"从规划到监控的工程全流程规范","content":"## 需求\n\n发布总出事。"}'
+  -d '{"name":"devops-engineering","title":"DevOps 工程","description":"从规划到监控的工程全流程规范","content":"## 困境\n\n发布总出事。"}'
 # 201 → {"id":"857b440a-…","name":"devops-engineering", …}
 
 # 按父方案列子方案
