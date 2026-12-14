@@ -155,6 +155,6 @@ curl -s -X DELETE localhost:8080/solutions/<id> \
 
 | 方法与路径 | 用途 | 成功 |
 |---|---|---|
-| `GET /version` | 版本号 | `200` + `{"version":"0.1.0"}` |
+| `GET /version` | 版本号 | `200` + `{"version":"0.1.1"}` |
 
-版本号出自 `src/provider/internal/version`，与 CHANGELOG 条目、tag `provider/v*` 三者一致；当前值为 `0.1.0`。
+版本号出自 `src/provider/internal/version`，与 CHANGELOG 条目、tag `provider/v*` 三者一致；当前值为 `0.1.1`。

@@ -10,6 +10,12 @@
 
 ## [Unreleased]
 
+## [provider/v0.1.1] - 2026-12-14
+
+### Changed
+
+- 标准库 `quanttide-consult-toolkit` Go 包从 `v0.1.0-rc.1` 升到正式版 `v0.1.1`
+
 ## [provider/v0.1.0] - 2026-12-14
 
 ### Added
