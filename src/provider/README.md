@@ -30,7 +30,7 @@ src/provider/
 ├── go.mod / go.sum
 ├── cmd/server/main.go            # 组装：配置 → 存储 → 运行态 → HTTP 服务
 └── internal/
-    ├── api/                      # 路由、solutions CRUD、统一响应
+    ├── api/                      # 路由、CORS、solutions CRUD、统一响应
     ├── config/                   # 三段式配置与校验
     ├── store/                    # 持久化：file / oss 两个驱动
     └── version/                  # 版本号（与 CHANGELOG、tag 一致）

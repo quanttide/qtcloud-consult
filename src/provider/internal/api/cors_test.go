@@ -1,4 +1,4 @@
-package main
+package api
 
 import (
 	"net/http"
@@ -8,7 +8,7 @@ import (
 
 // 浏览器端 lite / studio 与服务不同源，读要能跨域拿 JSON、写要能带 Authorization。
 func TestWithCORSPassesPreflight(t *testing.T) {
-	h := withCORS(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	h := WithCORS(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		t.Fatal("OPTIONS 预检不该进业务处理")
 	}))
 
@@ -31,7 +31,7 @@ func TestWithCORSPassesPreflight(t *testing.T) {
 }
 
 func TestWithCORSHeadersOnNormalRequest(t *testing.T) {
-	h := withCORS(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	h := WithCORS(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("[]"))
 	}))
