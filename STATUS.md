@@ -24,7 +24,7 @@
 方案清单站（Vite + React），要登录才出清单。
 
 - 版本：`0.1.0-rc.4`
-- 数据：运行时 `GET ${PROVIDER}/solutions`，不打包方案内容；`src/data/solutions.json` 只是种子
+- 数据：运行时 `GET ${PROVIDER}/solutions`，不打包方案内容，仓内不留方案数据
 - 发布：`lite/v*` → Deploy Lite（构建 → 桶 → CDN）
 - 线上：`lite.consult.cloud.quanttide.com`
 
@@ -46,7 +46,7 @@
 
 ## `tests`
 
-跨组件验收测试（Go）：lite 种子 → CLI solution create → provider 存取 → CLI solution list。
+跨组件验收测试（Go）：合成方案夹具 → CLI solution create → provider 存取 → CLI solution list。
 
 - 版本：`0.1.0-alpha.1`
 - 发布：`tests/v*` → Tests（版本一致 → go test）

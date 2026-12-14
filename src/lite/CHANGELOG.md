@@ -10,6 +10,7 @@
 
 ### Changed
 
+- 删掉仓内方案数据副本 `src/data/solutions.json`：清单正本在数据面，测试改用内联合成的虚构夹具
 - `quanttide-consult` 升级到 `0.1.0`：标准库补齐 Domain 校验与 Application 层，`isSolution` 与 `validate` 同口径，`criteriaOf` 改从 `## 反馈` 章节提取验收标准。
 
 ## [0.1.0] - 2026-12-14

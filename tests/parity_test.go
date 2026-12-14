@@ -141,7 +141,7 @@ func startSeededProvider(t *testing.T, providerBin, authRoot string, seed []cons
 	storePath := filepath.Join(t.TempDir(), "solutions.json")
 	raw, err := json.Marshal(seed)
 	if err != nil {
-		t.Fatalf("编码种子方案失败：%v", err)
+		t.Fatalf("编码夹具方案失败：%v", err)
 	}
 	if err := os.WriteFile(storePath, raw, 0o600); err != nil {
 		t.Fatalf("写种子存储失败：%v", err)

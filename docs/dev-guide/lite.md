@@ -1,12 +1,12 @@
 # lite 开发指南
 
-`src/lite` 是方案清单站：Vite + React，单页，数据来自打包进构建的 `src/data/solutions.json`。
+`src/lite` 是方案清单站：Vite + React，单页，运行时从 provider 取清单。
 
 ## 数据
 
 - 清单从 provider 取：`GET ${QTCLOUD_CONSULT_PROVIDER_URL}/solutions`（读接口公开，不带令牌）
 - `src/solutions.ts` 只管取与校验：回包不是数组、或任一条过不了标准库 `isSolution`，就整页报错，不半截渲染
-- `src/data/solutions.json` 是**种子**，不是运行数据：测试拿它当回包；数据面初次导入逐条 `qtcloud-consult solution create`
+- 本端不存方案数据：清单正本在数据面，测试用内联的虚构夹具，不抄数据面
 - 改一条方案 = 改数据面上的对象（`qtcloud-consult solution update`），不用重发 lite；lite 发版只跟界面与逻辑走
 
 ## 三态

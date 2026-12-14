@@ -1,4 +1,4 @@
-# 跨组件验收测试：lite 种子 → CLI solution CRUD → provider 存取 → CLI list。
+# 跨组件验收测试：合成方案夹具 → CLI solution CRUD → provider 存取 → CLI list。
 #
 # 链路：
 #   推 main / PR → 构建 provider 与 CLI → go test

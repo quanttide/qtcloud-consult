@@ -7,11 +7,11 @@ qtcloud-consult 仓的 AI 代理工作约定。
 本仓是量潮咨询云应用，五个交付成员，外加一层跨组件验收测试：
 
 - `src/provider` —— 解决方案清单的数据面服务（Go）：接口提交方案，持久化走 file/oss 两个驱动。
-- `src/lite` —— 解决方案清单静态站（Vite + React）：读自己的数据文件出页面。
+- `src/lite` —— 解决方案清单静态站（Vite + React）：运行时从 provider 取清单出页面。
 - `src/site` —— 产品站（Vite + React）：讲清单的三层结构与看写两条路，入口指向 lite。
 - `src/studio` —— 方案台账（Flutter）：列 provider 里的全部方案，点开看正文；首版只读。
 - `src/cli` —— 命令行（Rust）：对着数据面看方案、改方案；provider 只存取，不判断哪条该上架。
-- `tests` —— 跨组件验收测试（Go）：lite 种子 → CLI solution create → provider 存取 → CLI solution list，重启后仍在。
+- `tests` —— 跨组件验收测试（Go）：合成方案夹具 → CLI solution create → provider 存取 → CLI solution list，重启后仍在。
 
 ## 关键文件
 

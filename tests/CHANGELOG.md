@@ -10,6 +10,7 @@
 
 ### Changed
 
+- 验收夹具改为测试内联合成方案，不再读 lite 的 `solutions.json`；仓内不留数据面清单副本
 - 跟进 CLI 命令重组：阶段 3/4/9/10/12 从 `publish` / `list` 换成 `solution create / get / update / delete / list`，新增 `--parent` 过滤与「文件 id 与目标不一致」断言。
 
 ## [tests/v0.1.0-alpha.1] - 2026-12-14

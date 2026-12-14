@@ -1,6 +1,6 @@
 // Package e2e_test 是 qtcloud-consult 的跨组件验收测试。
 //
-// 一条完整的链路：lite 的种子清单 → CLI solution create → provider 存取 →
+// 一条完整的链路：合成方案夹具 → CLI solution create → provider 存取 →
 // CLI solution list，中间穿插认证、校验、整条替换、删除与重启后仍在。测试
 // 只在本机起进程，不碰生产数据面；落盘目录用 t.TempDir()，进程结束即清。
 package e2e_test
@@ -31,7 +31,7 @@ import (
 // testToken 是假身份云唯一认的令牌；provider 与 CLI 都拿它当已登录。
 const testToken = "test-token"
 
-// bundle 是 lite 清单文件的形状：{ "solutions": [...] }。
+// bundle 是验收夹具清单的形状：{ "solutions": [...] }。
 type bundle struct {
 	Solutions []consult.Solution `json:"solutions"`
 }
@@ -74,8 +74,7 @@ func TestConsultCloudEndToEnd(t *testing.T) {
 
 	base, stop := startProvider(t, providerBin, storePath, authRoot)
 
-	seedPath := filepath.Join(root, "src", "lite", "src", "data", "solutions.json")
-	seed := readSeed(t, seedPath)
+	seed := e2eSeed(t)
 	credsPath := writeCredentials(t, authBase)
 
 	// 阶段 1：空数据面。文件不存在当空存储起步，不能伪装成读失败。
@@ -96,7 +95,7 @@ func TestConsultCloudEndToEnd(t *testing.T) {
 	}
 	assertAPIError(t, raw, "authorization_required")
 
-	// 阶段 3：CLI 逐条把 lite 种子建到数据面。
+	// 阶段 3：CLI 逐条把夹具方案建到数据面。
 	t.Log("阶段 3：CLI solution create 初次上架")
 	var out string
 	var err error
@@ -175,7 +174,7 @@ func TestConsultCloudEndToEnd(t *testing.T) {
 		}
 	}
 	if child == nil {
-		t.Fatal("种子应至少有一条子方案，才能验证 parent 过滤与删除")
+		t.Fatal("夹具应至少有一条子方案，才能验证 parent 过滤与删除")
 	}
 	wantChildren := 0
 	for _, sol := range seed.Solutions {
@@ -633,21 +632,41 @@ func writeCredentials(t *testing.T, issuer string) string {
 	return path
 }
 
-// readSeed 读 lite 种子并先验一遍契约：必填、id 唯一、name 唯一、父方案在种子里。
-func readSeed(t *testing.T, path string) bundle {
+// e2eSeed 是验收用的合成清单：覆盖顶层与子方案，不抄数据面上的方案。
+func e2eSeed(t *testing.T) bundle {
 	t.Helper()
-	var seed bundle
-	if err := json.Unmarshal([]byte(readFile(t, path)), &seed); err != nil {
-		t.Fatalf("解析种子 %s 失败：%v", path, err)
-	}
+	seed := bundle{Solutions: []consult.Solution{
+		{
+			ID:          "11111111-1111-4111-8111-111111111111",
+			Name:        "alpha",
+			Title:       "甲方案",
+			Description: "甲方案摘要",
+			Content:     "## 方案\n\n甲方案正文。",
+		},
+		{
+			ID:          "22222222-2222-4222-8222-222222222222",
+			Name:        "alpha-child",
+			Parent:      "alpha",
+			Title:       "甲子方案",
+			Description: "甲子方案摘要",
+			Content:     "## 方案\n\n甲子方案正文。",
+		},
+		{
+			ID:          "33333333-3333-4333-8333-333333333333",
+			Name:        "beta",
+			Title:       "乙方案",
+			Description: "乙方案摘要",
+			Content:     "## 方案\n\n乙方案正文。",
+		},
+	}}
 	if len(seed.Solutions) == 0 {
-		t.Fatalf("种子 %s 为空", path)
+		t.Fatalf("夹具为空")
 	}
 	ids := make(map[string]bool, len(seed.Solutions))
 	names := make(map[string]bool, len(seed.Solutions))
 	for _, sol := range seed.Solutions {
 		if err := sol.Validate(); err != nil {
-			t.Fatalf("种子方案 %s 不合法：%v", sol.Name, err)
+			t.Fatalf("夹具方案 %s 不合法：%v", sol.Name, err)
 		}
 		if ids[sol.ID] {
 			t.Fatalf("种子 id 重复：%s", sol.ID)
@@ -660,7 +679,7 @@ func readSeed(t *testing.T, path string) bundle {
 	}
 	for _, sol := range seed.Solutions {
 		if sol.Parent != "" && !names[sol.Parent] {
-			t.Fatalf("子方案 %s 的父方案 %s 不在种子里", sol.Name, sol.Parent)
+			t.Fatalf("子方案 %s 的父方案 %s 不在夹具里", sol.Name, sol.Parent)
 		}
 	}
 	return seed

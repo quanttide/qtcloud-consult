@@ -7,7 +7,7 @@
 - **lite**（`src/lite`）——解决方案清单静态站（Vite + React）：在研发中的咨询方案按方向、方案、步骤三层上架。
 - **studio**（`src/studio`）——方案台账（Flutter）：咨询团队列 provider 里的全部方案，点开看正文；首版只读。
 - **provider**（`src/provider`）——清单的数据面服务（Go）：lite 背后的接口，让方案提交不必改前端数据文件再发版。模块 `github.com/quanttide/qtcloud-consult-provider`，二进制 `qtcloud-consult-provider`，环境变量前缀 `QTCLOUD_CONSULT_`（OSS 凭证沿用组织统一的 `QTCLOUD_OSS_`）。
-- **tests**（`tests`）——跨组件验收测试（Go）：lite 种子 → CLI solution create → provider 存取 → CLI solution list，重启后仍在。
+- **tests**（`tests`）——跨组件验收测试（Go）：合成方案夹具 → CLI solution create → provider 存取 → CLI solution list，重启后仍在。
 
 ## 目录
 

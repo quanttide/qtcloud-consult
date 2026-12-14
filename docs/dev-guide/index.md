@@ -22,6 +22,6 @@
 
 ## 分界
 
-- **数据正本**：桶 `qtcloud-consult-provider` 的对象 `solutions.json`；lite 的 `data/solutions.json` 是清单，改它要重发 lite
+- **数据正本**：桶 `qtcloud-consult-provider` 的对象 `solutions.json`；lite 不存方案数据，运行时从数据面取
 - **字段口径**：标准库 `quanttide-consult-toolkit`，provider 用 Go 包、lite 用 npm 包，两边同一份
 - **认证**：读公开、写要身份云 Bearer；site 不接登录，lite 与 studio 要

@@ -54,7 +54,7 @@ qtcloud-consult solution delete software-engineering
 
 `create` / `update` 吃一份单条方案 JSON：`id` 可省（新建时服务端生成），子方案带 `parent` 且 `name` 以 `父名-` 开头，服务端按标准库校验。`update` 以命令里的目标为准，文件里的 `id` 与目标不一致直接报错；文件留一份底，改动在文件上做。
 
-lite 的 `src/lite/src/data/solutions.json` 是种子与测试数据，CLI 不读它；数据面初次导入逐条 `solution create`。
+CLI 不读任何仓内清单文件；数据面初次导入逐条 `solution create`。
 
 ## 作为库
 

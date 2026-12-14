@@ -26,11 +26,10 @@ npm run build   # tsc -b && vite build
 
 ```
 src/
-├── data/solutions.json   # 方案数据（id / name / parent / title / description / content）
-├── solutions.ts          # Solution 类型从 quanttide-consult 引入 + 带类型的导出
+├── solutions.ts          # 从 provider 取清单，按标准库 Solution 校验
 ├── Markdown.tsx          # 极简 Markdown 渲染（标题、段落、列表、粗体、行内代码）
 ├── App.tsx               # 方案卡片列表
-└── App.test.tsx          # 渲染顺序、描述、Markdown 正文断言
+└── App.test.tsx          # 取数、渲染与错误态断言（夹具内联）
 ```
 
 ## 许可

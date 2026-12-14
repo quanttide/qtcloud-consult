@@ -1,4 +1,4 @@
-import { isSolution } from 'quanttide-consult'
+import { isSolution, type Solution } from 'quanttide-consult'
 import '@testing-library/jest-dom/vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -18,10 +18,25 @@ vi.mock('react-quanttide-auth', () => ({
 }))
 
 import App from './App'
-// 种子数据只给测试当接口回包：线上清单从 provider 取，不走这份文件
-import seed from './data/solutions.json'
 
-const solutions = seed.solutions
+// 测试夹具：虚构方案，只验取数与渲染；清单正本在数据面，不在仓内留副本
+const solutions: Solution[] = [
+  {
+    id: '11111111-1111-4111-8111-111111111111',
+    name: 'demo',
+    title: '示例方案',
+    description: '用于验证清单渲染的示例方案。',
+    content: '先说明一句。\n\n1. 准备材料\n2. 运行测试\n3. 确认结果',
+  },
+  {
+    id: '22222222-2222-4222-8222-222222222222',
+    name: 'demo-child',
+    parent: 'demo',
+    title: '示例子方案',
+    description: '子方案的描述。',
+    content: '## 反馈\n\n- 步骤说明',
+  },
+]
 
 /** 把 fetch 换成固定回包；status 与 body 分开给，测失败态用。 */
 function mockFetch(status = 200, body: unknown = solutions) {
@@ -54,11 +69,13 @@ describe('解决方案清单', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('https://api.example.com/qtcloud-consult/solutions')
   })
 
-  it('取到后五个方案按接口顺序展开', async () => {
+  it('取到后按接口顺序展开', async () => {
     mockFetch()
     render(<App />)
 
-    await waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5))
+    await waitFor(() =>
+      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
+    )
     const headings = screen.getAllByRole('heading', { level: 2 })
     expect(headings.map((h) => h.textContent)).toEqual(solutions.map((s) => s.title))
   })
@@ -80,7 +97,9 @@ describe('解决方案清单', () => {
 
     mockFetch()
     within(alert).getByRole('button', { name: '重取' }).click()
-    await waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5))
+    await waitFor(() =>
+      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
+    )
   })
 
   it('接口回的不是方案结构时报错，不半截渲染', async () => {
@@ -95,7 +114,9 @@ describe('解决方案清单', () => {
     mockFetch()
     render(<App />)
 
-    await waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5))
+    await waitFor(() =>
+      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
+    )
     for (const solution of solutions) {
       expect(screen.getByText(solution.title)).toBeInTheDocument()
       expect(screen.getByText(solution.description)).toBeInTheDocument()
@@ -106,32 +127,31 @@ describe('解决方案清单', () => {
     mockFetch()
     render(<App />)
 
-    await waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5))
-    const card = screen
-      .getByText('量潮软件工程问题收集解决方案')
-      .closest('article') as HTMLElement
+    await waitFor(() =>
+      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
+    )
+    const card = screen.getByText('示例方案').closest('article') as HTMLElement
     expect(within(card).getAllByRole('listitem')).toHaveLength(3)
-    expect(card).toHaveTextContent('存放：一级文件夹按领域')
-    expect(card).toHaveTextContent('流向单向')
+    expect(card).toHaveTextContent('准备材料')
+    expect(card).toHaveTextContent('确认结果')
   })
 
-  it('AI 办公工作流正文写明计算与存储单元分工', async () => {
+  it('Markdown 标题照常渲染', async () => {
     mockFetch()
     render(<App />)
 
-    await waitFor(() => expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(5))
-    const card = screen.getByText('量潮AI办公解决方案').closest('article') as HTMLElement
-    expect(card).toHaveTextContent('WorkBuddy 作计算单元')
-    expect(card).toHaveTextContent('腾讯文档作存储单元')
+    await waitFor(() =>
+      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
+    )
+    const card = screen.getByText('示例子方案').closest('article') as HTMLElement
+    expect(within(card).getByRole('heading', { level: 4 })).toHaveTextContent('反馈')
+    expect(within(card).getAllByRole('listitem')).toHaveLength(1)
   })
 
-  it('种子数据自洽：必填字段齐备、id 唯一、都过标准库校验', () => {
-    const required = ['content', 'description', 'id', 'name', 'title']
+  it('测试夹具自洽：id 唯一、都过标准库校验', () => {
     const ids = solutions.map((solution) => solution.id)
-
     expect(new Set(ids).size).toBe(ids.length)
     for (const solution of solutions) {
-      for (const key of required) expect(Object.keys(solution)).toContain(key)
       expect(isSolution(solution)).toBe(true)
     }
   })

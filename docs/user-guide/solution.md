@@ -8,7 +8,7 @@
 
 上完 `qtcloud-consult solution get <目标>` 回读核对，打开 lite 页面确认渲染。方案文件是一次性载体，不必入库：方法本体的正本在档案，清单的正本在数据面。
 
-`src/lite/src/data/solutions.json` 是 lite 的种子与测试数据，不是上架通道——上架不动它。
+lite 不存方案数据：上架只写数据面，不在仓内同步或另存清单。
 
 ## 边界
 
@@ -69,9 +69,9 @@ qtcloud-consult solution list --parent devops-engineering    # 子方案挂对�
 
 再打开 `lite.consult.cloud.quanttide.com`（要登录）确认标题、描述、正文渲染出来——lite 运行时取数据面，刷新即见，不用发版。
 
-### 种子与 lite 发版
+### lite 发版
 
-- 上架不动 `src/lite/src/data/solutions.json`。要让新方案进 lite 的测试与方向表：种子里加一条、`src/lite/README.md` 方向表加一行、`src/lite/src/App.test.tsx` 补一条断言。
+- 上架不动 lite：新方案落在数据面，lite 刷新即见，不用发版。
 - lite 自己发版（界面与逻辑变更）走 `lite/v*` tag；检查、发版、部署见 [lite 开发指南](../dev-guide/lite.md)。
 
 ### 回退
