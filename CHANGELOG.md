@@ -11,6 +11,7 @@
 ### Changed
 
 - **studio 修复打开页面 504**：CanvasKit 与回退字体不再连 `gstatic.com`；构建加 `--no-web-resources-cdn`，`web/flutter_bootstrap.js` 把 `fontFallbackBaseUrl` 指到站内 `/fonts/fallback/`，自托管 Roboto 与 Noto Sans SC 分片；发 `studio/v0.1.0-alpha.3`
+- **lite 顶部改居中标题「量潮咨询」**：删掉页内大标题与说明文字；浏览器 title 保持「量潮咨询云Lite」
 - **lite 标题改为「量潮咨询云Lite」**：页面标题与浏览器 title 同步
 - **lite 方案页改为卡片+详情**：清单只显示标题与描述，点卡片进详情看 Markdown 正文并带返回
 - **lite 改微信式底部双导航**：方案页公开看清单、不登录；「我的」页才走登录门，登录后显示账号卡与退出

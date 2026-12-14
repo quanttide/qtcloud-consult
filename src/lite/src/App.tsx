@@ -113,24 +113,13 @@ type Tab = 'solutions' | 'me'
 
 /** 方案页：公开只读，不需要登录。 */
 function SolutionsPage() {
-  return (
-    <>
-      <header className="hero">
-        <h1>量潮咨询云Lite</h1>
-      </header>
-      <SolutionList />
-    </>
-  )
+  return <SolutionList />
 }
 
 /** 我的页：登录后查看账号。 */
 function MePage() {
   return (
     <section className="mePage">
-      <header className="hero">
-        <h1>我的</h1>
-        <p>查看当前登录的账号。</p>
-      </header>
       <LoginGate />
     </section>
   )
@@ -141,6 +130,9 @@ export default function App() {
 
   return (
     <div className="app">
+      <header className="topBar">
+        <span className="topBarTitle">量潮咨询</span>
+      </header>
       <main className="page">{tab === 'solutions' ? <SolutionsPage /> : <MePage />}</main>
 
       <nav className="tabBar" aria-label="底部导航">

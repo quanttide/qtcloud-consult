@@ -71,11 +71,12 @@ afterEach(() => {
 })
 
 describe('解决方案清单', () => {
-  it('页面标题是量潮咨询云Lite', () => {
+  it('顶部只保留居中标题「量潮咨询」', () => {
     mockFetch()
     render(<App />)
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('量潮咨询云Lite')
+    expect(screen.getByRole('banner')).toHaveTextContent('量潮咨询')
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
   })
 
   it('向 provider 的 /solutions 取清单', async () => {
