@@ -10,6 +10,8 @@
 
 ## [Unreleased]
 
+## [provider/v0.1.0-rc.1] - 2026-12-14
+
 ### Added
 
 - 请求体收紧为恰好一个 JSON 对象：空体、非对象根、字段类型错误、多个根值或尾随内容一律 400 `bad_request`，未知字段忽略；请求体超过 1 MiB 回 413 `payload_too_large`
