@@ -12,6 +12,7 @@
 
 ### Changed
 
+- 标准库 `quanttide-consult-toolkit` Go 包从 `v0.1.0-beta.1` 升到 `v0.1.0-rc.1`，与 qtconsult provider 使用同一版领域契约
 - 文档上移到仓根 `docs/`：`dev-guide/provider.md`、`api-references/provider.md`
 
 ## [provider/v0.1.0-alpha.4] - 2026-12-14
