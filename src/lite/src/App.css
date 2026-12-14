@@ -73,14 +73,59 @@
   background: #fff;
   border: 1px solid #e4e7ee;
   border-radius: 14px;
+  overflow: hidden;
+}
+
+.cardButton {
+  width: 100%;
   padding: 18px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.cardTitle {
+  font-size: 17px;
+  font-weight: 800;
+  color: #10356b;
+}
+
+.cardMore {
+  font-size: 13px;
+  color: #07c160;
+}
+
+.detail {
+  max-width: 760px;
+}
+
+.backButton {
+  border: none;
+  background: transparent;
+  color: #07c160;
+  font-size: 15px;
+  padding: 0 0 16px;
+  cursor: pointer;
+}
+
+.detailBody {
+  background: #fff;
+  border: 1px solid #e4e7ee;
+  border-radius: 14px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.card h2 {
-  font-size: 17px;
+.detailBody h2 {
+  font-size: 20px;
   font-weight: 800;
   color: #10356b;
 }

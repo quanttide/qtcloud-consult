@@ -59,6 +59,12 @@ beforeEach(() => {
   vi.stubEnv('QTCLOUD_CONSULT_PROVIDER_URL', 'https://api.example.com/qtcloud-consult')
 })
 
+const cardButtons = () => screen.queryAllByRole('button', { name: /^查看 / })
+
+async function waitForCards() {
+  await waitFor(() => expect(cardButtons()).toHaveLength(solutions.length))
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
@@ -73,15 +79,15 @@ describe('解决方案清单', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('https://api.example.com/qtcloud-consult/solutions')
   })
 
-  it('取到后按接口顺序展开', async () => {
+  it('取到后按接口顺序展开卡片', async () => {
     mockFetch()
     render(<App />)
 
-    await waitFor(() =>
-      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
+    await waitForCards()
+    const cards = screen.getAllByRole('button', { name: /^查看 / })
+    expect(cards.map((card) => card.getAttribute('aria-label'))).toEqual(
+      solutions.map((s) => `查看 ${s.title}`),
     )
-    const headings = screen.getAllByRole('heading', { level: 2 })
-    expect(headings.map((h) => h.textContent)).toEqual(solutions.map((s) => s.title))
   })
 
   it('加载中给出提示', () => {
@@ -100,10 +106,8 @@ describe('解决方案清单', () => {
     expect(alert).toHaveTextContent('取清单失败：接口返回 502')
 
     mockFetch()
-    within(alert).getByRole('button', { name: '重取' }).click()
-    await waitFor(() =>
-      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
-    )
+    fireEvent.click(within(alert).getByRole('button', { name: '重取' }))
+    await waitForCards()
   })
 
   it('接口回的不是方案结构时报错，不半截渲染', async () => {
@@ -114,42 +118,46 @@ describe('解决方案清单', () => {
     expect(alert).toHaveTextContent('1 条不符合方案结构')
   })
 
-  it('每张卡片都有描述与 Markdown 正文', async () => {
+  it('每张卡片都有标题与描述，清单不展开正文', async () => {
     mockFetch()
     render(<App />)
 
-    await waitFor(() =>
-      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
-    )
+    await waitForCards()
     for (const solution of solutions) {
       expect(screen.getByText(solution.title)).toBeInTheDocument()
       expect(screen.getByText(solution.description)).toBeInTheDocument()
     }
+    expect(screen.queryByText('准备材料')).not.toBeInTheDocument()
   })
 
-  it('步骤以有序列表渲染', async () => {
+  it('点卡片进详情，正文以有序列表渲染，返回回到清单', async () => {
     mockFetch()
     render(<App />)
 
-    await waitFor(() =>
-      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
-    )
-    const card = screen.getByText('示例方案').closest('article') as HTMLElement
-    expect(within(card).getAllByRole('listitem')).toHaveLength(3)
-    expect(card).toHaveTextContent('准备材料')
-    expect(card).toHaveTextContent('确认结果')
+    await waitForCards()
+    fireEvent.click(screen.getByRole('button', { name: '查看 示例方案' }))
+
+    expect(screen.getByRole('heading', { level: 2, name: '示例方案' })).toBeInTheDocument()
+    const detail = screen.getByRole('region', { name: '方案详情' })
+    expect(within(detail).getAllByRole('listitem')).toHaveLength(3)
+    expect(detail).toHaveTextContent('准备材料')
+    expect(detail).toHaveTextContent('确认结果')
+    expect(screen.queryByRole('button', { name: /^查看 / })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /返回/ }))
+    await waitForCards()
   })
 
-  it('Markdown 标题照常渲染', async () => {
+  it('详情里的 Markdown 标题照常渲染', async () => {
     mockFetch()
     render(<App />)
 
-    await waitFor(() =>
-      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
-    )
-    const card = screen.getByText('示例子方案').closest('article') as HTMLElement
-    expect(within(card).getByRole('heading', { level: 4 })).toHaveTextContent('反馈')
-    expect(within(card).getAllByRole('listitem')).toHaveLength(1)
+    await waitForCards()
+    fireEvent.click(screen.getByRole('button', { name: '查看 示例子方案' }))
+
+    const detail = screen.getByRole('region', { name: '方案详情' })
+    expect(within(detail).getByRole('heading', { level: 4 })).toHaveTextContent('反馈')
+    expect(within(detail).getAllByRole('listitem')).toHaveLength(1)
   })
 
   it('测试夹具自洽：id 唯一、都过标准库校验', () => {
@@ -175,9 +183,7 @@ describe('底部导航', () => {
     mockFetch()
     render(<App />)
 
-    await waitFor(() =>
-      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
-    )
+    await waitForCards()
     expect(screen.queryByLabelText('用户名')).not.toBeInTheDocument()
   })
 
@@ -185,9 +191,7 @@ describe('底部导航', () => {
     mockFetch()
     render(<App />)
 
-    await waitFor(() =>
-      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
-    )
+    await waitForCards()
     fireEvent.click(screen.getByRole('button', { name: '我的' }))
 
     expect(screen.getByRole('heading', { name: '登录' })).toBeInTheDocument()
@@ -201,9 +205,7 @@ describe('底部导航', () => {
     mockFetch()
     render(<App />)
 
-    await waitFor(() =>
-      expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(solutions.length),
-    )
+    await waitForCards()
     fireEvent.click(screen.getByRole('button', { name: '我的' }))
 
     expect(screen.getByText('测试员')).toBeInTheDocument()

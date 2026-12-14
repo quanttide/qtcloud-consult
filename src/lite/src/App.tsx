@@ -4,15 +4,37 @@ import { Markdown } from './Markdown'
 import LoginGate from './components/LoginGate'
 import './App.css'
 
-function SolutionCard({ solution }: { solution: Solution }) {
+function SolutionCard({ solution, onOpen }: { solution: Solution; onOpen: () => void }) {
   return (
     <article className="card">
-      <h2>{solution.title}</h2>
-      <p className="description">{solution.description}</p>
-      <div className="content">
-        <Markdown text={solution.content} />
-      </div>
+      <button
+        type="button"
+        className="cardButton"
+        aria-label={`查看 ${solution.title}`}
+        onClick={onOpen}
+      >
+        <span className="cardTitle">{solution.title}</span>
+        <span className="description">{solution.description}</span>
+        <span className="cardMore">查看详情 ›</span>
+      </button>
     </article>
+  )
+}
+
+function SolutionDetail({ solution, onBack }: { solution: Solution; onBack: () => void }) {
+  return (
+    <section className="detail" aria-label="方案详情">
+      <button type="button" className="backButton" onClick={onBack}>
+        ‹ 返回
+      </button>
+      <article className="detailBody">
+        <h2>{solution.title}</h2>
+        <p className="description">{solution.description}</p>
+        <div className="content">
+          <Markdown text={solution.content} />
+        </div>
+      </article>
+    </section>
   )
 }
 
@@ -21,10 +43,11 @@ type LoadState =
   | { status: 'ready'; list: Solution[] }
   | { status: 'error'; message: string }
 
-/** 清单区：进来自动取一次；失败照实显示原因并可重取。 */
+/** 清单区：进来自动取一次；失败照实显示原因并可重取；点卡片进详情。 */
 function SolutionList() {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [nonce, setNonce] = useState(0)
+  const [selected, setSelected] = useState<Solution | null>(null)
 
   // 重取时在事件里置回加载态，effect 里只发起请求，避免同步 setState
   const reload = useCallback(() => {
@@ -67,12 +90,20 @@ function SolutionList() {
     return <p className="listEmpty">数据面上还没有方案。</p>
   }
 
+  if (selected) {
+    return <SolutionDetail solution={selected} onBack={() => setSelected(null)} />
+  }
+
   const solutions = state.list
 
   return (
     <div className="grid">
       {solutions.map((solution) => (
-        <SolutionCard key={solution.id} solution={solution} />
+        <SolutionCard
+          key={solution.id}
+          solution={solution}
+          onOpen={() => setSelected(solution)}
+        />
       ))}
     </div>
   )

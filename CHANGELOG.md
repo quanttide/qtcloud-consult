@@ -10,6 +10,7 @@
 
 ### Changed
 
+- **lite 方案页改为卡片+详情**：清单只显示标题与描述，点卡片进详情看 Markdown 正文并带返回
 - **lite 改微信式底部双导航**：方案页公开看清单、不登录；「我的」页才走登录门，登录后显示账号卡与退出
 - **lite 删掉手写 Markdown 解析器**：改用 `react-markdown` + `remark-gfm`，正文标题层级映射保持卡片内 h3–h6
 - **lite 删掉仓内方案数据副本**：`src/lite/src/data/solutions.json` 移除，清单正本只在数据面；lite 与跨组件验收测试改用内联合成夹具

@@ -28,7 +28,7 @@ npm run build   # tsc -b && vite build
 src/
 ├── solutions.ts          # 从 provider 取清单，按标准库 Solution 校验
 ├── Markdown.tsx          # Markdown 渲染（react-markdown + remark-gfm）
-├── App.tsx               # 底部双导航与方案卡片列表
+├── App.tsx               # 底部双导航、方案卡片列表与详情
 ├── components/LoginGate.tsx  # 「我的」页：未登录给表单，登录后给账号卡
 └── App.test.tsx          # 取数、渲染、导航与错误态断言（夹具内联）
 ```
