@@ -1,8 +1,8 @@
 # 发布 CLI：推送 tag（cli/*，如 cli/v0.1.0-alpha.4）时：
-#   check → quality-gates → build-binaries（五平台，macOS 双架构合在一个 job）→ upload-release-assets
+#   quality-gates（版本门禁 + fmt/test/clippy）→ build-binaries（每 OS 一个 job，循环构建各目标）→ upload-release-assets
 #
 # 资产名与 src/cli/README.md 的下载表一一对应，改这里也要改那张表。
-# 版本唯一事实源是 src/cli/Cargo.toml，tag 必须与它一致，check 段会拦。
+# 版本唯一事实源是 src/cli/Cargo.toml，tag 必须与它一致，quality-gates 开头的版本门禁会拦。
 
 name: release-cli
 
@@ -15,7 +15,7 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  check:
+  quality-gates:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -41,14 +41,6 @@ jobs:
             exit 1
           fi
 
-  quality-gates:
-    needs: check
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: src/cli
-    steps:
-      - uses: actions/checkout@v5
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           components: rustfmt, clippy
@@ -66,16 +58,13 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            label: linux-x86_64
-            targets: x86_64-unknown-linux-gnu
-          - os: ubuntu-latest
-            label: linux-aarch64
-            targets: aarch64-unknown-linux-gnu
+            label: linux
+            targets: x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu
           - os: macos-latest
             label: macos
             targets: x86_64-apple-darwin aarch64-apple-darwin
           - os: windows-latest
-            label: windows-x86_64
+            label: windows
             targets: x86_64-pc-windows-msvc
     runs-on: ${{ matrix.os }}
     defaults:
@@ -87,13 +76,10 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v1
 
       - name: 安装目标工具链
-        run: |
-          for target in ${{ matrix.targets }}; do
-            rustup target add "$target"
-          done
+        run: rustup target add ${{ matrix.targets }}
 
-      - name: 交叉工具链（仅 linux aarch64）
-        if: contains(matrix.targets, 'aarch64-unknown-linux-gnu')
+      - name: 交叉工具链（Linux aarch64）
+        if: matrix.label == 'linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-aarch64-linux-gnu
@@ -121,7 +107,7 @@ jobs:
           path: src/cli/qtcloud-consult-*.tar.gz
 
   upload-release-assets:
-    needs: [check, build-binaries]
+    needs: build-binaries
     runs-on: ubuntu-latest
     permissions:
       contents: write
