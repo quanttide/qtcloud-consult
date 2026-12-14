@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AppRoutes } from './App'
 import Layout from './components/Layout'
-import { layers, layersNote, LITE_URL } from './content'
+import { example, layers, LITE_URL } from './content'
 
 function renderPage(path = '/') {
   return render(
@@ -23,31 +23,36 @@ describe('量潮咨询云产品站', () => {
     renderPage()
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      '解决方案的孵化容器',
+      '咨询方案，摆在一个清单上',
     )
     expect(
-      screen.getByRole('link', { name: '看方案清单' }),
+      screen.getByRole('link', { name: '打开方案清单' }),
     ).toHaveAttribute('href', LITE_URL)
   })
 
   it('清单三层按序：方向 → 方案 → 步骤', () => {
-    expect(layers).toEqual(['方向', '方案', '步骤'])
-    expect(layersNote).toContain('方向定边界')
+    expect(layers.map((layer) => layer.name)).toEqual([
+      '方向',
+      '方案',
+      '步骤',
+    ])
+    expect(example).toContain('团队执行力不够')
 
     renderPage()
 
     expect(
-      screen.getByRole('heading', { level: 2, name: '清单三层' }),
+      screen.getByRole('heading', { level: 2, name: '清单怎么摆' }),
     ).toBeInTheDocument()
-    const line = screen.getByText('方向').closest('.layer-line')
-    expect(line).toHaveTextContent('方向→方案→步骤')
+    expect(screen.getByRole('heading', { name: '方向' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '方案' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '步骤' })).toBeInTheDocument()
   })
 
   it('未知路径回首页', () => {
     renderPage('/nope')
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      '解决方案的孵化容器',
+      '咨询方案，摆在一个清单上',
     )
   })
 })

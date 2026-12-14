@@ -1,4 +1,4 @@
-/* 首页：定位 + 清单三层一句话 */
+/* 首页：定位 + 清单三层 + 一个具体场景 */
 
 .hero {
   background: linear-gradient(135deg, var(--deep) 0%, var(--mid) 100%);
@@ -23,7 +23,7 @@
 
 .lead {
   margin-top: 16px;
-  max-width: 640px;
+  max-width: 680px;
   font-size: 17px;
   line-height: 1.8;
   color: rgba(255, 255, 255, 0.82);
@@ -73,26 +73,43 @@
   color: var(--leaf);
 }
 
-.layer-line {
-  margin-top: 20px;
+.layer-list {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 22px;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.layer-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding: 18px 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.layer-list h3 {
+  flex: 0 0 56px;
+  font-size: 18px;
   font-weight: 800;
   color: var(--deep);
 }
 
-.layer-arrow {
-  color: var(--leaf);
-  font-weight: 600;
+.layer-list p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #4a5563;
 }
 
 .section-note {
-  margin-top: 14px;
+  margin-top: 16px;
   font-size: 15px;
-  line-height: 1.7;
-  color: rgba(21, 35, 27, 0.6);
+  line-height: 1.8;
+  color: rgba(21, 35, 27, 0.68);
 }
 
 @media (max-width: 860px) {
@@ -102,5 +119,10 @@
 
   .hero h1 {
     font-size: 30px;
+  }
+
+  .layer-list li {
+    flex-direction: column;
+    gap: 6px;
   }
 }

@@ -5,7 +5,28 @@
 
 export const LITE_URL = 'https://lite.consult.cloud.quanttide.com/'
 
-export const layers = ['方向', '方案', '步骤'] as const
+export interface Layer {
+  name: string
+  note: string
+}
 
-export const layersNote =
-  '方向定边界，方案收标题、描述与正文，步骤让换个人也能照着走；接触新问题时先检索已有方案。'
+export const layers: Layer[] = [
+  {
+    name: '方向',
+    note: '方案归在哪个方向——软件工程、学习管理、咨询管理，先定边界。',
+  },
+  {
+    name: '方案',
+    note: '标题、描述与正文收成一条记录，不散在聊天记录和零散文档里。',
+  },
+  {
+    name: '步骤',
+    note: '按顺序写清楚，换个人照着也能走。',
+  },
+]
+
+export const example =
+  '比如遇到「团队执行力不够」：先翻清单里有没有现成方案；没有就诊断、建模、设计、验证，把验证过的做法写成步骤，放回清单。'
+
+export const usage =
+  '看的人打开清单就能读；改的人通过接口提交、替换一条方案，不用改页面，也不用重新发版。'
