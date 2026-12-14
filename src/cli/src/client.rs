@@ -1,31 +1,79 @@
-//! 数据面客户端：provider 的 `/solutions` 五个动作，CLI 全用上。
+//! 数据面仓储：provider `/solutions` 五个动作的 HTTP 实现。
 
-use crate::solution::Solution;
-use crate::Error;
+use quanttide_consult::{RepositoryError, Solution, SolutionRepository};
+use serde::{Deserialize, Serialize};
 
-/// 一个数据面：基址 + 写操作要用的令牌。
+/// 报文形状：与数据面 `Solution` 同口径；标准库 `serde` feature 落地后整段删。
+#[derive(Debug, Serialize, Deserialize)]
+struct WireSolution {
+    #[serde(default)]
+    id: String,
+    #[serde(default)]
+    name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    parent: Option<String>,
+    #[serde(default)]
+    title: String,
+    #[serde(default)]
+    description: String,
+    #[serde(default)]
+    content: String,
+}
+
+impl From<WireSolution> for Solution {
+    fn from(wire: WireSolution) -> Self {
+        let solution = Solution::new(
+            wire.id,
+            wire.name,
+            wire.title,
+            wire.description,
+            wire.content,
+        );
+        match wire.parent.filter(|parent| !parent.is_empty()) {
+            Some(parent) => solution.with_parent(parent),
+            None => solution,
+        }
+    }
+}
+
+impl From<&Solution> for WireSolution {
+    fn from(solution: &Solution) -> Self {
+        Self {
+            id: solution.id.clone(),
+            name: solution.name.clone(),
+            parent: solution.parent.clone(),
+            title: solution.title.clone(),
+            description: solution.description.clone(),
+            content: solution.content.clone(),
+        }
+    }
+}
+
+/// 数据面仓储：基址 + 写操作令牌，实现标准库的 [`SolutionRepository`] Port。
 ///
-/// 令牌只在写的时候用；读公开，不带。
-pub struct Client {
+/// 读公开、写要令牌；令牌只在写操作时带上。
+#[derive(Debug, Clone)]
+pub struct HttpSolutionRepository {
     base: String,
     token: Option<String>,
 }
 
-impl Client {
-    pub fn new(base: &str, token: Option<String>) -> Self {
+impl HttpSolutionRepository {
+    /// `base` 是数据面基址，尾部斜杠会去掉；`token` 只用于写操作。
+    pub fn new(base: impl Into<String>, token: Option<String>) -> Self {
         Self {
-            base: base.trim_end_matches('/').to_string(),
+            base: base.into().trim_end_matches('/').to_string(),
             token,
         }
     }
 
-    /// 带令牌的请求：没令牌就直接说清楚，别发一个注定 401 的请求。
-    fn authorized(&self, request: ureq::Request) -> Result<ureq::Request, Error> {
+    /// 带令牌的请求：没令牌就说清楚，别发一个注定 401 的请求。
+    fn authorized(&self, request: ureq::Request) -> Result<ureq::Request, RepositoryError> {
         match &self.token {
             Some(token) => Ok(request.set("Authorization", &format!("Bearer {token}"))),
-            None => Err(Error::Credentials {
-                path: crate::credentials::path().display().to_string(),
-                reason: "写操作要登录身份云".to_string(),
+            None => Err(RepositoryError::Rejected {
+                status: None,
+                message: "写操作要登录身份云".to_string(),
             }),
         }
     }
@@ -34,106 +82,91 @@ impl Client {
         format!("{}{}", self.base, path)
     }
 
-    /// 列全部方案；`parent` 给了就精确过滤。
-    pub fn list(&self, parent: Option<&str>) -> Result<Vec<Solution>, Error> {
+    fn transport(&self, err: ureq::Error) -> RepositoryError {
+        match err {
+            // 4xx/5xx 是数据面的回答，不是网络问题：把状态码与正文原样报出来
+            ureq::Error::Status(status, resp) => RepositoryError::Rejected {
+                status: Some(status),
+                message: resp.into_string().unwrap_or_default(),
+            },
+            other => RepositoryError::Unavailable {
+                message: other.to_string(),
+            },
+        }
+    }
+
+    fn decode_list(resp: ureq::Response) -> Result<Vec<Solution>, RepositoryError> {
+        resp.into_json::<Vec<WireSolution>>()
+            .map(|list| list.into_iter().map(Solution::from).collect())
+            .map_err(|err| RepositoryError::Unavailable {
+                message: format!("数据面给的清单读不出来：{err}"),
+            })
+    }
+
+    fn decode_one(resp: ureq::Response) -> Result<Solution, RepositoryError> {
+        resp.into_json::<WireSolution>()
+            .map(Solution::from)
+            .map_err(|err| RepositoryError::Unavailable {
+                message: format!("数据面给的方案读不出来：{err}"),
+            })
+    }
+}
+
+impl SolutionRepository for HttpSolutionRepository {
+    fn list(&self, parent: Option<&str>) -> Result<Vec<Solution>, RepositoryError> {
         let mut url = self.url("/solutions");
         if let Some(parent) = parent {
             url.push_str("?parent=");
             url.push_str(&percent_encode(parent));
         }
-        let resp = ureq::get(&url)
-            .call()
-            .map_err(|err| Self::transport(&url, err))?;
-        resp.into_json::<Vec<Solution>>()
-            .map_err(|err| Error::Decode(err.to_string()))
+        let resp = ureq::get(&url).call().map_err(|err| self.transport(err))?;
+        Self::decode_list(resp)
     }
 
-    /// 取一条：不存在回 `Ok(None)`，其余错误照报——「读不到」不伪装成「没有」。
-    pub fn get(&self, id: &str) -> Result<Option<Solution>, Error> {
+    fn get(&self, id: &str) -> Result<Option<Solution>, RepositoryError> {
         let url = self.url(&format!("/solutions/{id}"));
         match ureq::get(&url).call() {
-            Ok(resp) => resp
-                .into_json::<Solution>()
-                .map(Some)
-                .map_err(|err| Error::Decode(err.to_string())),
+            Ok(resp) => Self::decode_one(resp).map(Some),
             Err(ureq::Error::Status(404, _)) => Ok(None),
-            Err(err) => Err(Self::transport(&url, err)),
+            Err(err) => Err(self.transport(err)),
         }
     }
 
-    /// 认目标：是 UUID 形状就按 id 查，否则按 name 查（name 是方案的唯一标识）。
-    pub fn resolve(&self, target: &str) -> Result<Solution, Error> {
-        if looks_like_uuid(target) {
-            return self
-                .get(target)?
-                .ok_or_else(|| Error::NotFound(target.to_string()));
-        }
-        let matches: Vec<Solution> = self
-            .list(None)?
-            .into_iter()
-            .filter(|sol| sol.name == target)
-            .collect();
-        match matches.as_slice() {
-            [] => Err(Error::NotFound(target.to_string())),
-            [one] => Ok(one.clone()),
-            many => Err(Error::Ambiguous(target.to_string(), many.len())),
-        }
-    }
-
-    /// 新建。
-    pub fn create(&self, sol: &Solution) -> Result<Solution, Error> {
+    fn create(&self, solution: &Solution) -> Result<Solution, RepositoryError> {
         let url = self.url("/solutions");
+        let wire = WireSolution::from(solution);
         let resp = self
             .authorized(ureq::post(&url))?
-            .send_json(sol)
-            .map_err(|err| Self::transport(&url, err))?;
-        resp.into_json::<Solution>()
-            .map_err(|err| Error::Decode(err.to_string()))
+            .send_json(&wire)
+            .map_err(|err| self.transport(err))?;
+        Self::decode_one(resp)
     }
 
-    /// 整条替换。
-    pub fn update(&self, sol: &Solution) -> Result<Solution, Error> {
-        let url = self.url(&format!("/solutions/{}", sol.id));
+    fn update(&self, id: &str, solution: &Solution) -> Result<Solution, RepositoryError> {
+        let url = self.url(&format!("/solutions/{id}"));
+        let mut wire = WireSolution::from(solution);
+        // id 以入参为准：路径是 id 的唯一来源，body 与路径保持一致。
+        wire.id = id.to_string();
         let resp = self
             .authorized(ureq::put(&url))?
-            .send_json(sol)
-            .map_err(|err| Self::transport(&url, err))?;
-        resp.into_json::<Solution>()
-            .map_err(|err| Error::Decode(err.to_string()))
+            .send_json(&wire)
+            .map_err(|err| match err {
+                ureq::Error::Status(404, _) => RepositoryError::NotFound { id: id.to_string() },
+                other => self.transport(other),
+            })?;
+        Self::decode_one(resp)
     }
 
-    /// 删除。
-    pub fn delete(&self, id: &str) -> Result<(), Error> {
+    fn delete(&self, id: &str) -> Result<(), RepositoryError> {
         let url = self.url(&format!("/solutions/{id}"));
-        self.authorized(ureq::delete(&url))?
-            .call()
-            .map_err(|err| Self::transport(&url, err))?;
-        Ok(())
-    }
-
-    fn transport(url: &str, err: ureq::Error) -> Error {
-        match err {
-            // 4xx/5xx 是数据面的回答，不是网络问题：把状态码与正文原样报出来
-            ureq::Error::Status(status, resp) => {
-                let body = resp.into_string().unwrap_or_default();
-                Error::Response { status, body }
+        match self.authorized(ureq::delete(&url))?.call() {
+            Ok(_) => Ok(()),
+            Err(ureq::Error::Status(404, _)) => {
+                Err(RepositoryError::NotFound { id: id.to_string() })
             }
-            other => Error::Provider {
-                url: url.to_string(),
-                reason: other.to_string(),
-            },
+            Err(err) => Err(self.transport(err)),
         }
     }
-}
-
-/// 是不是 UUID 形状：36 字符，8-4-4-4-12 段。只管形状，不管语义。
-fn looks_like_uuid(target: &str) -> bool {
-    let bytes = target.as_bytes();
-    bytes.len() == 36
-        && bytes.iter().enumerate().all(|(i, b)| match i {
-            8 | 13 | 18 | 23 => *b == b'-',
-            _ => b.is_ascii_hexdigit(),
-        })
 }
 
 /// 查询参数值的百分号编码：字母数字与 `-_.~` 之外一律转义。
@@ -154,18 +187,7 @@ fn percent_encode(value: &str) -> String {
 mod tests {
     use super::*;
 
-    #[test]
-    fn uuid_shape_is_recognized() {
-        assert!(looks_like_uuid("75439bbd-6949-40b3-955c-c9ded90be30c"));
-    }
-
-    #[test]
-    fn names_are_not_uuids() {
-        assert!(!looks_like_uuid("software-engineering"));
-        assert!(!looks_like_uuid("75439bbd694940b3955cc9ded90be30c"));
-        assert!(!looks_like_uuid("75439bbd-6949-40b3-955c-c9ded90be30g"));
-        assert!(!looks_like_uuid(""));
-    }
+    const ID: &str = "6f1c2a9e-3b4d-4c8a-9e2f-7a5b1d3c6e8f";
 
     #[test]
     fn encodes_parent_filter() {
@@ -174,5 +196,28 @@ mod tests {
             "software-engineering"
         );
         assert_eq!(percent_encode("a b&c"), "a%20b%26c");
+    }
+
+    #[test]
+    fn wire_omits_absent_parent_and_maps_both_ways() {
+        let solution = Solution::new(ID, "devops-engineering", "工程交付", "摘要", "## 方案\n");
+        let wire = WireSolution::from(&solution);
+        let raw = serde_json::to_value(&wire).unwrap();
+        assert!(raw.get("parent").is_none());
+        assert_eq!(Solution::from(wire), solution);
+
+        let child = solution.with_parent("parent");
+        let wire = WireSolution::from(&child);
+        assert_eq!(wire.parent.as_deref(), Some("parent"));
+        assert_eq!(Solution::from(wire), child);
+    }
+
+    #[test]
+    fn wire_accepts_missing_and_empty_fields() {
+        let wire: WireSolution = serde_json::from_str(r#"{"name":"vibe-coding"}"#).unwrap();
+        let solution = Solution::from(wire);
+        assert_eq!(solution.id, "");
+        assert_eq!(solution.name, "vibe-coding");
+        assert_eq!(solution.parent, None);
     }
 }

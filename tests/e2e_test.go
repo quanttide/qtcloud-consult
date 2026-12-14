@@ -134,8 +134,8 @@ func TestConsultCloudEndToEnd(t *testing.T) {
 	if err == nil {
 		t.Fatalf("不存在的 name 应报错：\n%s", out)
 	}
-	if !strings.Contains(out, "数据面上没有方案") {
-		t.Fatalf("get 不存在的方案应报「数据面上没有方案」：\n%s", out)
+	if !strings.Contains(out, "没有方案：no-such-solution") {
+		t.Fatalf("get 不存在的方案应报「没有方案：no-such-solution」：\n%s", out)
 	}
 
 	// 阶段 5：清单与种子逐字段一致，按 name 排。

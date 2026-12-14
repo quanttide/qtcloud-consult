@@ -8,6 +8,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **cli 接入标准库 `quanttide-consult`**：删本地 `Solution` 副本、错误枚举与定位逻辑，模型与 `validate`、仓储 Port、`Target` / `resolve`、`RepositoryError` / `ApplicationError` 统一来自标准库；CLI 错误文案随标准库统一（`没有方案：…`、`方案不合规：…`）
+- **HTTP 仓储提为公开库 API**：`qtcloud_consult::HttpSolutionRepository::new(base, token)` 实现 `SolutionRepository`，lib 名从 `qtcloud_consult_cli` 改成 `qtcloud_consult`，qtconsult 可直接依赖复用
+
 ### Added
 
 - **新增 tests/ 跨组件验收测试**：lite 种子 → CLI `publish` → provider 存取 → CLI `list`，覆盖认证、校验、`parent` 过滤、整条替换、删除与重启后仍在；配 `tests/VERSION`、`tests/CHANGELOG.md` 与 `tests/v0.1.0-alpha.1` 标签。

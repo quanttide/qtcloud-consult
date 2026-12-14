@@ -1,55 +1,12 @@
-//! 量潮咨询云命令行工具。
+//! 量潮咨询云命令行工具的库入口：数据面仓储。
 //!
-//! 分工与 qtcloud-read 一致：CLI 是人手里的那一端——对着数据面看方案、改方案；
-//! provider 只负责存取，不判断哪条该上架。
+//! 领域模型、定位行为与错误语义来自标准库 `quanttide-consult`；
+//! 本库只提供数据面 `/solutions` 的 HTTP 仓储实现 [`HttpSolutionRepository`]，
+//! CLI 与其它应用都通过它操作方案。
 
 pub mod client;
-pub mod credentials;
-pub mod solution;
 
-use thiserror::Error;
+pub use client::HttpSolutionRepository;
 
-/// 数据面地址：默认走生产网关，本地开发用 `--provider http://localhost:8080` 改。
+/// 数据面默认地址：生产网关。
 pub const DEFAULT_PROVIDER_URL: &str = "https://api.quanttide.com/qtcloud-consult";
-
-#[derive(Debug, Error)]
-pub enum Error {
-    #[error("读方案文件失败：{path}：{reason}")]
-    File { path: String, reason: String },
-
-    #[error("连不上数据面 {url}：{reason}")]
-    Provider { url: String, reason: String },
-
-    #[error("数据面回了 {status}：{body}")]
-    Response { status: u16, body: String },
-
-    #[error("数据面给的清单读不出来：{0}")]
-    Decode(String),
-
-    #[error("数据面上没有方案：{0}")]
-    NotFound(String),
-
-    #[error("name「{0}」对上 {1} 条方案，改用 id")]
-    Ambiguous(String, usize),
-
-    #[error("取令牌失败：{path}：{reason}")]
-    Credentials { path: String, reason: String },
-}
-
-/// 身份云地址：`QTCLOUD_CONSULT_AUTH_URL` 优先，须与登录时用的地址一致。
-pub fn auth_url() -> String {
-    match std::env::var("QTCLOUD_CONSULT_AUTH_URL") {
-        Ok(value) if !value.is_empty() => value.trim_end_matches('/').to_string(),
-        _ => "https://api.quanttide.com/qtcloud-auth".to_string(),
-    }
-}
-
-/// 数据面地址：环境变量没设就落到默认值。
-pub fn provider_url(explicit: Option<&str>) -> String {
-    explicit
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .unwrap_or(DEFAULT_PROVIDER_URL)
-        .trim_end_matches('/')
-        .to_string()
-}

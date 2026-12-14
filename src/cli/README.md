@@ -56,6 +56,20 @@ qtcloud-consult solution delete software-engineering
 
 lite 的 `src/lite/src/data/solutions.json` 是种子与测试数据，CLI 不读它；数据面初次导入逐条 `solution create`。
 
+## 作为库
+
+本包同时是库 `qtcloud_consult`：领域模型、存取契约与错误语义在标准库 `quanttide-consult`，这里只提供数据面仓储实现。
+
+```rust
+use qtcloud_consult::HttpSolutionRepository;
+use quanttide_consult::SolutionRepository;
+
+let repo = HttpSolutionRepository::new("https://api.quanttide.com/qtcloud-consult", None);
+let solutions = repo.list(None)?;
+```
+
+`new(base, token)` 里 `token` 只用于写操作；读公开不带。qtconsult 的 `solution` 子命令直接依赖本库，不再另写 HTTP 客户端。
+
 ## 开发
 
 ```bash

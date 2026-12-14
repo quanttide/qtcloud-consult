@@ -6,7 +6,7 @@ use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use crate::Error;
+use crate::CliError;
 
 /// 凭据文件里的一条记录（只取令牌，别的字段这里用不上）。
 #[derive(Debug, Deserialize)]
@@ -32,13 +32,13 @@ pub fn token_from_text(text: &str, issuer: &str) -> Option<String> {
 }
 
 /// 取令牌；文件读不到、没有这一节都要说清是哪种，别让人猜。
-pub fn token(issuer: &str) -> Result<String, Error> {
+pub fn token(issuer: &str) -> Result<String, CliError> {
     let path = path();
-    let text = std::fs::read_to_string(&path).map_err(|err| Error::Credentials {
+    let text = std::fs::read_to_string(&path).map_err(|err| CliError::Credentials {
         path: path.display().to_string(),
         reason: err.to_string(),
     })?;
-    token_from_text(&text, issuer).ok_or_else(|| Error::Credentials {
+    token_from_text(&text, issuer).ok_or_else(|| CliError::Credentials {
         path: path.display().to_string(),
         reason: format!("没有 {issuer} 的令牌，先登录身份云"),
     })

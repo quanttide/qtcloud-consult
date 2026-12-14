@@ -1,39 +1,60 @@
-//! 单条方案：结构与文件读取。
+//! 单条方案文件：读取 JSON 并转成标准库的 [`Solution`]。
 //!
 //! `create` / `update` 吃一份单条 JSON，字段与数据面 `Solution` 同口径；
 //! `get` 的输出改改就能喂回 `update`。
 
-use serde::{Deserialize, Serialize};
+use std::path::Path;
 
-use crate::Error;
+use quanttide_consult::Solution;
+use serde::Deserialize;
 
-/// 一条方案，字段与标准库 `Solution` 同口径。
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Solution {
+use crate::CliError;
+
+/// 文件里的报文形状：标准库 `serde` feature 落地后整段删。
+#[derive(Debug, Deserialize)]
+struct SolutionFile {
     #[serde(default)]
-    pub id: String,
+    id: String,
     #[serde(default)]
-    pub name: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub parent: Option<String>,
+    name: String,
     #[serde(default)]
-    pub title: String,
+    parent: Option<String>,
     #[serde(default)]
-    pub description: String,
+    title: String,
     #[serde(default)]
-    pub content: String,
+    description: String,
+    #[serde(default)]
+    content: String,
+}
+
+impl From<SolutionFile> for Solution {
+    fn from(file: SolutionFile) -> Self {
+        let solution = Solution::new(
+            file.id,
+            file.name,
+            file.title,
+            file.description,
+            file.content,
+        );
+        match file.parent.filter(|parent| !parent.is_empty()) {
+            Some(parent) => solution.with_parent(parent),
+            None => solution,
+        }
+    }
 }
 
 /// 读一份方案文件。文件不合法要说清是路径问题还是格式问题。
-pub fn read(path: &str) -> Result<Solution, Error> {
-    let raw = std::fs::read_to_string(path).map_err(|err| Error::File {
-        path: path.to_string(),
+pub fn read(path: &Path) -> Result<Solution, CliError> {
+    let display = path.display().to_string();
+    let raw = std::fs::read_to_string(path).map_err(|err| CliError::File {
+        path: display.clone(),
         reason: err.to_string(),
     })?;
-    serde_json::from_str(&raw).map_err(|err| Error::File {
-        path: path.to_string(),
+    let file: SolutionFile = serde_json::from_str(&raw).map_err(|err| CliError::File {
+        path: display,
         reason: err.to_string(),
-    })
+    })?;
+    Ok(Solution::from(file))
 }
 
 #[cfg(test)]
@@ -46,7 +67,7 @@ mod tests {
     // 每个用例一份临时文件：共用一个名字会让并行的用例互相截断
     static SEQ: AtomicUsize = AtomicUsize::new(0);
 
-    fn write_temp(content: &str) -> String {
+    fn write_temp(content: &str) -> std::path::PathBuf {
         let n = SEQ.fetch_add(1, Ordering::Relaxed);
         let path = std::env::temp_dir().join(format!(
             "consult-solution-{}-{}.json",
@@ -55,7 +76,7 @@ mod tests {
         ));
         let mut f = fs::File::create(&path).unwrap();
         f.write_all(content.as_bytes()).unwrap();
-        path.to_string_lossy().to_string()
+        path
     }
 
     #[test]
@@ -80,7 +101,7 @@ mod tests {
 
     #[test]
     fn missing_file_says_which_path() {
-        let err = read("/no/such/solution.json").unwrap_err();
+        let err = read(Path::new("/no/such/solution.json")).unwrap_err();
         assert!(err.to_string().contains("/no/such/solution.json"));
     }
 

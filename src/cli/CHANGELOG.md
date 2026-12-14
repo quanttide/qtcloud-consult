@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [Unreleased]
+
+- 改用标准库 `quanttide-consult` 的 `Solution`、`SolutionRepository`、`Target`、`resolve`、错误类型；删本地模型副本与错误枚举，定位与退出码行为与标准库统一。
+- HTTP 仓储实现提为公开库 API：`qtcloud_consult::HttpSolutionRepository::new(base, token)`；lib 名从 `qtcloud_consult_cli` 改成 `qtcloud_consult`，供 qtconsult 复用。
+- 文件入参类型改为 `PathBuf`；`update` 的 id 不一致回 `Validation`，文案随标准库。
+
 ## [0.1.0-beta.1]
 
 - 命令重组为 `solution list / get / create / update / delete`，与数据面五条路由一一对应；删掉顶层 `list` 与 `publish`。
