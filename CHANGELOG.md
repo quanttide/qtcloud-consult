@@ -14,7 +14,7 @@
 
 ### Changed
 
-- **cli 命令重组为 `solution list / get / create / update / delete`**：与数据面五条路由一一对应，目标接受 id 或 name，`list` 加 `--parent` 过滤；删掉顶层 `list` 与 `publish`，不再读 lite 的 `solutions.json`（批量对表与 `--dry-run` 移除，初次导入逐条 `solution create`），`docs/api-references/cli.md` 重写
+- **cli 命令重组为 `solution list / get / create / update / delete`**：与数据面五条路由一一对应，目标接受 id 或 name，`list` 加 `--parent` 过滤；删掉顶层 `list` 与 `publish`，不再读 lite 的 `solutions.json`（批量对表与 `--dry-run` 移除，初次导入逐条 `solution create`），`docs/api-references/cli.md` 重写；发 `cli/v0.1.0-beta.1`
 - **lite `0.1.0-rc.4`**：依赖固定 `quanttide-auth` `0.1.1` 与 `react-quanttide-auth` `0.1.1`（正式版），撤掉 overrides
 - **lite `0.1.0-rc.3`**：`quanttide-auth` 升 `0.1.1-alpha.1`（该包不再读 `VITE_` 前缀变量），产物里 `VITE_` 零命中；用 `overrides` 锁同一份，避免 `react-quanttide-auth` 嵌套装回旧版
 - **lite 构建期变量去掉 `VITE_` 前缀**（仓库约定）：`QTCLOUD_CONSULT_PROVIDER_URL` / `QTCLOUD_AUTH_BASE_URL`，由 `vite.config.ts` 的 `injectEnv` 映射，正式构建缺项即失败——`0.1.0-rc.2`

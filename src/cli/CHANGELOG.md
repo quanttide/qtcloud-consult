@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## [Unreleased]
+## [0.1.0-beta.1]
 
 - 命令重组为 `solution list / get / create / update / delete`，与数据面五条路由一一对应；删掉顶层 `list` 与 `publish`。
 - `list` 加 `--parent` 过滤；`get` / `update` / `delete` 的目标接受 id 或 name（UUID 形状按 id 查，否则按 name 查）。
