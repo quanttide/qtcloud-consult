@@ -95,21 +95,15 @@ func internalError(w http.ResponseWriter, msg string, err error) {
 	WriteError(w, "internal", "服务内部错误", http.StatusInternalServerError)
 }
 
-// writeAuthError 是写操作对外的失败口径：已撤销 / 已过期给专门错误码，
-// 其余无效凭据给 authorization_required，身份云故障一律 502 且不放行。
+// writeAuthError 是写操作对外的失败口径：状态码、错误码、文案与挑战头都归 toolkit，
+// 本服务只补一条上游故障日志——对外的 502 不带内部细节，没有日志就查不出原因。
 func writeAuthError(w http.ResponseWriter, err error) {
-	switch {
-	case errors.Is(err, identity.ErrTokenRevoked):
-		WriteError(w, "token_revoked", "令牌已撤销，请重新创建", http.StatusUnauthorized)
-	case errors.Is(err, identity.ErrTokenExpired):
-		WriteError(w, "token_expired", "令牌已过期，请重新创建", http.StatusUnauthorized)
-	case errors.Is(err, identity.ErrUnauthorized):
-		WriteError(w, "authorization_required", "authorization required", http.StatusUnauthorized)
-	default:
-		// 上游为什么不能用只在日志里；对外的 502 不带内部细节。
+	if !errors.Is(err, identity.ErrTokenRevoked) &&
+		!errors.Is(err, identity.ErrTokenExpired) &&
+		!errors.Is(err, identity.ErrUnauthorized) {
 		slog.Warn("auth upstream unavailable", "error", err)
-		WriteError(w, "auth_upstream_unavailable", "auth upstream unavailable", http.StatusBadGateway)
 	}
+	identity.WriteHTTPError(w, err)
 }
 
 // requireIdentity 写操作的闸：以身份云为准，回查 /userinfo；身份不明一律不写。

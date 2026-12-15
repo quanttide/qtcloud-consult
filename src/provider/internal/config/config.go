@@ -14,6 +14,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
 // Config 是 provider 的全部可配项。
@@ -86,7 +88,7 @@ func overlayEnv(cfg *Config) {
 }
 
 // AuthBase 身份云上游基址：网关下的 /qtcloud-auth。
-func (c *Config) AuthBase() string { return c.APIBaseURL + "/qtcloud-auth" }
+func (c *Config) AuthBase() string { return identity.AuthBaseURL(c.APIBaseURL) }
 
 // Validate 启动前校验；不合法即失败。
 func (c *Config) Validate() error {

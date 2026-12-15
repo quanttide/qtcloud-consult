@@ -523,9 +523,26 @@ func TestAuthErrorMapping(t *testing.T) {
 			srv := httptest.NewServer(WithNoStore(Router(state)))
 			defer srv.Close()
 
-			status, raw := request(t, http.MethodPost, srv.URL+"/solutions", sampleBody)
-			if status != http.StatusUnauthorized {
-				t.Fatalf("POST = %d, want 401（%s）", status, raw)
+			req, err := http.NewRequest(http.MethodPost, srv.URL+"/solutions", strings.NewReader(sampleBody))
+			if err != nil {
+				t.Fatal(err)
+			}
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set("Authorization", testToken)
+			resp, err := http.DefaultClient.Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			raw, err := io.ReadAll(resp.Body)
+			resp.Body.Close()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if resp.StatusCode != http.StatusUnauthorized {
+				t.Fatalf("POST = %d, want 401（%s）", resp.StatusCode, raw)
+			}
+			if got := resp.Header.Get("WWW-Authenticate"); !strings.Contains(got, `error="invalid_token"`) {
+				t.Fatalf("WWW-Authenticate = %q", got)
 			}
 			errorShape(t, raw, tc.wantCode)
 		})
