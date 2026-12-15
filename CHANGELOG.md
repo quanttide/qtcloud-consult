@@ -8,6 +8,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **studio 手机编辑**：详情页字段与正文一键复制、中文本地化；正文改整屏编辑页（粘贴替换、导入 `.md`、清空、字数、未保存提醒）；保存按钮移到顶栏并本地存草稿；进详情读 `ETag`、保存带 `If-Match`，冲突弹窗选「载入最新 / 覆盖远端」。
+- **provider 条件更新**：单条与写入响应带 `ETag`，`PUT` 支持 `If-Match`，对不上回 `412 precondition_failed`；CORS 放行 `If-Match` 并暴露 `ETag`。API 参考补「并发与版本」一节。
+
 ## [v0.1.0] - 2026-12-14
 
 主仓首个正式版：provider、cli、lite、site、studio、tests、docs 七个 scope 全部形成正式发布，方案清单正本在 provider 数据面，lite / studio / cli 经同一份标准库契约读写。

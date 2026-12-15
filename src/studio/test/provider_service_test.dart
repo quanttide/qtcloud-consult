@@ -258,4 +258,135 @@ void main() {
 
     expect(service.list(), throwsA(isA<RepositoryUnavailableError>()));
   });
+
+  test('get 记住 ETag，update 带上 If-Match；成功响应的新 ETag 接着记住', () async {
+    final ifMatches = <String?>[];
+    var calls = 0;
+    final client = MockClient((request) async {
+      calls++;
+      if (request.method == 'GET') {
+        return http.Response(
+          jsonEncode(_solutions.first),
+          200,
+          headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'etag': '"v1"',
+          },
+        );
+      }
+      ifMatches.add(request.headers['If-Match'] ?? request.headers['if-match']);
+      return http.Response(
+        jsonEncode(_solutions.first),
+        200,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'etag': '"v2"',
+        },
+      );
+    });
+    final service = ProviderService(
+      baseUrl: 'http://provider.test',
+      token: 'qtpat_test',
+      client: client,
+    );
+    const solution = Solution(
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'vibe-coding',
+      title: 'AI 编程',
+      description: '',
+      content: '正文',
+    );
+
+    await service.get(solution.id);
+    expect(service.etagOf(solution.id), '"v1"');
+    await service.update(solution.id, solution);
+    expect(ifMatches, ['"v1"']);
+    expect(service.etagOf(solution.id), '"v2"');
+    expect(calls, 2);
+  });
+
+  test('没读过就拿不到 ETag，update 不发 If-Match', () async {
+    final ifMatches = <String?>[];
+    final client = MockClient((request) async {
+      ifMatches.add(request.headers['If-Match'] ?? request.headers['if-match']);
+      return http.Response(
+        jsonEncode(_solutions.first),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
+    final service = ProviderService(
+      baseUrl: 'http://provider.test',
+      token: 'qtpat_test',
+      client: client,
+    );
+    const solution = Solution(
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'vibe-coding',
+      title: 'AI 编程',
+      description: '',
+      content: '正文',
+    );
+
+    await service.update(solution.id, solution);
+    expect(ifMatches, [null]);
+  });
+
+  test('412 冲突收成带状态码的 RepositoryRejectedError；force 时不发 If-Match', () async {
+    final ifMatches = <String?>[];
+    final client = MockClient((request) async {
+      ifMatches.add(request.headers['If-Match'] ?? request.headers['if-match']);
+      if (request.method == 'GET') {
+        return http.Response(
+          jsonEncode(_solutions.first),
+          200,
+          headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'etag': '"v1"',
+          },
+        );
+      }
+      if (request.method == 'PUT' && ifMatches.last == '"v1"') {
+        return http.Response(
+          '{"error":{"code":"precondition_failed","message":"方案已被其他人修改"}}',
+          412,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }
+      return http.Response(
+        jsonEncode(_solutions.first),
+        200,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'etag': '"v2"',
+        },
+      );
+    });
+    final service = ProviderService(
+      baseUrl: 'http://provider.test',
+      token: 'qtpat_test',
+      client: client,
+    );
+    const solution = Solution(
+      id: '00000000-0000-4000-8000-000000000001',
+      name: 'vibe-coding',
+      title: 'AI 编程',
+      description: '',
+      content: '正文',
+    );
+
+    await service.get(solution.id);
+    await expectLater(
+      service.update(solution.id, solution),
+      throwsA(
+        isA<RepositoryRejectedError>()
+            .having((e) => e.status, 'status', 412)
+            .having((e) => e.message, 'message', '方案已被其他人修改'),
+      ),
+    );
+
+    await service.update(solution.id, solution, force: true);
+    expect(ifMatches, [null, '"v1"', null]);
+    expect(service.etagOf(solution.id), '"v2"');
+  });
 }

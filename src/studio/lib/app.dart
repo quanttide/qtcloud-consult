@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'auth/session.dart';
 import 'screens/home_screen.dart';
@@ -31,6 +32,14 @@ class _StudioAppState extends State<StudioApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: '量潮咨询云 Studio',
+      // 中文本地化：选区菜单、输入框长按菜单等系统自绘文字跟着变中文。
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: ThemeData(
         colorSchemeSeed: const Color(0xFF24563E),
         useMaterial3: true,

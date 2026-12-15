@@ -1,6 +1,8 @@
 # qtcloud-consult-studio
 
-量潮咨询云 Studio：咨询团队的**方案台账**。Flutter 客户端，方案模型与仓储 Port 接入标准库 `quanttide_consult`，读 provider 的 `GET /solutions`，以响应式卡片列出全部方案，点卡片进详情看标识、摘要与 Markdown 正文。详情页右上角可进编辑表单，整条保存方案名、父方案、标题、摘要与正文。导航栏分「方案」与「实施」：宽屏走侧边导航，窄屏走底部导航；实施页当前只留图标与「建设中」。
+量潮咨询云 Studio：咨询团队的**方案台账**。Flutter 客户端，方案模型与仓储 Port 接入标准库 `quanttide_consult`，读 provider 的 `GET /solutions`，以响应式卡片列出全部方案，点卡片进详情看标识、摘要与 Markdown 正文。详情页每个字段与正文都可一键复制（不依赖长按选区），右上角可进编辑表单，整条保存方案名、父方案、标题、摘要与正文。导航栏分「方案」与「实施」：宽屏走侧边导航，窄屏走底部导航；实施页当前只留图标与「建设中」。
+
+手机编辑：正文不进表单滚动区，点「编辑正文」进整屏编辑页——支持粘贴替换、从 `.md` 文件导入、清空与字数统计，退出前提醒未保存；保存按钮在顶栏，键盘抬起也点得到；改动随手存本地草稿，下次打开可恢复。保存走 provider 的条件更新（`If-Match` 带进详情时读到的 `ETag`），别人先改过会回 412，界面给出「载入最新 / 覆盖远端」选择，不静默覆盖。
 
 接入账号系统：台账要登录才出——先账号密码换令牌，登录后看清单，请求带 `Authorization: Bearer`。登录页打开先 `GET /healthz` 预热账号系统；登录遇冷启动的 502/503/504/超时自动重试，界面提示「账号系统正在唤醒，请稍候…」，不把 504 露给用户。
 
@@ -29,13 +31,15 @@ flutter build web --release --no-web-resources-cdn
 lib/
 ├── main.dart                       入口：读构建参数，起 StudioApp
 ├── app.dart                        外壳：地址齐了进导航外壳，缺了给配置提示
-├── services/provider_service.dart  实现标准库 SolutionRepository Port 的 provider 客户端（读 + 写）
+├── services/provider_service.dart  实现标准库 SolutionRepository Port 的 provider 客户端（读 + 写，带 ETag / If-Match）
+├── services/draft_store.dart       编辑表单本地草稿存取
 ├── widgets/section_card.dart       详情与编辑共用的分区卡片
 └── screens/
     ├── home_screen.dart            导航：宽屏侧边 / 窄屏底部，切方案与实施
     ├── solution_list_screen.dart   方案台账：响应式卡片 + 加载 / 错误重试 / 空态
-    ├── solution_detail_screen.dart 方案详情：基本信息与正文分区、Markdown 渲染、编辑入口
-    ├── solution_edit_screen.dart   编辑表单：与详情同序的方案名 / 父方案 / 标题 / 摘要 / 正文
+    ├── solution_detail_screen.dart 方案详情：基本信息与正文分区、Markdown 渲染、字段一键复制、编辑入口
+    ├── solution_edit_screen.dart   编辑表单：与详情同序的方案名 / 父方案 / 标题 / 摘要 / 正文，顶栏保存、草稿恢复、冲突处理
+    ├── solution_content_edit_screen.dart 正文整屏编辑：粘贴替换、导入 .md、清空、字数
     └── engagement_list_screen.dart 实施页：建设中占位
 ```
 

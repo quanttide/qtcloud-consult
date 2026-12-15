@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:quanttide_consult/quanttide_consult.dart';
 
 import '../widgets/section_card.dart';
 import 'solution_edit_screen.dart';
 
-/// 方案详情：基本信息与正文分区展示，可进编辑表单。
+/// 方案详情：基本信息与正文分区展示，字段可一键复制，可进编辑表单。
 class SolutionDetailScreen extends StatefulWidget {
   /// 构造详情页。
   const SolutionDetailScreen({
@@ -31,6 +32,19 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
   void initState() {
     super.initState();
     _solution = widget.solution;
+    // 进详情先取一次最新：既拿到当前版本（ETag），也避免拿着清单里的旧内容编辑。
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    try {
+      final latest = await widget.repository.get(_solution.id);
+      if (latest != null && mounted) {
+        setState(() => _solution = latest);
+      }
+    } catch (_) {
+      // 取最新失败不影响看手里这份；保存时数据面还会再判一次。
+    }
   }
 
   Future<void> _edit() async {
@@ -42,13 +56,31 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
         ),
       ),
     );
-    if (updated == null || !mounted) {
+    if (!mounted) {
+      return;
+    }
+    if (updated == null) {
+      // 可能只是返回，也可能是冲突后选择载入远端最新：统一刷新一次。
+      await _refresh();
       return;
     }
     setState(() => _solution = updated);
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('已保存')));
+  }
+
+  Future<void> _copy(String label, String text) async {
+    if (text.trim().isEmpty) {
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('已复制$label')));
   }
 
   @override
@@ -59,6 +91,13 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
       appBar: AppBar(
         title: const Text('方案详情'),
         actions: [
+          IconButton(
+            onPressed: solution.content.trim().isEmpty
+                ? null
+                : () => _copy('正文', solution.content),
+            tooltip: '复制正文',
+            icon: const Icon(Icons.copy_all_outlined),
+          ),
           IconButton(
             onPressed: _edit,
             tooltip: '编辑方案',
@@ -76,19 +115,42 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
                 title: '基本信息',
                 child: Column(
                   children: [
-                    _FieldRow(label: '方案名', value: solution.name),
+                    _FieldRow(
+                      label: '方案名',
+                      value: solution.name,
+                      onCopy: () => _copy('方案名', solution.name),
+                    ),
                     const Divider(height: 24),
-                    _FieldRow(label: '父方案', value: solution.parent ?? ''),
+                    _FieldRow(
+                      label: '父方案',
+                      value: solution.parent ?? '',
+                      onCopy: () => _copy('父方案', solution.parent ?? ''),
+                    ),
                     const Divider(height: 24),
-                    _FieldRow(label: '标题', value: solution.title),
+                    _FieldRow(
+                      label: '标题',
+                      value: solution.title,
+                      onCopy: () => _copy('标题', solution.title),
+                    ),
                     const Divider(height: 24),
-                    _FieldRow(label: '摘要', value: solution.description),
+                    _FieldRow(
+                      label: '摘要',
+                      value: solution.description,
+                      onCopy: () => _copy('摘要', solution.description),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 20),
               SectionCard(
                 title: '正文',
+                trailing: solution.content.trim().isEmpty
+                    ? null
+                    : TextButton.icon(
+                        onPressed: () => _copy('正文', solution.content),
+                        icon: const Icon(Icons.copy_outlined, size: 18),
+                        label: const Text('复制正文'),
+                      ),
                 child: solution.content.isEmpty
                     ? Text(
                         '正文为空。',
@@ -123,10 +185,11 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
 }
 
 class _FieldRow extends StatelessWidget {
-  const _FieldRow({required this.label, required this.value});
+  const _FieldRow({required this.label, required this.value, this.onCopy});
 
   final String label;
   final String value;
+  final VoidCallback? onCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -153,6 +216,13 @@ class _FieldRow extends StatelessWidget {
             ),
           ),
         ),
+        if (!empty && onCopy != null)
+          IconButton(
+            onPressed: onCopy,
+            tooltip: '复制$label',
+            icon: const Icon(Icons.copy_outlined, size: 18),
+            visualDensity: VisualDensity.compact,
+          ),
       ],
     );
   }

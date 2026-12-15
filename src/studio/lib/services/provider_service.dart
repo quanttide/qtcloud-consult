@@ -19,6 +19,21 @@ class ProviderService implements SolutionRepository {
 
   final http.Client _client;
 
+  /// 最近一次读到的各方案 ETag：条件更新时随 PUT 发 If-Match，避免覆盖别人的改动。
+  final Map<String, String> _etags = {};
+
+  /// 方案当前版本标识；没读过就是 null。
+  String? etagOf(String id) => _etags[id];
+
+  void _rememberETag(String id, http.Response res) {
+    final value = res.headers['etag'];
+    if (value == null || value.isEmpty) {
+      _etags.remove(id);
+    } else {
+      _etags[id] = value;
+    }
+  }
+
   /// 带令牌的请求头：没登录就不加，免得发一个假的 Bearer。
   Map<String, String> get _headers {
     final value = token;
@@ -56,6 +71,7 @@ class ProviderService implements SolutionRepository {
     if (res.statusCode != 200) {
       throw _error(res);
     }
+    _rememberETag(id, res);
     return _decodeOne(res.body);
   }
 
@@ -71,15 +87,26 @@ class ProviderService implements SolutionRepository {
     if (res.statusCode != 200 && res.statusCode != 201) {
       throw _error(res);
     }
-    return _decodeOne(res.body);
+    final created = _decodeOne(res.body);
+    _rememberETag(created.id, res);
+    return created;
   }
 
+  /// 整条替换；默认带最近一次读到的 ETag 做条件更新。
+  ///
+  /// 远端先被别人改过时服务端回 412，转成带状态码的 `RepositoryRejectedError`；
+  /// 调用方确认要覆盖时传 `force: true`，不发 If-Match（无条件替换）。
   @override
-  Future<Solution> update(String id, Solution solution) async {
+  Future<Solution> update(
+    String id,
+    Solution solution, {
+    bool force = false,
+  }) async {
+    final etag = force ? null : _etags[id];
     final res = await _send(
       () => _client.put(
         _uri('/solutions/$id'),
-        headers: _jsonHeaders,
+        headers: {..._jsonHeaders, 'If-Match': ?etag},
         body: jsonEncode(solution.toJson()),
       ),
     );
@@ -89,6 +116,7 @@ class ProviderService implements SolutionRepository {
     if (res.statusCode != 200) {
       throw _error(res);
     }
+    _rememberETag(id, res);
     return _decodeOne(res.body);
   }
 
