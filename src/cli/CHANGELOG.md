@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## [0.1.1] - 2026-12-15
+
+- HTTP 仓储改用标准库 `quanttide-consult` 0.1.2 的 `http` feature，删本地 `client` 实现（`src/client.rs` 只保留 `pub use`）；lib 公开路径（`qtcloud_consult::HttpSolutionRepository` / `client::HttpSolutionRepository`）与 `DEFAULT_PROVIDER_URL` 不变，行为不变。
+- 依赖补标准库的 `http` feature，移除直接依赖 `ureq`。
+
 ## [0.1.0]
 
 正式版（同 0.1.0-rc.2，无功能变更）。

@@ -64,7 +64,7 @@ CLI 不读任何仓内清单文件；数据面初次导入逐条 `solution creat
 
 ## 作为库
 
-本包同时是库 `qtcloud_consult`：领域模型、存取契约与错误语义在标准库 `quanttide-consult`，这里只提供数据面仓储实现。
+本包同时是库 `qtcloud_consult`：领域模型、存取契约与错误语义在标准库 `quanttide-consult`；HTTP 仓储来自标准库的 `http` feature，本库保留 `HttpSolutionRepository` 这个符号路径与数据面默认地址 `DEFAULT_PROVIDER_URL`。
 
 ```rust
 use qtcloud_consult::HttpSolutionRepository;
@@ -74,7 +74,7 @@ let repo = HttpSolutionRepository::new("https://api.quanttide.com/qtcloud-consul
 let solutions = repo.list(None)?;
 ```
 
-`new(base, token)` 里 `token` 只用于写操作；读公开不带。qtconsult 的 `solution` 子命令直接依赖本库，不再另写 HTTP 客户端。
+`new(base, token)` 里 `token` 只用于写操作；读公开不带。其它应用复用 HTTP 仓储时直接启用标准库的 `http` feature，不再依赖本库。
 
 ## 开发
 

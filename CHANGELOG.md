@@ -10,6 +10,7 @@
 
 ### Changed
 
+- **cli 仓储改吃标准库 `http` feature**：`HttpSolutionRepository` 从 qtcloud-consult 的 CLI 库下沉进标准库（`quanttide-consult` 0.1.2），本仓 CLI 的 lib 保留符号路径与 `DEFAULT_PROVIDER_URL`，升 `0.1.1`（patch）；qtconsult-cli 不再直接依赖本包。
 - **studio 手机编辑**：详情页字段与正文一键复制、中文本地化；正文改整屏编辑页（粘贴替换、导入 `.md`、清空、字数、未保存提醒）；保存按钮移到顶栏并本地存草稿；进详情读 `ETag`、保存带 `If-Match`，冲突弹窗选「载入最新 / 覆盖远端」。
 - **provider 条件更新**：单条与写入响应带 `ETag`，`PUT` 支持 `If-Match`，对不上回 `412 precondition_failed`；CORS 放行 `If-Match` 并暴露 `ETag`。API 参考补「并发与版本」一节。
 
