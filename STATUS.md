@@ -1,6 +1,6 @@
 # STATUS
 
-> 快照日期：2026-12-14
+> 快照日期：2026-12-15
 > 最新主仓 commit：见 `git log -1`
 > 主仓版本：`v0.1.0`
 
@@ -8,7 +8,7 @@
 
 方案数据面（Go）：`/solutions` 增删改查，数据落 OSS 桶；清单正本在这里。
 
-- 版本：`0.1.1`
+- 版本：`0.1.2`
 - 发布：`provider/v*` → Deploy Provider（镜像推 ACR → terraform apply → 回读版本）
 - 线上：`api.quanttide.com/qtcloud-consult`
 
@@ -41,7 +41,7 @@
 
 方案台账（Flutter Web），登录后可看响应式方案卡片与详情、编辑方案；实施页占位「建设中」。
 
-- 版本：`0.1.0`
+- 版本：`0.1.1`
 - 发布：`studio/v*` → Deploy Studio（terraform studio 资源 → `flutter build web` → 桶 → CDN）
 - 线上：`studio.consult.cloud.quanttide.com`（http / https 均 200，HTTP 301 跳 HTTPS；证书 ZeroSSL，有效至 2027-03-13）
 
