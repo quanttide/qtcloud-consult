@@ -4,13 +4,19 @@
 
 ## 安装
 
-### 方式一：从源码装
+### 方式一：从 crates.io 装
+
+```bash
+cargo install qtcloud-consult-cli
+```
+
+### 方式二：从源码装
 
 ```bash
 cargo install --path src/cli
 ```
 
-### 方式二：下载预编译二进制
+### 方式三：下载预编译二进制
 
 从 [GitHub Releases](https://github.com/quanttide/qtcloud-consult/releases) 下载对应平台的压缩包：
 
@@ -81,4 +87,4 @@ cargo fmt --check
 
 ## 发版
 
-改 `Cargo.toml` 的 `version`、`src/cli/CHANGELOG.md` 加一节 `v<版本>`，打 `cli/v<版本>` 标签——三处一致。CLI 不发布到包仓库，装法就是 `cargo install --path src/cli`。
+改 `Cargo.toml` 的 `version`、`src/cli/CHANGELOG.md` 加一节 `v<版本>`，打 `cli/v<版本>` 标签——三处一致。推送 tag 后 `release-cli.yml` 发五平台二进制挂 GitHub Release，并 publish 到 crates.io（凭据 `CRATES_API_TOKEN`，与标准库同一枚）；依赖方（如 qtconsult）一律按版本号消费，不走 git 依赖。
