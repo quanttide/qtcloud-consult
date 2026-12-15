@@ -10,6 +10,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- 条件更新：`GET /solutions/{id}`、`POST /solutions`、`PUT /solutions/{id}` 成功响应带 `ETag`；`PUT` 带 `If-Match` 时与当前内容不一致回 `412 precondition_failed`，不带照旧整条替换（CLI 等老客户端不受影响）。
+- CORS 放行 `If-Match` 并经 `Access-Control-Expose-Headers` 暴露 `ETag`，浏览器端可读版本标识。
+
 ## [provider/v0.1.1] - 2026-12-14
 
 ### Changed

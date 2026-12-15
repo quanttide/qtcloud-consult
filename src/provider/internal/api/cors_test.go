@@ -25,8 +25,11 @@ func TestWithCORSPassesPreflight(t *testing.T) {
 			t.Fatalf("预检缺 %s", k)
 		}
 	}
-	if got := rec.Header().Get("Access-Control-Allow-Headers"); got != "Content-Type, Authorization" {
-		t.Fatalf("Allow-Headers = %q，写接口带令牌要用 Authorization", got)
+	if got := rec.Header().Get("Access-Control-Allow-Headers"); got != "Content-Type, Authorization, If-Match" {
+		t.Fatalf("Allow-Headers = %q，写接口要带 Authorization 与 If-Match", got)
+	}
+	if got := rec.Header().Get("Access-Control-Expose-Headers"); got != "ETag" {
+		t.Fatalf("Expose-Headers = %q，浏览器端要能读到 ETag", got)
 	}
 }
 

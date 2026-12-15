@@ -32,7 +32,8 @@
 |---|---|
 | `Access-Control-Allow-Origin` | `*` |
 | `Access-Control-Allow-Methods` | `GET, POST, PUT, DELETE, OPTIONS` |
-| `Access-Control-Allow-Headers` | `Content-Type, Authorization` |
+| `Access-Control-Allow-Headers` | `Content-Type, Authorization, If-Match` |
+| `Access-Control-Expose-Headers` | `ETag` |
 
 `OPTIONS` 预检直接回 `204`，不进鉴权与业务处理。任意来源放行是因为读公开、写靠 `Authorization` 判身份，不靠 Cookie。
 
@@ -80,13 +81,23 @@
 |---|---|---|---|
 | `GET /solutions` | 列表，`?parent=` 精确过滤；按 `name` 排，同名按 `id` 兜底 | `200` + 数组 | `500` |
 | `POST /solutions` | 新建；不带 `id` 时服务端生成 UUID v4 | `201` + 单条 | `400` `401` `409` `413` `500` `502` |
-| `GET /solutions/{id}` | 单条 | `200` + 单条 | `404` `500` |
-| `PUT /solutions/{id}` | 整条替换；`id` 以路径为准，body 里的 `id` 可省，带了与路径不一致回 400 | `200` + 单条 | `400` `401` `404` `413` `500` `502` |
+| `GET /solutions/{id}` | 单条；响应带 `ETag` | `200` + 单条 | `404` `500` |
+| `PUT /solutions/{id}` | 整条替换；`id` 以路径为准，body 里的 `id` 可省，带了与路径不一致回 400；带 `If-Match` 时做条件更新 | `200` + 单条 | `400` `401` `404` `412` `413` `500` `502` |
 | `DELETE /solutions/{id}` | 删除 | `200` + `{"deleted":"<id>"}` | `401` `404` `500` `502` |
 
 `GET /solutions` 无命中回空数组 `[]`，不回 `null`。`PUT` 是整条替换：未提交的可选字段按空值覆盖，不做局部合并，也不隐式保留旧值。
 
 `POST` 不保证幂等：网络中断后重试，不带 `id` 可能建出两份；需要安全重试的客户端应自己生成并固定 `id`，重复提交会收到 `409 conflict`。
+
+### 并发与版本（ETag / If-Match）
+
+`GET /solutions/{id}`、`POST /solutions`、`PUT /solutions/{id}` 的成功响应带 `ETag`：当前方案内容的强版本标识（规范化 JSON 的 SHA-256）。读一次拿到值，改的时候放进 `If-Match` 头：
+
+- 对得上 → 正常整条替换，响应带新 `ETag`；
+- 对不上（别人先改过）→ `412 precondition_failed`，内容不被动；
+- 不带 `If-Match` → 照旧无条件整条替换，老客户端（CLI、脚本）不受影响。
+
+版本只存在于 HTTP 头，`Solution` 的字段口径不加版本字段。浏览器跨域要能读 `ETag`：响应带 `Access-Control-Expose-Headers: ETag`，预检放行 `If-Match`。
 
 ### 状态码与错误码
 
@@ -100,6 +111,7 @@
 | `401` | `token_expired` | 令牌已过期，需重新创建 |
 | `404` | `not_found` | `{id}` 不存在（GET / PUT / DELETE） |
 | `409` | `conflict` | POST 时同 `id` 已存在 |
+| `412` | `precondition_failed` | PUT 带了 `If-Match` 且与当前 `ETag` 不一致（方案已被别人改过） |
 | `413` | `payload_too_large` | 请求体超过 1 MiB |
 | `500` | `internal` | 生成 id 失败、落盘失败等服务内部错误；细节只进日志，不出接口 |
 | `502` | `auth_upstream_unavailable` | 身份云不可用；身份判定不本地化，不放行 |

@@ -18,7 +18,7 @@
 
 错误统一形状：`{"error":{"code","message"}}`。字段与状态码明细见仓根 [API 参考](../../docs/api-references/provider.md)。
 
-写操作要带 `Authorization: Bearer <令牌>`（服务端回查身份云 `/userinfo`），读公开。
+写操作要带 `Authorization: Bearer`（经身份云 `/userinfo` 复核），读公开。`GET /solutions/{id}` 与写入的成功响应带 `ETag`；`PUT` 带 `If-Match` 做条件更新，对不上回 `412 precondition_failed`，不带则无条件整条替换。
 
 字段不在这里另立一份：`Solution` 直接取自标准库 `quanttide-consult-toolkit` 的 Go 包（`github.com/quanttide/quanttide-consult-toolkit/packages/go/pkg`），lite 与其它语言包读同一份模型。
 

@@ -186,16 +186,18 @@ func (s *State) CreateSolution(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Unlock()
 
+	w.Header().Set("ETag", solutionETag(sol))
 	WriteJSON(w, sol, http.StatusCreated)
 }
 
-// GetSolution GET /solutions/{id} — 单条，id 不存在回 404。
+// GetSolution GET /solutions/{id} — 单条，id 不存在回 404；响应带 ETag 供条件更新。
 func (s *State) GetSolution(w http.ResponseWriter, r *http.Request) {
 	sol, ok := s.get(r.PathValue("id"))
 	if !ok {
 		WriteError(w, "not_found", "方案不存在", http.StatusNotFound)
 		return
 	}
+	w.Header().Set("ETag", solutionETag(sol))
 	WriteJSON(w, sol, http.StatusOK)
 }
 
@@ -229,6 +231,13 @@ func (s *State) UpdateSolution(w http.ResponseWriter, r *http.Request) {
 		WriteError(w, "not_found", "方案不存在", http.StatusNotFound)
 		return
 	}
+	// 条件更新：带了 If-Match 就必须对上当前 ETag，否则说明别人先改过，
+	// 回 412 不静默覆盖。不带 If-Match 的老客户端照旧整条替换。
+	if ifMatch := r.Header.Get("If-Match"); ifMatch != "" && ifMatch != solutionETag(old) {
+		s.mu.Unlock()
+		WriteError(w, "precondition_failed", "方案已被其他人修改", http.StatusPreconditionFailed)
+		return
+	}
 	s.items[id] = sol
 	if err := s.persistLocked(); err != nil {
 		s.items[id] = old
@@ -238,6 +247,7 @@ func (s *State) UpdateSolution(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Unlock()
 
+	w.Header().Set("ETag", solutionETag(sol))
 	WriteJSON(w, sol, http.StatusOK)
 }
 

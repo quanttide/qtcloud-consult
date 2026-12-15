@@ -583,3 +583,96 @@ func TestNewStateFailsOnInvalidRecord(t *testing.T) {
 		t.Fatal("落盘记录不合约要启动失败")
 	}
 }
+
+// conditionalRequest 以给定 Authorization 与可选 If-Match 发请求，返回状态码、
+// ETag 与响应体。
+func conditionalRequest(t *testing.T, method, url, body, ifMatch string) (int, string, []byte) {
+	t.Helper()
+	req, err := http.NewRequest(method, url, strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", testToken)
+	if ifMatch != "" {
+		req.Header.Set("If-Match", ifMatch)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("%s %s: %v", method, url, err)
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatalf("读响应体: %v", err)
+	}
+	return resp.StatusCode, resp.Header.Get("ETag"), raw
+}
+
+// 条件更新：GET 拿 ETag，PUT 带对的 If-Match 才成功；别人先改过的旧 ETag 回 412
+// 且不覆盖内容；不带 If-Match 的老客户端照旧能写。
+func TestConditionalUpdate(t *testing.T) {
+	srv, path := newTestServer(t)
+	defer srv.Close()
+
+	createdStatus, createdETag, raw := conditionalRequest(t, http.MethodPost, srv.URL+"/solutions", sampleBody, "")
+	if createdStatus != http.StatusCreated {
+		t.Fatalf("POST /solutions = %d, %s", createdStatus, raw)
+	}
+	created := decode[Solution](t, raw)
+	if createdETag == "" {
+		t.Fatal("新建响应要带 ETag")
+	}
+	url := srv.URL + "/solutions/" + created.ID
+
+	getStatus, etag, raw := conditionalRequest(t, http.MethodGet, url, "", "")
+	if getStatus != http.StatusOK {
+		t.Fatalf("GET /solutions/{id} = %d, %s", getStatus, raw)
+	}
+	if etag == "" || etag != createdETag {
+		t.Fatalf("GET 响应 ETag = %q，要与新建时的一致 %q", etag, createdETag)
+	}
+
+	// 带对的 If-Match：成功，ETag 变了
+	putStatus, newETag, raw := conditionalRequest(t, http.MethodPut, url, `{
+		"name": "devops-engineering",
+		"title": "DevOps 工程 v2",
+		"description": "",
+		"content": "## 方案\n\n第一版"
+	}`, etag)
+	if putStatus != http.StatusOK {
+		t.Fatalf("带对的 If-Match PUT = %d, %s", putStatus, raw)
+	}
+	if newETag == "" || newETag == etag {
+		t.Fatalf("改完 ETag 要变：old=%q new=%q", etag, newETag)
+	}
+
+	// 用旧 ETag 再写：412，内容保持上一版
+	staleStatus, _, raw := conditionalRequest(t, http.MethodPut, url, `{
+		"name": "devops-engineering",
+		"title": "被别人覆盖的标题",
+		"description": "",
+		"content": "## 方案\n\n被别人覆盖的正文"
+	}`, etag)
+	if staleStatus != http.StatusPreconditionFailed {
+		t.Fatalf("旧 If-Match PUT = %d, want 412", staleStatus)
+	}
+	errorShape(t, raw, "precondition_failed")
+	if onDisk := reload(t, path).items[created.ID]; onDisk.Title != "DevOps 工程 v2" || onDisk.Content != "## 方案\n\n第一版" {
+		t.Fatalf("412 不该改写内容：%+v", onDisk)
+	}
+
+	// 不带 If-Match：老客户端照旧整条替换
+	unconditionalStatus, _, raw := conditionalRequest(t, http.MethodPut, url, `{
+		"name": "devops-engineering",
+		"title": "DevOps 工程 v3",
+		"description": "",
+		"content": "## 方案\n\n强制覆盖"
+	}`, "")
+	if unconditionalStatus != http.StatusOK {
+		t.Fatalf("不带 If-Match PUT = %d, %s", unconditionalStatus, raw)
+	}
+	if onDisk := reload(t, path).items[created.ID]; onDisk.Title != "DevOps 工程 v3" {
+		t.Fatalf("不带 If-Match 时内容没更新：%+v", onDisk)
+	}
+}
