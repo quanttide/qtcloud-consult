@@ -1,6 +1,6 @@
 [package]
 name = "qtcloud-consult-cli"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 description = "量潮咨询云命令行工具"
 authors = ["QuantTide <opensource@quanttide.com>"]
