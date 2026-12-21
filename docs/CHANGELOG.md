@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-21
+
+### Changed
+
+- `api-references/provider.md`：咨询单补 `steps`（本单实施步骤）字段，说明与 `checks` 一一对应、新建缺省回 `[]`、更新省略时保留旧步骤、显式 `[]` 才清空。
+- `api-references/cli.md`：补 `consultation steps`；`adopt` 说明按方案 `## 处方` 编号步骤初始化（无编号退回 `## 反馈` 验收标准）；`get` 显示步骤原文。
+- `dev-guide/studio.md`：采用方案时生成可编辑本单实施清单，详情可编辑并勾选本单步骤，旧数据退回方案步骤。
+
 ## [0.1.0] - 2026-12-14
 
 ### Added
