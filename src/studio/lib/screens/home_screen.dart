@@ -19,6 +19,7 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.solutions,
     required this.consultations,
+    this.owner = '',
   });
 
   /// 方案清单 controller。
@@ -26,6 +27,9 @@ class HomeScreen extends StatefulWidget {
 
   /// 咨询清单 controller。
   final ConsultationsController consultations;
+
+  /// 当前登录身份名：提问时写入 `owner`，咨询页按它筛「我的」。
+  final String owner;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -45,10 +49,12 @@ class _HomeScreenState extends State<HomeScreen> {
           StudioDestination.consultations => ConsultationListScreen(
             controller: widget.consultations,
             solutions: widget.solutions,
+            owner: widget.owner,
           ),
           StudioDestination.solutions => SolutionListScreen(
             controller: widget.solutions,
             consultations: widget.consultations,
+            owner: widget.owner,
           ),
           StudioDestination.engagements => EngagementListScreen(
             controller: widget.consultations,

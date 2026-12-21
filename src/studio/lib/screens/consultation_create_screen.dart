@@ -17,6 +17,7 @@ class ConsultationCreateScreen extends StatefulWidget {
     required this.consultations,
     required this.solutions,
     this.initialSolution,
+    this.owner = '',
   });
 
   /// 咨询清单 controller。
@@ -27,6 +28,9 @@ class ConsultationCreateScreen extends StatefulWidget {
 
   /// 预选的意向方案名；没有为空。
   final String? initialSolution;
+
+  /// 当前登录身份名，写入咨询单的 `owner`。
+  final String owner;
 
   @override
   State<ConsultationCreateScreen> createState() =>
@@ -72,6 +76,7 @@ class _ConsultationCreateScreenState extends State<ConsultationCreateScreen> {
           question: _question.text.trim(),
           hope: _hope.text.trim(),
           background: _background.text.trim(),
+          owner: widget.owner,
           urgent: _urgent,
           solution: _solution.trim(),
         ),

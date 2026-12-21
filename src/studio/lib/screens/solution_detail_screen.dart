@@ -18,6 +18,7 @@ class SolutionDetailScreen extends StatefulWidget {
     this.onUpdated,
     this.consultations,
     this.solutions,
+    this.owner = '',
   });
 
   /// 要展示的方案。
@@ -34,6 +35,9 @@ class SolutionDetailScreen extends StatefulWidget {
 
   /// 方案清单 controller：发起咨询时选意向方案用。
   final SolutionsController? solutions;
+
+  /// 当前登录身份名：发起咨询时写入 `owner`。
+  final String owner;
 
   @override
   State<SolutionDetailScreen> createState() => _SolutionDetailScreenState();
@@ -94,6 +98,7 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
       consultations: consultations,
       solutions: solutions,
       initialSolution: _solution.name,
+      owner: widget.owner,
     );
     if (created == null || !mounted) {
       return;

@@ -113,7 +113,8 @@ class _StudioAppState extends State<StudioApp> {
         if (!_session.signedIn) {
           return LoginScreen(
             auth: AuthClient(baseUrl: auth),
-            onLoggedIn: _session.signIn,
+            onLoggedIn: (token, username) =>
+                _session.signIn(token, name: username),
           );
         }
         final solutions = _solutions;
@@ -123,7 +124,11 @@ class _StudioAppState extends State<StudioApp> {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        return HomeScreen(solutions: solutions, consultations: consultations);
+        return HomeScreen(
+          solutions: solutions,
+          consultations: consultations,
+          owner: _session.name,
+        );
       },
     );
   }

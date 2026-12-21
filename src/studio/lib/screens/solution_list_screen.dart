@@ -19,6 +19,7 @@ class SolutionListScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.consultations,
+    this.owner = '',
   });
 
   /// 方案清单 controller。
@@ -26,6 +27,9 @@ class SolutionListScreen extends StatefulWidget {
 
   /// 咨询清单 controller：详情里的「用此方案发起咨询」用；未给就不显示入口。
   final ConsultationsController? consultations;
+
+  /// 当前登录身份名：发起咨询时写入 `owner`。
+  final String owner;
 
   @override
   State<SolutionListScreen> createState() => _SolutionListScreenState();
@@ -55,6 +59,7 @@ class _SolutionListScreenState extends State<SolutionListScreen> {
       onUpdated: widget.controller.updateOne,
       consultations: widget.consultations,
       solutions: widget.controller,
+      owner: widget.owner,
     );
   }
 

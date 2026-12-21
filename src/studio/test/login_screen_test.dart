@@ -38,13 +38,17 @@ AuthClient _auth({
 }
 
 void main() {
-  testWidgets('登录成功后回调带出 token', (tester) async {
+  testWidgets('登录成功后回调带出 token 与身份名', (tester) async {
     String? token;
+    String? name;
     await tester.pumpWidget(
       MaterialApp(
         home: LoginScreen(
           auth: _auth(statuses: [200], body: {'access_token': 'qtpat_test'}),
-          onLoggedIn: (value) => token = value,
+          onLoggedIn: (value, username) {
+            token = value;
+            name = username;
+          },
         ),
       ),
     );
@@ -55,6 +59,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(token, 'qtpat_test');
+    expect(name, 'tester');
   });
 
   testWidgets('登录失败照实显示服务端说法，不吞掉', (tester) async {
@@ -62,7 +67,7 @@ void main() {
       MaterialApp(
         home: LoginScreen(
           auth: _auth(statuses: [401], body: {'error': 'invalid_grant'}),
-          onLoggedIn: (_) => fail('不该登录成功'),
+          onLoggedIn: (_, _) => fail('不该登录成功'),
         ),
       ),
     );
@@ -86,7 +91,7 @@ void main() {
             body: {'access_token': 'qtpat_test'},
             retryDelays: const [Duration.zero],
           ),
-          onLoggedIn: (value) => token = value,
+          onLoggedIn: (value, _) => token = value,
         ),
       ),
     );
@@ -109,7 +114,7 @@ void main() {
             body: {'error': 'gateway timeout'},
             retryDelays: const [Duration.zero, Duration.zero],
           ),
-          onLoggedIn: (_) => fail('不该登录成功'),
+          onLoggedIn: (_, _) => fail('不该登录成功'),
         ),
       ),
     );
@@ -128,7 +133,7 @@ void main() {
       MaterialApp(
         home: LoginScreen(
           auth: _auth(statuses: [200], body: {'access_token': 'x'}),
-          onLoggedIn: (_) => fail('空表单不该提交'),
+          onLoggedIn: (_, _) => fail('空表单不该提交'),
         ),
       ),
     );

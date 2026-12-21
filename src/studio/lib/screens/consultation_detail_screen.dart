@@ -298,7 +298,9 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     return SectionCard(
-      title: '反馈 · ${feedback.outcome.label}',
+      title:
+          '反馈 · ${feedback.outcome.label}'
+          '${feedback.author.isEmpty ? '' : ' · ${feedback.author}'}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

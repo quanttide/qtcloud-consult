@@ -14,8 +14,8 @@ class LoginScreen extends StatefulWidget {
   /// 身份云客户端。
   final AuthClient auth;
 
-  /// 登录成功回调：带上 token，由外壳决定往哪走。
-  final ValueChanged<String> onLoggedIn;
+  /// 登录成功回调：带上 token 与登录身份名，由外壳决定往哪走。
+  final void Function(String token, String username) onLoggedIn;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -53,8 +53,9 @@ class _LoginScreenState extends State<LoginScreen> {
       _status = null;
     });
     try {
+      final username = _username.text.trim();
       final token = await widget.auth.login(
-        username: _username.text.trim(),
+        username: username,
         password: _password.text,
         onStatus: (status) {
           if (mounted) {
@@ -66,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
       setState(() => _status = null);
-      widget.onLoggedIn(token);
+      widget.onLoggedIn(token, username);
     } catch (e) {
       if (mounted) {
         setState(() {

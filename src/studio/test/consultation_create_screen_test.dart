@@ -81,6 +81,7 @@ Future<void> _openCreate(
   required ConsultationsController consultations,
   required SolutionsController solutions,
   String? initialSolution,
+  String owner = '',
   void Function(Consultation?)? onClosed,
 }) async {
   await tester.pumpWidget(
@@ -95,6 +96,7 @@ Future<void> _openCreate(
                   consultations: consultations,
                   solutions: solutions,
                   initialSolution: initialSolution,
+                  owner: owner,
                 );
                 onClosed?.call(created);
               },
@@ -124,6 +126,7 @@ void main() {
       consultations: consultations,
       solutions: solutions,
       initialSolution: 'vibe-coding',
+      owner: 'tester',
       onClosed: (created) => popped = created,
     );
 
@@ -153,6 +156,7 @@ void main() {
     expect(repo.created?.background, '邮件里散着安排');
     expect(repo.created?.urgent, isTrue);
     expect(repo.created?.solution, 'vibe-coding');
+    expect(repo.created?.owner, 'tester');
     expect(repo.created?.status, ConsultationStatus.pending);
     expect(popped?.id, '00000000-0000-4000-8000-000000000021');
     expect(

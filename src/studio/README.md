@@ -38,7 +38,7 @@ lib/
 │   └── studio_routes.dart          页面跳转集中一处（方案详情 / 编辑 / 正文、咨询详情 / 提问）
 ├── state/
 │   ├── async_controller.dart       列表 controller 基类：首次加载与重试
-│   ├── session_controller.dart     登录态：令牌与是否已登录
+│   ├── session_controller.dart     登录态：令牌、身份名与是否已登录
 │   ├── solutions_controller.dart   方案清单单一数据源：缓存与单条替换
 │   ├── consultations_controller.dart 咨询清单控制器：咨询页、详情与实施页共用，新建与修改回写缓存
 │   ├── solution_edit_controller.dart 编辑表单状态：脏判断、草稿、保存与冲突

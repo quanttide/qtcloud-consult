@@ -24,6 +24,7 @@ class StudioRoutes {
     ValueChanged<Solution>? onUpdated,
     ConsultationsController? consultations,
     SolutionsController? solutions,
+    String owner = '',
   }) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -33,6 +34,7 @@ class StudioRoutes {
           onUpdated: onUpdated,
           consultations: consultations,
           solutions: solutions,
+          owner: owner,
         ),
       ),
     );
@@ -88,6 +90,7 @@ class StudioRoutes {
     required ConsultationsController consultations,
     required SolutionsController solutions,
     String? initialSolution,
+    String owner = '',
   }) {
     return Navigator.of(context).push<Consultation>(
       MaterialPageRoute<Consultation>(
@@ -95,6 +98,7 @@ class StudioRoutes {
           consultations: consultations,
           solutions: solutions,
           initialSolution: initialSolution,
+          owner: owner,
         ),
       ),
     );

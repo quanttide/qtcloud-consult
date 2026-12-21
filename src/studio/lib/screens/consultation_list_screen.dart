@@ -16,6 +16,7 @@ class ConsultationListScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.solutions,
+    this.owner = '',
   });
 
   /// 咨询清单 controller。
@@ -24,12 +25,16 @@ class ConsultationListScreen extends StatefulWidget {
   /// 方案清单 controller：详情选方案与提问的意向方案用。
   final SolutionsController solutions;
 
+  /// 当前登录身份名：提问时写入 `owner`，并作为「只看我的」的筛选项。
+  final String owner;
+
   @override
   State<ConsultationListScreen> createState() => _ConsultationListScreenState();
 }
 
 class _ConsultationListScreenState extends State<ConsultationListScreen> {
   ConsultationStatus? _filter;
+  bool _mineOnly = false;
 
   @override
   void initState() {
@@ -50,6 +55,7 @@ class _ConsultationListScreenState extends State<ConsultationListScreen> {
       context,
       consultations: widget.controller,
       solutions: widget.solutions,
+      owner: widget.owner,
     );
     if (created == null || !mounted) {
       return;
@@ -87,12 +93,12 @@ class _ConsultationListScreenState extends State<ConsultationListScreen> {
                 errorTitle: '咨询没拉到',
                 onRetry: widget.controller.refresh,
                 builder: (context, all) {
-                  final shown = _filter == null
-                      ? all
-                      : [
-                          for (final item in all)
-                            if (item.status == _filter) item,
-                        ];
+                  final shown = [
+                    for (final item in all)
+                      if ((_filter == null || item.status == _filter) &&
+                          (!_mineOnly || item.owner == widget.owner))
+                        item,
+                  ];
                   if (shown.isEmpty) {
                     return Center(
                       child: Text(_filter == null ? '还没有咨询。' : '没有这类咨询。'),
@@ -165,6 +171,13 @@ class _ConsultationListScreenState extends State<ConsultationListScreen> {
               label: Text('${status.label} ${count(status)}'),
               selected: _filter == status,
               onSelected: (_) => setState(() => _filter = status),
+            ),
+          if (widget.owner.isNotEmpty)
+            FilterChip(
+              key: const Key('consultation-mine-filter'),
+              label: const Text('只看我的'),
+              selected: _mineOnly,
+              onSelected: (value) => setState(() => _mineOnly = value),
             ),
         ],
       ),

@@ -60,6 +60,7 @@ class ConsultationFeedback {
     this.result = '',
     this.note = '',
     this.proof = '',
+    this.author = '',
   });
 
   /// resolved / partial / unresolved。
@@ -74,6 +75,9 @@ class ConsultationFeedback {
   /// 验证记录或链接。
   final String proof;
 
+  /// 反馈人；服务端按调用方身份回填，客户端不填。
+  final String author;
+
   /// 从接口对象还原。
   factory ConsultationFeedback.fromJson(Map<String, dynamic> json) {
     String read(String key) => json[key] is String ? json[key] as String : '';
@@ -81,6 +85,7 @@ class ConsultationFeedback {
       result: read('result'),
       note: read('note'),
       proof: read('proof'),
+      author: read('author'),
     );
   }
 
@@ -89,6 +94,7 @@ class ConsultationFeedback {
     'result': result,
     'note': note,
     'proof': proof,
+    'author': author,
   };
 }
 
