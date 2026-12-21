@@ -1,7 +1,7 @@
 name: qtcloud_consult_studio
 description: "量潮咨询云 Studio：咨询团队的方案台账"
 publish_to: 'none'
-version: 0.1.1
+version: 0.1.2
 
 environment:
   sdk: ^3.11.5

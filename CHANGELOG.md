@@ -8,6 +8,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- **provider 新增 `consultations` 资源**：咨询单 CRUD（问题 / 期望 / 背景 / 四态状态 / 关联方案 / 实施勾选 / 交付 / 反馈），`?status=` 与 `?solution=` 过滤，单独落 `consultations.json`，写要认证并沿用 `ETag` / `If-Match`；API 网关补 5 条 consultations 路由；发 `provider/v0.1.3`。
+- **studio 咨询与实施工作台**：导航三页（咨询 / 方案 / 实施），咨询页可提出问题、四态筛选、点卡片进详情；详情串起响应（采用方案开始实施 / 直接答复）、按方案验收标准逐步勾选、提交交付物、反馈效果（已解决 / 部分或未解决退回）；方案详情可从方案发起咨询；写回 provider `/consultations`，沿用 `ETag` / `If-Match` 与 412 冲突选择；发 `studio/v0.1.2`。
+
 ### Changed
 
 - **cli 仓储改吃标准库 `http` feature**：`HttpSolutionRepository` 从 qtcloud-consult 的 CLI 库下沉进标准库（`quanttide-consult` 0.1.2），本仓 CLI 的 lib 保留符号路径与 `DEFAULT_PROVIDER_URL`，升 `0.1.1`（patch）；qtconsult-cli 不再直接依赖本包。

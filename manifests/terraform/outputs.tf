@@ -54,5 +54,10 @@ output "apigateway_apis" {
     "qtcloud-consult-solution → GET /qtcloud-consult/solutions/{id} → /solutions/{id}",
     "qtcloud-consult-solution-put → PUT /qtcloud-consult/solutions/{id} → /solutions/{id}",
     "qtcloud-consult-solution-delete → DELETE /qtcloud-consult/solutions/{id} → /solutions/{id}",
+    "qtcloud-consult-consultations → GET /qtcloud-consult/consultations → /consultations",
+    "qtcloud-consult-consultation-post → POST /qtcloud-consult/consultations → /consultations",
+    "qtcloud-consult-consultation → GET /qtcloud-consult/consultations/{id} → /consultations/{id}",
+    "qtcloud-consult-consultation-put → PUT /qtcloud-consult/consultations/{id} → /consultations/{id}",
+    "qtcloud-consult-consultation-delete → DELETE /qtcloud-consult/consultations/{id} → /consultations/{id}",
   ]
 }

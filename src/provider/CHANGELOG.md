@@ -8,6 +8,15 @@
 
 ---
 
+## [provider/v0.1.3] - 2026-12-21
+
+### Added
+
+- 新增 `consultations` 资源：`GET /consultations`、`POST /consultations`、`GET / PUT / DELETE /consultations/{id}`，覆盖问题、期望、背景、四态状态、关联方案、实施勾选、交付与反馈；`GET` 支持 `?status=` 与 `?solution=` 过滤，待响应在前排序。
+- 咨询单校验：`question` / `hope` 必填，状态须在四态之内，关联方案名不存在回 `400 invalid_consultation`；写操作要登录令牌。
+- 咨询清单单独落盘：file 用 `consultations.json`，oss 用同桶另一对象键；配置新增 `QTCLOUD_CONSULT_CONSULTATIONS_PATH` / `QTCLOUD_CONSULT_CONSULTATIONS_KEY`。
+- 咨询写入沿用 `ETag` / `If-Match` 条件更新，冲突回 `412 precondition_failed`。
+
 ## [provider/v0.1.2] - 2026-12-15
 
 ### Added
