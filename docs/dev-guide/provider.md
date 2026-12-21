@@ -47,6 +47,10 @@ src/provider/
 - **错误分界**：接口只出 `code`/`message`，堆栈与底层错误细节只进日志。
 - **密钥边界**：OSS 凭证只经环境变量进来，不进代码、不进镜像层、不进日志。
 
+## 网关
+
+生产网关是阿里云 API 网关，路由由手工维护（terraform 不管网关）。`MAPPING` 模式只透传显式映射的参数：请求头（`Authorization`、`If-Match`）与查询参数（`/solutions` 的 `parent`，`/consultations` 的 `status` / `solution` / `owner` / `urgent`）都要在 `RequestParameters`、`ServiceParameters`、`ServiceParametersMap` 三处映射齐全；改完路由要 `DeployApi` 到 `RELEASE` 才生效。已接路由记在 `manifests/terraform/outputs.tf` 的 `apigateway_apis`。
+
 ## 提交前
 
 ```bash

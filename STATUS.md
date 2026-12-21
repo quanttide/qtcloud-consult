@@ -8,19 +8,21 @@
 
 方案与咨询数据面（Go）：`/solutions` 与 `/consultations` 增删改查，数据落 OSS 桶；方案清单与咨询清单是正本。
 
-- 版本：`0.1.3`
+- 版本：`0.1.4`
 - 发布：`provider/v*` → Deploy Provider（镜像推 ACR → terraform apply → 回读版本）
 - 线上：`api.quanttide.com/qtcloud-consult`（含 5 条 consultations 网关路由；
   `GET /consultations` 200、无令牌写 401、带令牌写 201；
-  `PUT` 带 `If-Match`，陈旧 ETag 回 412）
+  `PUT` 带 `If-Match`，陈旧 ETag 回 412；
+  `GET` 查询参数经网关透传：`/consultations` 的 `status` / `solution` / `owner` / `urgent`、`/solutions` 的 `parent`；
+  新建 `owner` 留空按调用方身份补、反馈 `author` 由身份回填）
 
 ## `src/cli`
 
-命令行（Rust）：`solution list / get / create / update / delete` 对着数据面看方案、改方案。
+命令行（Rust）：`solution list / get / create / update / delete` 对着数据面看方案、改方案；`consultation list / get / create / reply / adopt / check / deliver / feedback / delete` 查看团队成员的咨询并回答。
 
-- 版本：`0.1.0`
-- 发布：`cli/v*` → release-cli（版本门禁 → fmt/test/clippy → 五平台二进制 → GitHub Release 资产）
-- 线上：本机
+- 版本：`0.1.2`
+- 发布：`cli/v*` → release-cli（版本门禁 → fmt/test/clippy → 五平台二进制 → GitHub Release 资产，并 publish crates.io）
+- 线上：crates.io `qtcloud-consult-cli` 0.1.2、GitHub Release `cli/v0.1.2`；线上实测 `consultation` 创建 → 答复 → 反馈 → 实施勾选 / 交付 → 删除全链路通过
 
 ## `src/lite`
 
@@ -41,11 +43,11 @@
 
 ## `src/studio`
 
-咨询工作台（Flutter Web），咨询 / 方案 / 实施三页：咨询页可提出问题、四态筛选，详情串起响应、按验收标准勾选、提交交付物与反馈，写操作接 provider `/consultations` 并沿用 ETag / If-Match；方案页可看详情、编辑与发起咨询。
+咨询工作台（Flutter Web），咨询 / 方案 / 实施三页：咨询页可提出问题、四态筛选与「只看我的」，详情串起响应、按验收标准勾选、提交交付物与反馈（反馈显示作者），写操作接 provider `/consultations` 并沿用 ETag / If-Match；方案页可看详情、编辑与发起咨询；登录身份写入咨询 `owner`。
 
-- 版本：`0.1.2`
+- 版本：`0.1.3`
 - 发布：`studio/v*` → Deploy Studio（terraform studio 资源 → `flutter build web` → 桶 → CDN）
-- 线上：`studio.consult.cloud.quanttide.com`（http / https 均 200，HTTP 301 跳 HTTPS；证书 ZeroSSL；`version.json` 回读到 `0.1.2`）
+- 线上：`studio.consult.cloud.quanttide.com`（http / https 均 200，HTTP 301 跳 HTTPS；证书 ZeroSSL；`version.json` 回读到 `0.1.3`，产物含 `consultation-mine-filter`）
 
 ## `tests`
 
