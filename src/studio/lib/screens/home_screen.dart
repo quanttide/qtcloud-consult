@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:quanttide_consult/quanttide_consult.dart';
 
-import 'engagement_list_screen.dart';
-import 'solution_list_screen.dart';
+import '../data/engagement_repository.dart';
+import '../screens/engagement_list_screen.dart';
+import '../screens/solution_list_screen.dart';
+import '../state/engagements_controller.dart';
+import '../state/solutions_controller.dart';
 
 /// Studio 导航分区：方案台账与实施台账。
 enum StudioDestination { solutions, engagements }
 
 /// 登录后的 Studio 外壳：宽屏侧边导航，窄屏底部导航，切换方案与实施。
+///
+/// 清单 controller 由外壳持有：切走再切回时直接复用同一份缓存，
+/// 不会因为页面重建而重新拉取清单。
 class HomeScreen extends StatefulWidget {
   /// 构造外壳。
-  const HomeScreen({super.key, required this.service});
+  const HomeScreen({super.key, required this.solutions});
 
-  /// 方案仓储 Port。
-  final SolutionRepository service;
+  /// 方案清单 controller。
+  final SolutionsController solutions;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -22,7 +27,18 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   StudioDestination _destination = StudioDestination.solutions;
 
+  // 数据面还没有 engagements 资源，先接空仓储；接口与页面已就位。
+  late final EngagementsController _engagements = EngagementsController(
+    repository: const InMemoryEngagementRepository(),
+  );
+
   static const double _wideBreakpoint = 840;
+
+  @override
+  void dispose() {
+    _engagements.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,9 +47,11 @@ class _HomeScreenState extends State<HomeScreen> {
         final wide = constraints.maxWidth >= _wideBreakpoint;
         final page = switch (_destination) {
           StudioDestination.solutions => SolutionListScreen(
-            service: widget.service,
+            controller: widget.solutions,
           ),
-          StudioDestination.engagements => const EngagementListScreen(),
+          StudioDestination.engagements => EngagementListScreen(
+            controller: _engagements,
+          ),
         };
         if (wide) {
           return Scaffold(

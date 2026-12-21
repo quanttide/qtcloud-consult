@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:quanttide_consult/quanttide_consult.dart';
 
+import '../core/studio_routes.dart';
 import '../widgets/section_card.dart';
-import 'solution_edit_screen.dart';
 
 /// 方案详情：基本信息与正文分区展示，字段可一键复制，可进编辑表单。
 class SolutionDetailScreen extends StatefulWidget {
@@ -13,6 +13,7 @@ class SolutionDetailScreen extends StatefulWidget {
     super.key,
     required this.solution,
     required this.repository,
+    this.onUpdated,
   });
 
   /// 要展示的方案。
@@ -20,6 +21,9 @@ class SolutionDetailScreen extends StatefulWidget {
 
   /// 方案仓储 Port。
   final SolutionRepository repository;
+
+  /// 拿到更新后的方案时回调：清单页据此只替换一条，不整表重拉。
+  final ValueChanged<Solution>? onUpdated;
 
   @override
   State<SolutionDetailScreen> createState() => _SolutionDetailScreenState();
@@ -41,6 +45,7 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
       final latest = await widget.repository.get(_solution.id);
       if (latest != null && mounted) {
         setState(() => _solution = latest);
+        widget.onUpdated?.call(latest);
       }
     } catch (_) {
       // 取最新失败不影响看手里这份；保存时数据面还会再判一次。
@@ -48,13 +53,10 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
   }
 
   Future<void> _edit() async {
-    final updated = await Navigator.of(context).push<Solution>(
-      MaterialPageRoute<Solution>(
-        builder: (_) => SolutionEditScreen(
-          solution: _solution,
-          repository: widget.repository,
-        ),
-      ),
+    final updated = await StudioRoutes.openSolutionEdit(
+      context,
+      solution: _solution,
+      repository: widget.repository,
     );
     if (!mounted) {
       return;
@@ -65,6 +67,7 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
       return;
     }
     setState(() => _solution = updated);
+    widget.onUpdated?.call(updated);
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('已保存')));

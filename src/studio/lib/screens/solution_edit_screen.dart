@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:quanttide_consult/quanttide_consult.dart';
 
-import '../services/draft_store.dart';
-import '../services/provider_service.dart';
+import '../core/studio_routes.dart';
+import '../state/solution_edit_controller.dart';
+import '../ui/solutions/solution_basic_fields.dart';
+import '../ui/solutions/solution_content_section.dart';
 import '../widgets/section_card.dart';
-import 'solution_content_edit_screen.dart';
 
 enum _ConflictChoice { loadLatest, overwrite }
 
@@ -32,100 +33,27 @@ class SolutionEditScreen extends StatefulWidget {
 
 class _SolutionEditScreenState extends State<SolutionEditScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _draftStore = const DraftStore();
-  late final TextEditingController _name;
-  late final TextEditingController _parent;
-  late final TextEditingController _title;
-  late final TextEditingController _description;
-  late final TextEditingController _content;
-  bool _busy = false;
-  bool _saved = false;
+  late final SolutionEditController _controller = SolutionEditController(
+    baseline: widget.solution,
+    repository: widget.repository,
+  );
   bool _approvedLeave = false;
-  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _name = TextEditingController(text: widget.solution.name);
-    _parent = TextEditingController(text: widget.solution.parent ?? '');
-    _title = TextEditingController(text: widget.solution.title);
-    _description = TextEditingController(text: widget.solution.description);
-    _content = TextEditingController(text: widget.solution.content);
-    for (final controller in [
-      _name,
-      _parent,
-      _title,
-      _description,
-      _content,
-    ]) {
-      controller.addListener(_onChanged);
-    }
     _restoreDraft();
   }
 
   @override
   void dispose() {
-    if (!_saved && _isDirty) {
-      _draftStore.save(widget.solution.id, _currentDraft());
-    }
-    for (final controller in [
-      _name,
-      _parent,
-      _title,
-      _description,
-      _content,
-    ]) {
-      controller.dispose();
-    }
+    _controller.dispose();
     super.dispose();
   }
 
-  bool get _isDirty {
-    final parent = _parent.text.trim();
-    return _name.text != widget.solution.name ||
-        parent != (widget.solution.parent ?? '') ||
-        _title.text != widget.solution.title ||
-        _description.text != widget.solution.description ||
-        _content.text != widget.solution.content;
-  }
-
-  SolutionDraft _currentDraft() => SolutionDraft(
-    name: _name.text,
-    parent: _parent.text,
-    title: _title.text,
-    description: _description.text,
-    content: _content.text,
-  );
-
-  void _onChanged() {
-    // 字段变了要重建一次：PopScope 的 canPop 与字数都跟着刷新。
-    if (mounted) {
-      setState(() {});
-    }
-    if (_saved) {
-      return;
-    }
-    // 改一下就落一份草稿（本地存储，量小），不经防抖避免退出时丢最后一笔。
-    if (_isDirty) {
-      _draftStore.save(widget.solution.id, _currentDraft());
-    } else {
-      _draftStore.clear(widget.solution.id);
-    }
-  }
-
   Future<void> _restoreDraft() async {
-    final draft = await _draftStore.load(widget.solution.id);
+    final draft = await _controller.loadRestorableDraft();
     if (!mounted || draft == null) {
-      return;
-    }
-    final same =
-        draft.name == widget.solution.name &&
-        draft.parent == (widget.solution.parent ?? '') &&
-        draft.title == widget.solution.title &&
-        draft.description == widget.solution.description &&
-        draft.content == widget.solution.content;
-    if (same) {
-      await _draftStore.clear(widget.solution.id);
       return;
     }
     final restore = await showDialog<bool>(
@@ -149,101 +77,61 @@ class _SolutionEditScreenState extends State<SolutionEditScreen> {
       return;
     }
     if (restore == true) {
-      _name.text = draft.name;
-      _parent.text = draft.parent;
-      _title.text = draft.title;
-      _description.text = draft.description;
-      _content.text = draft.content;
+      _controller.applyDraft(draft);
     } else {
-      await _draftStore.clear(widget.solution.id);
+      await _controller.discardDraft();
     }
   }
 
   Future<void> _editContent() async {
-    final edited = await Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(
-        builder: (_) => SolutionContentEditScreen(initialText: _content.text),
-      ),
+    final edited = await StudioRoutes.openContentEdit(
+      context,
+      initialText: _controller.content.text,
     );
     if (edited == null || !mounted) {
       return;
     }
-    setState(() => _content.text = edited);
+    _controller.content.text = edited;
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    if (_content.text.trim().isEmpty) {
-      setState(() => _error = '正文不能为空');
+    if (_controller.content.text.trim().isEmpty) {
+      _controller.setError('正文不能为空');
       return;
     }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    final parent = _parent.text.trim();
-    final edited = Solution(
-      id: widget.solution.id,
-      name: _name.text.trim(),
-      parent: parent.isEmpty ? null : parent,
-      title: _title.text.trim(),
-      description: _description.text.trim(),
-      content: _content.text,
-    );
-    try {
-      final saved = await update(widget.repository, widget.solution.id, edited);
-      await _finish(saved);
-    } catch (error) {
-      if (_isConflict(error) && mounted) {
-        final choice = await _resolveConflict();
-        if (choice == _ConflictChoice.overwrite) {
-          try {
-            final saved = await _forceUpdate(edited);
-            await _finish(saved);
-          } catch (retryError) {
-            if (mounted) {
-              setState(() => _error = retryError.toString());
-            }
-          }
-        } else if (choice == _ConflictChoice.loadLatest && mounted) {
-          Navigator.of(context).pop();
-        }
-      } else if (mounted) {
-        setState(() => _error = error.toString());
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  Future<void> _finish(Solution saved) async {
-    _saved = true;
-    await _draftStore.clear(widget.solution.id);
+    final outcome = await _controller.save();
     if (!mounted) {
       return;
     }
-    Navigator.of(context).pop(saved);
+    if (outcome is SaveSuccess) {
+      Navigator.of(context).pop(outcome.solution);
+    } else if (outcome is SaveConflict) {
+      await _handleConflict();
+    }
   }
 
-  bool _isConflict(Object error) {
-    if (error is RepositoryFailure) {
-      final inner = error.repositoryError;
-      return inner is RepositoryRejectedError && inner.status == 412;
+  Future<void> _handleConflict() async {
+    final choice = await _resolveConflict();
+    if (!mounted) {
+      return;
     }
-    return error is RepositoryRejectedError && error.status == 412;
-  }
-
-  /// 冲突后确认覆盖：有版本语义的客户端发无条件 PUT，其它仓储照常整条替换。
-  Future<Solution> _forceUpdate(Solution edited) {
-    final repository = widget.repository;
-    if (repository is ProviderService) {
-      return repository.update(widget.solution.id, edited, force: true);
+    if (choice == _ConflictChoice.loadLatest) {
+      Navigator.of(context).pop();
+      return;
     }
-    return repository.update(widget.solution.id, edited);
+    if (choice != _ConflictChoice.overwrite) {
+      return;
+    }
+    final outcome = await _controller.forceSave();
+    if (!mounted) {
+      return;
+    }
+    if (outcome is SaveSuccess) {
+      Navigator.of(context).pop(outcome.solution);
+    }
   }
 
   Future<_ConflictChoice?> _resolveConflict() {
@@ -291,8 +179,8 @@ class _SolutionEditScreenState extends State<SolutionEditScreen> {
       ),
     );
     if (discard == true && mounted) {
-      _saved = true;
-      await _draftStore.clear(widget.solution.id);
+      _controller.markSaved();
+      await _controller.discardDraft();
       if (!mounted) {
         return;
       }
@@ -308,147 +196,73 @@ class _SolutionEditScreenState extends State<SolutionEditScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return PopScope(
-      canPop: !_isDirty || _approvedLeave,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          _confirmDiscard();
-        }
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('编辑方案'),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: TextButton(
-                key: const Key('solution-save-button'),
-                onPressed: _busy ? null : _save,
-                child: Text(_busy ? '保存中…' : '保存'),
-              ),
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return PopScope(
+          canPop: !_controller.isDirty || _approvedLeave,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop) {
+              _confirmDiscard();
+            }
+          },
+          child: Scaffold(
+            appBar: AppBar(
+              title: const Text('编辑方案'),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: TextButton(
+                    key: const Key('solution-save-button'),
+                    onPressed: _controller.busy ? null : _save,
+                    child: Text(_controller.busy ? '保存中…' : '保存'),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SectionCard(
-                      title: '基本信息',
-                      child: Column(
-                        children: [
-                          TextFormField(
-                            key: const Key('solution-name-field'),
-                            controller: _name,
-                            decoration: const InputDecoration(
-                              labelText: '方案名',
-                            ),
-                            textInputAction: TextInputAction.next,
-                            validator: (value) => (value ?? '').trim().isEmpty
-                                ? '方案名不能为空'
-                                : null,
+            body: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SectionCard(
+                          title: '基本信息',
+                          child: SolutionBasicFields(
+                            name: _controller.name,
+                            parent: _controller.parent,
+                            title: _controller.title,
+                            description: _controller.description,
                           ),
-                          const SizedBox(height: 12),
-                          TextFormField(
-                            key: const Key('solution-parent-field'),
-                            controller: _parent,
-                            decoration: const InputDecoration(
-                              labelText: '父方案',
-                              helperText: '可选；子方案名要以父方案名加 - 开头',
-                            ),
-                            textInputAction: TextInputAction.next,
-                            validator: (value) {
-                              final parent = (value ?? '').trim();
-                              final name = _name.text.trim();
-                              if (parent.isNotEmpty &&
-                                  !name.startsWith('$parent-')) {
-                                return '子方案名要以「$parent-」开头';
-                              }
-                              return null;
-                            },
+                        ),
+                        const SizedBox(height: 20),
+                        SectionCard(
+                          title: '正文',
+                          child: SolutionContentSection(
+                            content: _controller.content,
+                            onEdit: _editContent,
                           ),
+                        ),
+                        if (_controller.error != null) ...[
                           const SizedBox(height: 12),
-                          TextFormField(
-                            key: const Key('solution-title-field'),
-                            controller: _title,
-                            decoration: const InputDecoration(labelText: '标题'),
-                            textInputAction: TextInputAction.next,
-                            validator: (value) => (value ?? '').trim().isEmpty
-                                ? '标题不能为空'
-                                : null,
-                          ),
-                          const SizedBox(height: 12),
-                          TextFormField(
-                            key: const Key('solution-description-field'),
-                            controller: _description,
-                            decoration: const InputDecoration(labelText: '摘要'),
-                            maxLines: 2,
-                            textInputAction: TextInputAction.next,
+                          Text(
+                            _controller.error!,
+                            style: TextStyle(color: theme.colorScheme.error),
                           ),
                         ],
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: 20),
-                    SectionCard(
-                      title: '正文',
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ValueListenableBuilder<TextEditingValue>(
-                            valueListenable: _content,
-                            builder: (context, value, _) {
-                              final text = value.text;
-                              if (text.trim().isEmpty) {
-                                return Text(
-                                  '正文为空。',
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                );
-                              }
-                              return Text(
-                                text,
-                                maxLines: 6,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  height: 1.6,
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          ValueListenableBuilder<TextEditingValue>(
-                            valueListenable: _content,
-                            builder: (context, value, _) => OutlinedButton.icon(
-                              key: const Key('solution-content-edit-button'),
-                              onPressed: _editContent,
-                              icon: const Icon(Icons.edit_note_outlined),
-                              label: Text('编辑正文（共 ${value.text.length} 字）'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (_error != null) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        _error!,
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

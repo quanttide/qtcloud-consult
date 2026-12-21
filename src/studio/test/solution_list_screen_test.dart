@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:qtcloud_consult_studio/screens/solution_list_screen.dart';
 import 'package:qtcloud_consult_studio/services/provider_service.dart';
+import 'package:qtcloud_consult_studio/state/solutions_controller.dart';
 
 const List<Map<String, String>> _solutions = [
   {
@@ -42,7 +43,11 @@ ProviderService _service(List<int> statuses, {Object body = _solutions}) {
 
 Widget _page(ProviderService service) {
   return MaterialApp(
-    home: Scaffold(body: SolutionListScreen(service: service)),
+    home: Scaffold(
+      body: SolutionListScreen(
+        controller: SolutionsController(repository: service),
+      ),
+    ),
   );
 }
 

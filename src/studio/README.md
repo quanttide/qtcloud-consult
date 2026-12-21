@@ -30,17 +30,35 @@ flutter build web --release --no-web-resources-cdn
 ```
 lib/
 ├── main.dart                       入口：读构建参数，起 StudioApp
-├── app.dart                        外壳：地址齐了进导航外壳，缺了给配置提示
-├── services/provider_service.dart  实现标准库 SolutionRepository Port 的 provider 客户端（读 + 写，带 ETag / If-Match）
-├── services/draft_store.dart       编辑表单本地草稿存取
+├── app.dart                        外壳：地址齐了先登录，登录后进导航；仓库按令牌建一次
+├── core/
+│   ├── async_state.dart            异步四态：idle / loading / data / error
+│   └── studio_routes.dart          页面跳转集中一处（详情 / 编辑 / 正文）
+├── state/
+│   ├── async_controller.dart       列表 controller 基类：首次加载与重试
+│   ├── session_controller.dart     登录态：令牌与是否已登录
+│   ├── solutions_controller.dart   方案清单单一数据源：缓存与单条替换
+│   ├── solution_edit_controller.dart 编辑表单状态：脏判断、草稿、保存与冲突
+│   └── engagements_controller.dart 实施清单（接空仓储，预留）
+├── domain/
+│   └── engagement.dart             咨询问题与反馈模型（预留）
+├── data/
+│   ├── engagement_repository.dart  实施仓储端口与空实现（预留）
+│   └── markdown_file.dart          导入 .md 文本
+├── services/
+│   ├── provider_service.dart       实现标准库 SolutionRepository Port（读 + 写，带 ETag / If-Match）
+│   └── draft_store.dart            编辑表单本地草稿存取
+├── ui/
+│   ├── common/async_body.dart      加载 / 错误 / 内容统一渲染
+│   └── solutions/                  表单规则、基本信息区、正文区、正文编辑弹窗
 ├── widgets/section_card.dart       详情与编辑共用的分区卡片
 └── screens/
     ├── home_screen.dart            导航：宽屏侧边 / 窄屏底部，切方案与实施
     ├── solution_list_screen.dart   方案台账：响应式卡片 + 加载 / 错误重试 / 空态
     ├── solution_detail_screen.dart 方案详情：基本信息与正文分区、Markdown 渲染、字段一键复制、编辑入口
-    ├── solution_edit_screen.dart   编辑表单：与详情同序的方案名 / 父方案 / 标题 / 摘要 / 正文，顶栏保存、草稿恢复、冲突处理
+    ├── solution_edit_screen.dart   编辑表单：分区布局 + 顶栏保存、草稿恢复、冲突弹窗
     ├── solution_content_edit_screen.dart 正文整屏编辑：粘贴替换、导入 .md、清空、字数
-    └── engagement_list_screen.dart 实施页：建设中占位
+    └── engagement_list_screen.dart 实施页：空仓储时「建设中」，有数据后按问题卡片列出
 ```
 
 ## 发布

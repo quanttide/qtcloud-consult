@@ -1,8 +1,8 @@
-import 'dart:convert';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import '../data/markdown_file.dart';
+import '../ui/solutions/content_edit_dialogs.dart';
 
 /// 正文全文编辑页：正文独占整屏，键盘抬起时也不被压扁；支持粘贴替换、
 /// 从 .md 文件导入与清空，退出前有未保存提醒。
@@ -52,119 +52,37 @@ class _SolutionContentEditScreenState extends State<SolutionContentEditScreen> {
       _snack('剪贴板里没有文本');
       return;
     }
-    final confirmed = await _confirmReplace(text);
-    if (confirmed) {
+    if (await confirmReplaceContent(context, text) && mounted) {
       _controller.text = text;
     }
   }
 
   Future<void> _importFile() async {
-    List<PlatformFile> files;
+    String? text;
     try {
-      files = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['md', 'markdown', 'txt'],
-      );
+      text = await pickMarkdownText();
     } catch (error) {
       if (mounted) {
         _snack('读取文件失败：$error');
       }
       return;
     }
-    if (!mounted) {
+    if (!mounted || text == null) {
       return;
     }
-    if (files.isEmpty) {
-      return;
-    }
-    final text = utf8.decode(
-      await files.single.readAsBytes(),
-      allowMalformed: true,
-    );
-    if (!mounted) {
-      return;
-    }
-    final confirmed = await _confirmReplace(text);
-    if (confirmed) {
+    if (await confirmReplaceContent(context, text) && mounted) {
       _controller.text = text;
     }
   }
 
   Future<void> _clear() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('清空正文'),
-        content: const Text('清空后可以重新粘贴或输入，保存前不会影响线上内容。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('清空'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) {
+    if (await confirmClearContent(context) && mounted) {
       _controller.clear();
     }
   }
 
-  Future<bool> _confirmReplace(String text) async {
-    final preview = text.length > 300 ? '${text.substring(0, 300)}…' : text;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('替换整篇正文'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('共 ${text.length} 字，开头如下：'),
-            const SizedBox(height: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 200),
-              child: SingleChildScrollView(child: Text(preview)),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('替换正文'),
-          ),
-        ],
-      ),
-    );
-    return ok == true;
-  }
-
   Future<void> _confirmDiscard() async {
-    final discard = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('放弃未保存的修改？'),
-        content: const Text('正文改过还没点「完成」，返回将丢掉这些改动。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('继续编辑'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('放弃'),
-          ),
-        ],
-      ),
-    );
-    if (discard == true && mounted) {
+    if (await confirmDiscardContent(context) && mounted) {
       setState(() => _approvedLeave = true);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -241,7 +159,10 @@ class _SolutionContentEditScreenState extends State<SolutionContentEditScreen> {
               ),
               Divider(height: 1, color: theme.colorScheme.outlineVariant),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: Row(
                   children: [
                     Text(

@@ -1,60 +1,64 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:quanttide_consult/quanttide_consult.dart';
 
-import 'solution_detail_screen.dart';
+import '../core/async_state.dart';
+import '../core/studio_routes.dart';
+import '../state/solutions_controller.dart';
+import '../ui/common/async_body.dart';
 
 /// 方案台账：列 provider 的全部方案，响应式卡片排布，点卡片进详情。
+///
+/// 清单来自外壳持有的 [SolutionsController]；本页只在第一次进入时触发取数，
+/// 切走再回来直接复用缓存。
 class SolutionListScreen extends StatefulWidget {
   /// 构造台账页。
-  const SolutionListScreen({super.key, required this.service});
+  const SolutionListScreen({super.key, required this.controller});
 
-  /// 方案仓储 Port。
-  final SolutionRepository service;
+  /// 方案清单 controller。
+  final SolutionsController controller;
 
   @override
   State<SolutionListScreen> createState() => _SolutionListScreenState();
 }
 
 class _SolutionListScreenState extends State<SolutionListScreen> {
-  late Future<List<Solution>> _solutions;
-
   @override
   void initState() {
     super.initState();
-    _solutions = list(widget.service);
+    unawaited(widget.controller.ensureLoaded());
   }
 
-  void _reload() {
-    setState(() {
-      _solutions = list(widget.service);
-    });
+  @override
+  void didUpdateWidget(covariant SolutionListScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // widget 被复用、controller 换了实例时，新实例还停在 idle，要重新触发取数。
+    if (!identical(oldWidget.controller, widget.controller)) {
+      unawaited(widget.controller.ensureLoaded());
+    }
   }
 
   Future<void> _openDetail(Solution solution) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SolutionDetailScreen(
-          solution: solution,
-          repository: widget.service,
-        ),
-      ),
+    await StudioRoutes.openSolutionDetail(
+      context,
+      solution: solution,
+      repository: widget.controller.repository,
+      onUpdated: widget.controller.updateOne,
     );
-    if (mounted) {
-      _reload();
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<Solution>>(
-      future: _solutions,
-      builder: (context, snapshot) {
-        final solutions = snapshot.data;
+    return AnimatedBuilder(
+      animation: widget.controller,
+      builder: (context, _) {
+        final state = widget.controller.state;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _header(context, solutions?.length),
-            Expanded(child: _body(context, snapshot)),
+            _header(context, state.data?.length),
+            Expanded(child: _body(context, state)),
           ],
         );
       },
@@ -76,7 +80,7 @@ class _SolutionListScreenState extends State<SolutionListScreen> {
             ),
           const Spacer(),
           IconButton(
-            onPressed: _reload,
+            onPressed: widget.controller.refresh,
             tooltip: '刷新',
             icon: const Icon(Icons.refresh),
           ),
@@ -85,18 +89,18 @@ class _SolutionListScreenState extends State<SolutionListScreen> {
     );
   }
 
-  Widget _body(BuildContext context, AsyncSnapshot<List<Solution>> snapshot) {
-    if (snapshot.connectionState != ConnectionState.done) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (snapshot.hasError) {
-      return _ErrorPanel(message: snapshot.error.toString(), onRetry: _reload);
-    }
-    final solutions = snapshot.data ?? const <Solution>[];
-    if (solutions.isEmpty) {
-      return const Center(child: Text('服务端还没有方案。'));
-    }
-    return _SolutionCards(solutions: solutions, onOpen: _openDetail);
+  Widget _body(BuildContext context, AsyncState<List<Solution>> state) {
+    return AsyncBody<List<Solution>>(
+      state: state,
+      errorTitle: '方案没拉到',
+      onRetry: widget.controller.refresh,
+      builder: (context, solutions) {
+        if (solutions.isEmpty) {
+          return const Center(child: Text('服务端还没有方案。'));
+        }
+        return _SolutionCards(solutions: solutions, onOpen: _openDetail);
+      },
+    );
   }
 }
 
@@ -202,30 +206,6 @@ class _SolutionCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorPanel extends StatelessWidget {
-  const _ErrorPanel({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('方案没拉到：$message', textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('重试')),
-          ],
         ),
       ),
     );

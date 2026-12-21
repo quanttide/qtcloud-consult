@@ -5,6 +5,8 @@ import 'auth/session.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/provider_service.dart';
+import 'state/session_controller.dart';
+import 'state/solutions_controller.dart';
 
 /// 量潮咨询云 Studio 外壳：地址齐了先登录，登录后进方案台账；缺配置先提示怎么配。
 class StudioApp extends StatefulWidget {
@@ -26,7 +28,44 @@ class StudioApp extends StatefulWidget {
 }
 
 class _StudioAppState extends State<StudioApp> {
-  String? _token;
+  final SessionController _session = SessionController();
+  ProviderService? _provider;
+  SolutionsController? _solutions;
+
+  @override
+  void initState() {
+    super.initState();
+    _session.addListener(_syncRepository);
+  }
+
+  @override
+  void dispose() {
+    _session.removeListener(_syncRepository);
+    _session.dispose();
+    super.dispose();
+  }
+
+  /// 令牌变了才换仓库：仓库按登录态建一次并复用到退出，条件更新用的 ETag 不丢。
+  void _syncRepository() {
+    if (_session.token == null) {
+      _provider = null;
+      _solutions = null;
+      return;
+    }
+    if (_provider != null) {
+      return;
+    }
+    final providerUrl = widget.providerUrl.trim();
+    if (providerUrl.isEmpty) {
+      return;
+    }
+    final provider = ProviderService(
+      baseUrl: providerUrl,
+      token: _session.token,
+    );
+    _provider = provider;
+    _solutions = SolutionsController(repository: provider);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,14 +93,23 @@ class _StudioAppState extends State<StudioApp> {
     if (provider.isEmpty || auth.isEmpty) {
       return const _NotConfigured();
     }
-    if (_token == null) {
-      return LoginScreen(
-        auth: AuthClient(baseUrl: auth),
-        onLoggedIn: (token) => setState(() => _token = token),
-      );
-    }
-    return HomeScreen(
-      service: ProviderService(baseUrl: provider, token: _token),
+    return AnimatedBuilder(
+      animation: _session,
+      builder: (context, _) {
+        if (!_session.signedIn) {
+          return LoginScreen(
+            auth: AuthClient(baseUrl: auth),
+            onLoggedIn: _session.signIn,
+          );
+        }
+        final solutions = _solutions;
+        if (solutions == null) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        return HomeScreen(solutions: solutions);
+      },
     );
   }
 }

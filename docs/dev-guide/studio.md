@@ -7,16 +7,34 @@
 ```
 lib/
 ├── main.dart                 入口：读两个构建参数
-├── app.dart                  外壳：地址缺 → 配置提示；未登录 → 登录页；登录后 → 导航外壳
+├── app.dart                  外壳：地址缺 → 配置提示；未登录 → 登录页；登录后 → 导航外壳；仓库按令牌建一次
+├── core/
+│   ├── async_state.dart      异步四态 idle / loading / data / error
+│   └── studio_routes.dart    页面跳转集中一处（详情 / 编辑 / 正文）
+├── state/
+│   ├── async_controller.dart       列表 controller 基类
+│   ├── session_controller.dart     登录态
+│   ├── solutions_controller.dart   方案清单单一数据源
+│   ├── solution_edit_controller.dart 编辑表单状态与保存流程
+│   └── engagements_controller.dart 实施清单（预留）
+├── domain/engagement.dart    咨询问题与反馈模型（预留）
+├── data/
+│   ├── engagement_repository.dart  实施仓储端口与空实现
+│   └── markdown_file.dart          导入 .md 文本
 ├── auth/session.dart         身份云客户端：/oauth/token（password 模式）换令牌
 ├── screens/login_screen.dart 登录页
 ├── screens/home_screen.dart  导航外壳：宽屏侧边 / 窄屏底部，切方案与实施
-├── screens/solution_list_screen.dart   方案页：响应式卡片（最小宽 320，最多 4 列），只留数量与刷新
+├── screens/solution_list_screen.dart   方案页：响应式卡片，读 SolutionsController 缓存
 ├── screens/solution_detail_screen.dart 方案详情：基本信息与正文分区，Markdown 渲染与编辑入口
-├── screens/solution_edit_screen.dart   编辑表单：与详情同序的 name / parent / title / description / content
-├── widgets/section_card.dart          详情与编辑共用的分区卡片
-├── screens/engagement_list_screen.dart 实施页：图标与「建设中」
-└── services/provider_service.dart  实现标准库 SolutionRepository 读写 Port
+├── screens/solution_edit_screen.dart   编辑表单：分区布局，状态与保存在 SolutionEditController
+├── screens/solution_content_edit_screen.dart 正文整屏编辑
+├── screens/engagement_list_screen.dart 实施页：空仓储时「建设中」
+├── ui/common/async_body.dart         加载 / 错误 / 内容统一渲染
+├── ui/solutions/                     表单规则、基本信息区、正文区、正文弹窗
+├── widgets/section_card.dart         详情与编辑共用的分区卡片
+└── services/
+    ├── provider_service.dart         实现标准库 SolutionRepository 读写 Port
+    └── draft_store.dart              本地草稿存取
 ```
 
 ## 构建参数
