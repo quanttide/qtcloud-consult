@@ -8,6 +8,7 @@
 
 方案与咨询数据面（Go）：`/solutions` 与 `/consultations` 增删改查，数据落 OSS 桶；方案清单与咨询清单是正本。
 
+- 线上数据：7 条方案（新增 `organization-management`、`product-development`）；3 条咨询均已 adopt 到对应方案、进入实施中（各 5 条验收勾选）
 - 版本：`0.1.4`
 - 发布：`provider/v*` → Deploy Provider（镜像推 ACR → terraform apply → 回读版本）
 - 线上：`api.quanttide.com/qtcloud-consult`（含 5 条 consultations 网关路由；

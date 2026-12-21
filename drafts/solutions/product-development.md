@@ -2,7 +2,7 @@
 
 - `name`：`product-development`
 - `parent`：（留空，顶层方案）
-- `title`：量潮产品研发
+- `title`：量潮产品研发解决方案
 - `description`：先把「可试用原型」定义清楚：目标用户能独立完成核心动作的最小界面，做完就能找人来试。
 
 ## 困境

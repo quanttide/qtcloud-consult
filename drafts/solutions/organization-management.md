@@ -2,7 +2,7 @@
 
 - `name`：`organization-management`
 - `parent`：（留空，顶层方案）
-- `title`：量潮组织管理
+- `title`：量潮组织管理解决方案
 - `description`：把职责写成可查的清单，再连同权限、资料与待办转移给接手人——职责能说清，也能交出去。
 
 ## 困境
