@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:qtcloud_consult_studio/data/consultation_repository.dart';
+import 'package:qtcloud_consult_studio/domain/consultation.dart';
 import 'package:qtcloud_consult_studio/screens/home_screen.dart';
 import 'package:qtcloud_consult_studio/services/provider_service.dart';
+import 'package:qtcloud_consult_studio/state/consultations_controller.dart';
 import 'package:qtcloud_consult_studio/state/solutions_controller.dart';
 
 const List<Map<String, String>> _solutions = [
@@ -32,8 +35,19 @@ ProviderService _service() {
 
 Widget _page() {
   return MaterialApp(
-    home: HomeScreen(solutions: SolutionsController(repository: _service())),
+    home: HomeScreen(
+      solutions: SolutionsController(repository: _service()),
+      consultations: ConsultationsController(repository: _EmptyConsultations()),
+    ),
   );
+}
+
+/// 咨询页要有个空仓储，免得测试里发真请求。
+class _EmptyConsultations implements ConsultationRepository {
+  @override
+  Future<List<Consultation>> list({String? status, String? solution}) async {
+    return const <Consultation>[];
+  }
 }
 
 void main() {
@@ -43,6 +57,7 @@ void main() {
 
     expect(find.text('量潮咨询云 Studio'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('咨询'), findsOneWidget);
     expect(find.text('方案'), findsWidgets);
     expect(find.text('实施'), findsOneWidget);
     expect(find.text('AI 编程'), findsOneWidget);
@@ -55,7 +70,7 @@ void main() {
     await tester.tap(find.text('实施'));
     await tester.pumpAndSettle();
 
-    expect(find.text('建设中'), findsOneWidget);
+    expect(find.text('还没有实施中的咨询。'), findsOneWidget);
     expect(find.text('AI 编程'), findsNothing);
 
     await tester.tap(find.text('方案'));
@@ -75,6 +90,7 @@ void main() {
 
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byType(VerticalDivider), findsOneWidget);
+    expect(find.text('咨询'), findsWidgets);
     expect(find.text('方案'), findsWidgets);
     expect(find.text('实施'), findsOneWidget);
     expect(find.text('AI 编程'), findsOneWidget);

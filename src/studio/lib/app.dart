@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'auth/session.dart';
+import 'data/consultation_repository.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/provider_service.dart';
+import 'state/consultations_controller.dart';
 import 'state/session_controller.dart';
 import 'state/solutions_controller.dart';
 
@@ -31,6 +33,7 @@ class _StudioAppState extends State<StudioApp> {
   final SessionController _session = SessionController();
   ProviderService? _provider;
   SolutionsController? _solutions;
+  ConsultationsController? _consultations;
 
   @override
   void initState() {
@@ -41,6 +44,8 @@ class _StudioAppState extends State<StudioApp> {
   @override
   void dispose() {
     _session.removeListener(_syncRepository);
+    _solutions?.dispose();
+    _consultations?.dispose();
     _session.dispose();
     super.dispose();
   }
@@ -48,8 +53,11 @@ class _StudioAppState extends State<StudioApp> {
   /// 令牌变了才换仓库：仓库按登录态建一次并复用到退出，条件更新用的 ETag 不丢。
   void _syncRepository() {
     if (_session.token == null) {
+      _solutions?.dispose();
+      _consultations?.dispose();
       _provider = null;
       _solutions = null;
+      _consultations = null;
       return;
     }
     if (_provider != null) {
@@ -65,6 +73,12 @@ class _StudioAppState extends State<StudioApp> {
     );
     _provider = provider;
     _solutions = SolutionsController(repository: provider);
+    _consultations = ConsultationsController(
+      repository: HttpConsultationRepository(
+        baseUrl: providerUrl,
+        token: _session.token,
+      ),
+    );
   }
 
   @override
@@ -103,12 +117,13 @@ class _StudioAppState extends State<StudioApp> {
           );
         }
         final solutions = _solutions;
-        if (solutions == null) {
+        final consultations = _consultations;
+        if (solutions == null || consultations == null) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        return HomeScreen(solutions: solutions);
+        return HomeScreen(solutions: solutions, consultations: consultations);
       },
     );
   }

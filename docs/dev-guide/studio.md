@@ -1,6 +1,6 @@
 # studio 开发指南
 
-`src/studio` 是方案台账（Flutter Web）：登录后在「方案」页读 provider 的 `GET /solutions`，以响应式卡片列全部方案，点卡片进详情看标识、摘要与 Markdown 正文（`flutter_markdown_plus` 渲染）；详情页右上角进编辑表单，整条保存方案名、父方案、标题、摘要与正文。登录后外壳有「方案」与「实施」两个导航项：宽屏（≥840）用侧边导航，窄屏用底部导航；实施页数据面还没有资源，只给图标与「建设中」占位。方案模型、仓储 Port 与错误类型来自标准库 `quanttide_consult`，本仓只保留 provider 的 HTTP 实现。
+`src/studio` 是咨询工作台（Flutter Web）：登录后在上壳导航分「咨询 / 方案 / 实施」三页（宽屏 ≥840 侧边导航、窄屏底部导航）。咨询页读 provider 的 `GET /consultations`，按四态筛选；方案页读 `GET /solutions`，以响应式卡片列全部方案，点卡片进详情看标识、摘要与 Markdown 正文（`flutter_markdown_plus` 渲染），详情页右上角进编辑表单，整条保存方案名、父方案、标题、摘要与正文；实施页读同一份咨询清单，只列已关联方案的条目。实施状态的四态为 `pending` / `in_progress` / `verifying` / `resolved`。方案模型、仓储 Port 与错误类型来自标准库 `quanttide_consult`，本仓只保留 provider 的 HTTP 实现。
 
 ## 结构
 
@@ -15,21 +15,23 @@ lib/
 │   ├── async_controller.dart       列表 controller 基类
 │   ├── session_controller.dart     登录态
 │   ├── solutions_controller.dart   方案清单单一数据源
+│   ├── consultations_controller.dart 咨询清单控制器
 │   ├── solution_edit_controller.dart 编辑表单状态与保存流程
-│   └── engagements_controller.dart 实施清单（预留）
-├── domain/engagement.dart    咨询问题与反馈模型（预留）
+├── domain/consultation.dart  咨询单与反馈模型
 ├── data/
-│   ├── engagement_repository.dart  实施仓储端口与空实现
+│   ├── consultation_repository.dart 咨询仓储 Port 与 HTTP 实现
 │   └── markdown_file.dart          导入 .md 文本
 ├── auth/session.dart         身份云客户端：/oauth/token（password 模式）换令牌
 ├── screens/login_screen.dart 登录页
-├── screens/home_screen.dart  导航外壳：宽屏侧边 / 窄屏底部，切方案与实施
+├── screens/home_screen.dart  导航外壳：宽屏侧边 / 窄屏底部，切咨询与方案与实施
+├── screens/consultation_list_screen.dart 咨询页：四态筛选 + 咨询单卡片
 ├── screens/solution_list_screen.dart   方案页：响应式卡片，读 SolutionsController 缓存
 ├── screens/solution_detail_screen.dart 方案详情：基本信息与正文分区，Markdown 渲染与编辑入口
 ├── screens/solution_edit_screen.dart   编辑表单：分区布局，状态与保存在 SolutionEditController
 ├── screens/solution_content_edit_screen.dart 正文整屏编辑
-├── screens/engagement_list_screen.dart 实施页：空仓储时「建设中」
+├── screens/engagement_list_screen.dart 实施页：只列已关联方案的咨询
 ├── ui/common/async_body.dart         加载 / 错误 / 内容统一渲染
+├── ui/consultations/                 咨询状态徽标
 ├── ui/solutions/                     表单规则、基本信息区、正文区、正文弹窗
 ├── widgets/section_card.dart         详情与编辑共用的分区卡片
 └── services/

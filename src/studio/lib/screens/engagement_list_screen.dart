@@ -2,17 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../domain/engagement.dart';
-import '../state/engagements_controller.dart';
+import '../domain/consultation.dart';
+import '../state/consultations_controller.dart';
 import '../ui/common/async_body.dart';
+import '../ui/consultations/consultation_status_chip.dart';
 
-/// 实施页：数据面还没有实施资源，接空仓储时给「建设中」；有数据后按问题卡片列出。
+/// 实施页：只列已关联方案的咨询，看状态、勾选进度与交付物。
 class EngagementListScreen extends StatefulWidget {
   /// 构造实施页。
   const EngagementListScreen({super.key, required this.controller});
 
-  /// 咨询问题 controller。
-  final EngagementsController controller;
+  /// 咨询清单 controller。
+  final ConsultationsController controller;
 
   @override
   State<EngagementListScreen> createState() => _EngagementListScreenState();
@@ -38,15 +39,22 @@ class _EngagementListScreenState extends State<EngagementListScreen> {
     return AnimatedBuilder(
       animation: widget.controller,
       builder: (context, _) {
-        return AsyncBody<List<ConsultationQuestion>>(
+        return AsyncBody<List<Consultation>>(
           state: widget.controller.state,
           errorTitle: '实施没拉到',
           onRetry: widget.controller.refresh,
-          builder: (context, questions) {
-            if (questions.isEmpty) {
-              return const _Empty();
+          builder: (context, all) {
+            final items = widget.controller.engagements;
+            if (items.isEmpty) {
+              return const Center(child: Text('还没有实施中的咨询。'));
             }
-            return _QuestionList(questions: questions);
+            return ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              itemCount: items.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 10),
+              itemBuilder: (context, index) =>
+                  _EngagementCard(item: items[index]),
+            );
           },
         );
       },
@@ -54,57 +62,66 @@ class _EngagementListScreenState extends State<EngagementListScreen> {
   }
 }
 
-class _Empty extends StatelessWidget {
-  const _Empty();
+class _EngagementCard extends StatelessWidget {
+  const _EngagementCard({required this.item});
+
+  final Consultation item;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.construction_outlined,
-            size: 48,
-            color: scheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            '建设中',
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final total = item.checks.length;
+    final done = item.checkedCount;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                ConsultationStatusChip(status: item.status),
+                const Spacer(),
+                Text(
+                  '方案 · ${item.solution}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 10),
+            Text(
+              item.question,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              total == 0 ? '尚无实施步骤' : '已勾选 $done / $total 步',
+              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+            ),
+            if (item.delivery.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                '交付 · ${item.delivery}',
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+            ],
+            if (item.feedback.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                '最近反馈 · ${item.feedback.last.note}',
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+            ],
+          ],
+        ),
       ),
-    );
-  }
-}
-
-class _QuestionList extends StatelessWidget {
-  const _QuestionList({required this.questions});
-
-  final List<ConsultationQuestion> questions;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: questions.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 10),
-      itemBuilder: (context, index) {
-        final question = questions[index];
-        return Card(
-          margin: EdgeInsets.zero,
-          child: ListTile(
-            title: Text(question.question),
-            subtitle: Text(question.hope),
-            trailing: Chip(label: Text(question.status.label)),
-          ),
-        );
-      },
     );
   }
 }

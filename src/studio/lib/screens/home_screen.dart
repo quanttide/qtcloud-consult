@@ -1,24 +1,31 @@
 import 'package:flutter/material.dart';
 
-import '../data/engagement_repository.dart';
+import '../screens/consultation_list_screen.dart';
 import '../screens/engagement_list_screen.dart';
 import '../screens/solution_list_screen.dart';
-import '../state/engagements_controller.dart';
+import '../state/consultations_controller.dart';
 import '../state/solutions_controller.dart';
 
-/// Studio 导航分区：方案台账与实施台账。
-enum StudioDestination { solutions, engagements }
+/// Studio 导航分区：咨询、方案、实施。
+enum StudioDestination { consultations, solutions, engagements }
 
-/// 登录后的 Studio 外壳：宽屏侧边导航，窄屏底部导航，切换方案与实施。
+/// 登录后的 Studio 外壳：宽屏侧边导航，窄屏底部导航。
 ///
-/// 清单 controller 由外壳持有：切走再切回时直接复用同一份缓存，
-/// 不会因为页面重建而重新拉取清单。
+/// 咨询与实施共用同一个 [ConsultationsController]；方案用 [SolutionsController]。
+/// controller 由外壳外层持有，切走再切回不重新拉取。
 class HomeScreen extends StatefulWidget {
   /// 构造外壳。
-  const HomeScreen({super.key, required this.solutions});
+  const HomeScreen({
+    super.key,
+    required this.solutions,
+    required this.consultations,
+  });
 
   /// 方案清单 controller。
   final SolutionsController solutions;
+
+  /// 咨询清单 controller。
+  final ConsultationsController consultations;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -27,18 +34,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   StudioDestination _destination = StudioDestination.solutions;
 
-  // 数据面还没有 engagements 资源，先接空仓储；接口与页面已就位。
-  late final EngagementsController _engagements = EngagementsController(
-    repository: const InMemoryEngagementRepository(),
-  );
-
   static const double _wideBreakpoint = 840;
-
-  @override
-  void dispose() {
-    _engagements.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,11 +42,14 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= _wideBreakpoint;
         final page = switch (_destination) {
+          StudioDestination.consultations => ConsultationListScreen(
+            controller: widget.consultations,
+          ),
           StudioDestination.solutions => SolutionListScreen(
             controller: widget.solutions,
           ),
           StudioDestination.engagements => EngagementListScreen(
-            controller: _engagements,
+            controller: widget.consultations,
           ),
         };
         if (wide) {
@@ -78,6 +77,11 @@ class _HomeScreenState extends State<HomeScreen> {
             onDestinationSelected: (index) =>
                 _select(StudioDestination.values[index]),
             destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.forum_outlined),
+                selectedIcon: Icon(Icons.forum),
+                label: '咨询',
+              ),
               NavigationDestination(
                 icon: Icon(Icons.menu_book_outlined),
                 selectedIcon: Icon(Icons.menu_book),
@@ -130,6 +134,12 @@ class _SideNav extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          _navItem(
+            context,
+            StudioDestination.consultations,
+            Icons.forum_outlined,
+            '咨询',
           ),
           _navItem(
             context,

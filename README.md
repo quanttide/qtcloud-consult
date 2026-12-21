@@ -5,8 +5,8 @@
 - **site**（`src/site`）——产品站（Vite + React）：解决方案的孵化容器，讲四步故事，入口指向 lite。
 - **cli**（`src/cli`）——命令行（Rust）：`solution list / get / create / update / delete` 对着数据面看方案、改方案。
 - **lite**（`src/lite`）——解决方案清单站（Vite + React）：运行时从 provider 取清单，方案页公开看、我的页登录；点卡片进 Markdown 详情。
-- **studio**（`src/studio`）——方案台账（Flutter Web）：登录后列 provider 里的方案，响应式卡片与详情、Markdown 渲染与完整编辑；实施页占位「建设中」。
-- **provider**（`src/provider`）——方案数据面服务（Go）：清单正本在这里，lite / studio / cli 经接口读写，改方案不用发版前端。模块 `github.com/quanttide/qtcloud-consult-provider`，二进制 `qtcloud-consult-provider`，环境变量前缀 `QTCLOUD_CONSULT_`（OSS 凭证沿用组织统一的 `QTCLOUD_OSS_`）。
+- **studio**（`src/studio`）——咨询工作台（Flutter Web）：登录后分「咨询 / 方案 / 实施」三页；咨询与实施读 provider 的咨询清单，方案页列方案、响应式卡片与详情、Markdown 渲染与完整编辑。
+- **provider**（`src/provider`）——数据面服务（Go）：方案与咨询清单正本在这里，lite / studio / cli 经接口读写，改内容不用发版前端。模块 `github.com/quanttide/qtcloud-consult-provider`，二进制 `qtcloud-consult-provider`，环境变量前缀 `QTCLOUD_CONSULT_`（OSS 凭证沿用组织统一的 `QTCLOUD_OSS_`）。
 - **tests**（`tests`）——跨组件验收测试（Go）：合成方案夹具 → CLI solution create → provider 存取 → CLI solution list，重启后仍在；聚合检出下对拍两个 CLI。
 
 ## 目录
@@ -15,7 +15,7 @@
 - `src/site` — 产品站（Vite + React，见其 [README](src/site/README.md)）
 - `src/cli` — 命令行工具（Rust，见其 [README](src/cli/README.md)）
 - `src/lite` — 解决方案清单站（Vite + React）
-- `src/studio` — 方案台账（Flutter，见其 [README](src/studio/README.md)）
+- `src/studio` — 咨询工作台（Flutter，见其 [README](src/studio/README.md)）
 - `src/provider` — 解决方案清单数据面服务（Go，见其 [README](src/provider/README.md)）
 - `tests` — 跨组件验收测试（Go，见其 [README](tests/README.md)）
 - `manifests/terraform` — 基础设施：数据桶 `qtcloud-consult-provider`、FC 函数 `qtcloud-consult-prod`、HTTP 触发器，以及站点桶 `qtcloud-consult-site` / `qtcloud-consult-studio` 与它们的 CDN、DNS（状态键 `qtcloud-consult/provider.tfstate`，各 workflow 只 apply 自己的资源）
