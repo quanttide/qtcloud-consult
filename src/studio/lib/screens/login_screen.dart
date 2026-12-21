@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../auth/session.dart';
+import '../ui/common/studio_form_field.dart';
+import '../ui/studio_theme.dart';
 
 /// 登录页：账号密码换令牌，成功后由外壳切进台账。
 ///
@@ -84,6 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('量潮咨询云 Studio')),
       body: Center(
@@ -93,61 +96,78 @@ class _LoginScreenState extends State<LoginScreen> {
             padding: const EdgeInsets.all(24),
             child: Form(
               key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    '登录后查看方案台账',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text('方案放在数据面上，登录后按你的账号给。'),
-                  const SizedBox(height: 24),
-                  TextFormField(
-                    controller: _username,
-                    decoration: const InputDecoration(labelText: '用户名'),
-                    autofillHints: const [AutofillHints.username],
-                    validator: (value) =>
-                        (value ?? '').trim().isEmpty ? '用户名不能为空' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _password,
-                    decoration: const InputDecoration(labelText: '密码'),
-                    obscureText: true,
-                    autofillHints: const [AutofillHints.password],
-                    validator: (value) =>
-                        (value ?? '').isEmpty ? '密码不能为空' : null,
-                  ),
-                  if (_status != null) ...[
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+              child: Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(26),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('登录后查看方案台账', style: theme.textTheme.titleLarge),
+                      const SizedBox(height: 8),
+                      Text(
+                        '方案放在数据面上，登录后按你的账号给。',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: StudioColors.muted,
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(_status!)),
-                      ],
-                    ),
-                  ],
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: _busy ? null : _login,
-                    child: Text(_busy ? '登录中…' : '登录'),
+                      const SizedBox(height: 24),
+                      StudioFormField(
+                        label: '用户名',
+                        child: TextFormField(
+                          key: const Key('login-username-field'),
+                          controller: _username,
+                          decoration: const InputDecoration(),
+                          autofillHints: const [AutofillHints.username],
+                          validator: (value) =>
+                              (value ?? '').trim().isEmpty ? '用户名不能为空' : null,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      StudioFormField(
+                        label: '密码',
+                        child: TextFormField(
+                          key: const Key('login-password-field'),
+                          controller: _password,
+                          decoration: const InputDecoration(),
+                          obscureText: true,
+                          autofillHints: const [AutofillHints.password],
+                          validator: (value) =>
+                              (value ?? '').isEmpty ? '密码不能为空' : null,
+                        ),
+                      ),
+                      if (_status != null) ...[
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(_status!)),
+                          ],
+                        ),
+                      ],
+                      if (_error != null) ...[
+                        const SizedBox(height: 14),
+                        Text(
+                          _error!,
+                          style: TextStyle(
+                            color: theme.colorScheme.error,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 22),
+                      FilledButton(
+                        onPressed: _busy ? null : _login,
+                        child: Text(_busy ? '登录中…' : '登录'),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),

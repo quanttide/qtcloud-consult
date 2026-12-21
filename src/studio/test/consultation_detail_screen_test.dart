@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quanttide_consult/quanttide_consult.dart';
+import 'package:qtcloud_consult_studio/core/studio_routes.dart';
 import 'package:qtcloud_consult_studio/data/consultation_repository.dart';
 import 'package:qtcloud_consult_studio/domain/consultation.dart';
 import 'package:qtcloud_consult_studio/screens/consultation_detail_screen.dart';
@@ -11,6 +12,7 @@ class _FakeConsultationRepo implements ConsultationRepository {
   _FakeConsultationRepo(List<Consultation> items) : _items = [...items];
 
   final List<Consultation> _items;
+  final List<String> deletedIds = [];
   Consultation? lastUpdated;
 
   @override
@@ -48,7 +50,10 @@ class _FakeConsultationRepo implements ConsultationRepository {
   }
 
   @override
-  Future<void> delete(String id) async {}
+  Future<void> delete(String id) async {
+    deletedIds.add(id);
+    _items.removeWhere((item) => item.id == id);
+  }
 }
 
 class _FakeSolutionRepo implements SolutionRepository {
@@ -233,5 +238,52 @@ void main() {
     expect(tile.onChanged, isNull);
     expect(find.textContaining('原型已上线'), findsOneWidget);
     expect(find.text('反馈效果'), findsOneWidget);
+  });
+
+  testWidgets('详情页可删除咨询，确认后回到上一页并从缓存移除', (tester) async {
+    const item = Consultation(
+      id: '00000000-0000-4000-8000-000000000014',
+      question: 'ces',
+      hope: 'ces',
+      background: 'ces',
+      urgent: true,
+    );
+    final repo = _FakeConsultationRepo([item]);
+    final (consultations, solutions) = await _controllers(repo);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Center(
+              child: FilledButton(
+                onPressed: () => StudioRoutes.openConsultationDetail(
+                  context,
+                  consultation: item,
+                  consultations: consultations,
+                  solutions: solutions,
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('consultation-delete-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('删除这条咨询？'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('consultation-delete-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(repo.deletedIds, [item.id]);
+    expect(consultations.byId(item.id), isNull);
+    expect(find.text('删除这条咨询？'), findsNothing);
+    expect(find.text('open'), findsOneWidget);
+    expect(find.text('已删除咨询'), findsOneWidget);
   });
 }

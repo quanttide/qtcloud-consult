@@ -34,7 +34,11 @@ lib/
 ├── screens/solution_edit_screen.dart   编辑表单：分区布局，状态与保存在 SolutionEditController
 ├── screens/solution_content_edit_screen.dart 正文整屏编辑
 ├── screens/engagement_list_screen.dart 实施页：只列已关联方案的咨询，点进详情
+├── ui/studio_theme.dart              原型同款主题：配色、卡片、按钮、表单、弹窗与轻提示
 ├── ui/common/async_body.dart         加载 / 错误 / 内容统一渲染
+├── ui/common/studio_form_field.dart  标签在输入框上方的表单字段
+├── ui/common/studio_dialog.dart      原型风格弹窗与遮罩
+├── ui/common/studio_page.dart        页面标题、浅绿渐变横幅与页边距
 ├── ui/consultations/                 咨询状态徽标与操作弹窗
 ├── ui/solutions/                     表单规则、基本信息区、正文区、正文弹窗
 ├── widgets/section_card.dart         详情与编辑共用的分区卡片
@@ -65,6 +69,10 @@ flutter run -d chrome \
 
 详情页右上角「编辑方案」进 `SolutionEditScreen`。详情与编辑共用 `SectionCard` 分区，字段顺序一致：方案名、父方案、标题、摘要、正文；详情页 AppBar 是「方案详情」，基本信息与正文各在一张描边卡片里，正文区单独渲染 Markdown。保存调用标准库 `update(repository, id, solution)`（先整条校验），由 `ProviderService.update` 发 `PUT /solutions/{id}` 并带 `Authorization: Bearer`；成功回到详情并刷新台账清单，失败把应用层错误文案留在表单里。`ProviderService` 实现完整 `SolutionRepository`，`create` / `update` / `delete` 分别对 `POST /solutions`、`PUT /solutions/{id}`、`DELETE /solutions/{id}`。
 
+## 界面与表单
+
+界面视觉与表单参考 Studio 原型（`prototype-studio.html`）：浅绿页面底 `#F7FAF6`、侧栏 `#EFF4EE`、白色描边圆角卡片、浅绿渐变横幅、主色 `#126C50`、深色轻提示；主题集中在 `lib/ui/studio_theme.dart`。表单字段统一用 `StudioFormField` 把标签放在输入框上方；弹窗统一走 `StudioDialog` / `showStudioDialog`（圆角 19 浅底、右上角关闭、内容可滚动、底部右侧动作区）。
+
 ## 咨询与实施
 
 咨询单在 provider 是独立资源 `/consultations`（见 `docs/api-references/provider.md`），Studio 用 `HttpConsultationRepository` 读写：`list` / `get` / `create` / `update` / `delete`，写请求带 `Authorization: Bearer`。
@@ -75,6 +83,7 @@ flutter run -d chrome \
 - 条件更新：进详情先 `GET /consultations/{id}` 记住 ETag，保存 `PUT /consultations/{id}` 带 `If-Match`；412 提示「载入最新 / 覆盖远端」，不静默覆盖。
 - 实施页卡片点进同一详情页继续勾选与交付；验收标准从关联方案的 `Solution.criteria` 提取，方案正文改了标准长度以当前为准。
 - 反馈条目带 `author`：界面上不填，服务端按调用方身份回填，详情页反馈卡片标题显示反馈人。
+- 删除：咨询详情右上角「删除」先确认，成功后调 `ConsultationsController.delete`（`DELETE /consultations/{id}` 并从缓存移除）并返回上一页；任何状态都可删。
 - 方案详情底部的「用此方案发起咨询」打开提问表单并预选该方案；提交后同样进详情。
 
 ## 检查

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../domain/consultation.dart';
 import '../state/consultations_controller.dart';
 import '../state/solutions_controller.dart';
-import '../widgets/section_card.dart';
+import '../ui/common/studio_form_field.dart';
 
 /// 提出问题：登记一条新的咨询单，默认进入待响应。
 ///
@@ -105,77 +105,85 @@ class _ConsultationCreateScreenState extends State<ConsultationCreateScreen> {
         title: const Text('提出问题'),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: TextButton(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton(
               key: const Key('consultation-create-submit'),
               onPressed: _busy ? null : _submit,
-              child: Text(_busy ? '提交中…' : '提交'),
+              child: Text(_busy ? '提交中…' : '提交问题'),
             ),
           ),
         ],
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          constraints: const BoxConstraints(maxWidth: 620),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             child: Form(
               key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SectionCard(
-                    title: '问题',
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TextFormField(
+              child: Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      StudioFormField(
+                        label: '你在做什么，卡在哪里？',
+                        child: TextFormField(
                           key: const Key('consultation-question-field'),
                           controller: _question,
-                          maxLines: 3,
+                          minLines: 3,
+                          maxLines: 6,
                           autofocus: true,
                           decoration: const InputDecoration(
-                            labelText: '你在做什么，卡在哪里？',
                             hintText: '例如，工作安排散在邮件里，新秘书不知道先做什么',
                           ),
                           validator: (value) =>
                               (value ?? '').trim().isEmpty ? '请填写问题' : null,
                         ),
-                        const SizedBox(height: 16),
-                        TextFormField(
+                      ),
+                      const SizedBox(height: 16),
+                      StudioFormField(
+                        label: '希望有什么改善？',
+                        child: TextFormField(
                           key: const Key('consultation-hope-field'),
                           controller: _hope,
                           maxLines: 2,
                           decoration: const InputDecoration(
-                            labelText: '希望有什么改善？',
                             hintText: '例如，打开清单就知道今天要跟进谁',
                           ),
                           validator: (value) =>
                               (value ?? '').trim().isEmpty ? '请填写期望' : null,
                         ),
-                        const SizedBox(height: 16),
-                        TextFormField(
+                      ),
+                      const SizedBox(height: 16),
+                      StudioFormField(
+                        label: '补充背景或资料链接（选填）',
+                        child: TextFormField(
                           key: const Key('consultation-background-field'),
                           controller: _background,
                           maxLines: 3,
                           decoration: const InputDecoration(
-                            labelText: '补充背景或资料链接（选填）',
                             hintText: '已尝试过什么？',
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        CheckboxListTile(
-                          key: const Key('consultation-urgent-checkbox'),
-                          value: _urgent,
-                          onChanged: (value) =>
-                              setState(() => _urgent = value ?? false),
-                          contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          dense: true,
-                          title: const Text('已阻塞当前工作'),
-                        ),
-                        const SizedBox(height: 8),
-                        AnimatedBuilder(
+                      ),
+                      const SizedBox(height: 10),
+                      CheckboxListTile(
+                        key: const Key('consultation-urgent-checkbox'),
+                        value: _urgent,
+                        onChanged: (value) =>
+                            setState(() => _urgent = value ?? false),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        dense: true,
+                        title: const Text('已阻塞当前工作'),
+                      ),
+                      const SizedBox(height: 8),
+                      StudioFormField(
+                        label: '意向方案（选填）',
+                        child: AnimatedBuilder(
                           animation: widget.solutions,
                           builder: (context, _) {
                             final options = widget.solutions.items;
@@ -191,9 +199,7 @@ class _ConsultationCreateScreenState extends State<ConsultationCreateScreen> {
                               key: const Key('consultation-intent-dropdown'),
                               initialValue: value,
                               isExpanded: true,
-                              decoration: const InputDecoration(
-                                labelText: '意向方案（选填）',
-                              ),
+                              decoration: const InputDecoration(),
                               items: [
                                 const DropdownMenuItem(
                                   value: '',
@@ -215,17 +221,20 @@ class _ConsultationCreateScreenState extends State<ConsultationCreateScreen> {
                             );
                           },
                         ),
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 14),
+                        Text(
+                          _error!,
+                          style: TextStyle(
+                            color: theme.colorScheme.error,
+                            fontSize: 14,
+                          ),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      style: TextStyle(color: theme.colorScheme.error),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),

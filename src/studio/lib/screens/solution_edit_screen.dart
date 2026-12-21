@@ -3,6 +3,7 @@ import 'package:quanttide_consult/quanttide_consult.dart';
 
 import '../core/studio_routes.dart';
 import '../state/solution_edit_controller.dart';
+import '../ui/common/studio_dialog.dart';
 import '../ui/solutions/solution_basic_fields.dart';
 import '../ui/solutions/solution_content_section.dart';
 import '../widgets/section_card.dart';
@@ -56,10 +57,10 @@ class _SolutionEditScreenState extends State<SolutionEditScreen> {
     if (!mounted || draft == null) {
       return;
     }
-    final restore = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('发现未保存的草稿'),
+    final restore = await showStudioDialog<bool>(
+      context,
+      builder: (context) => StudioDialog(
+        title: '发现未保存的草稿',
         content: const Text('上次改到一半退出了，要恢复那份草稿吗？'),
         actions: [
           TextButton(
@@ -135,10 +136,10 @@ class _SolutionEditScreenState extends State<SolutionEditScreen> {
   }
 
   Future<_ConflictChoice?> _resolveConflict() {
-    return showDialog<_ConflictChoice>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('方案已被其他人修改'),
+    return showStudioDialog<_ConflictChoice>(
+      context,
+      builder: (context) => StudioDialog(
+        title: '方案已被其他人修改',
         content: const Text('你打开之后，远端已经把这份方案改过了。覆盖会丢掉对方的改动。'),
         actions: [
           TextButton(
@@ -161,10 +162,10 @@ class _SolutionEditScreenState extends State<SolutionEditScreen> {
   }
 
   Future<void> _confirmDiscard() async {
-    final discard = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('放弃未保存的修改？'),
+    final discard = await showStudioDialog<bool>(
+      context,
+      builder: (context) => StudioDialog(
+        title: '放弃未保存的修改？',
         content: const Text('改动还没保存；放弃后草稿也会清掉。'),
         actions: [
           TextButton(
@@ -211,8 +212,8 @@ class _SolutionEditScreenState extends State<SolutionEditScreen> {
               title: const Text('编辑方案'),
               actions: [
                 Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: TextButton(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: FilledButton(
                     key: const Key('solution-save-button'),
                     onPressed: _controller.busy ? null : _save,
                     child: Text(_controller.busy ? '保存中…' : '保存'),

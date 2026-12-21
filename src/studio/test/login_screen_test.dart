@@ -53,8 +53,8 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.widgetWithText(TextFormField, '用户名'), 'tester');
-    await tester.enterText(find.widgetWithText(TextFormField, '密码'), 'secret');
+    await tester.enterText(find.byKey(const Key('login-username-field')), 'tester');
+    await tester.enterText(find.byKey(const Key('login-password-field')), 'secret');
     await tester.tap(find.widgetWithText(FilledButton, '登录'));
     await tester.pumpAndSettle();
 
@@ -72,8 +72,8 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.widgetWithText(TextFormField, '用户名'), 'tester');
-    await tester.enterText(find.widgetWithText(TextFormField, '密码'), 'wrong');
+    await tester.enterText(find.byKey(const Key('login-username-field')), 'tester');
+    await tester.enterText(find.byKey(const Key('login-password-field')), 'wrong');
     await tester.tap(find.widgetWithText(FilledButton, '登录'));
     await tester.pumpAndSettle();
 
@@ -96,8 +96,8 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.widgetWithText(TextFormField, '用户名'), 'tester');
-    await tester.enterText(find.widgetWithText(TextFormField, '密码'), 'secret');
+    await tester.enterText(find.byKey(const Key('login-username-field')), 'tester');
+    await tester.enterText(find.byKey(const Key('login-password-field')), 'secret');
     await tester.tap(find.widgetWithText(FilledButton, '登录'));
     await tester.pumpAndSettle();
 
@@ -119,8 +119,8 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.widgetWithText(TextFormField, '用户名'), 'tester');
-    await tester.enterText(find.widgetWithText(TextFormField, '密码'), 'secret');
+    await tester.enterText(find.byKey(const Key('login-username-field')), 'tester');
+    await tester.enterText(find.byKey(const Key('login-password-field')), 'secret');
     await tester.tap(find.widgetWithText(FilledButton, '登录'));
     await tester.pumpAndSettle();
 

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../common/studio_dialog.dart';
+
 /// 替换整篇正文前的预览确认。
 Future<bool> confirmReplaceContent(BuildContext context, String text) async {
   final preview = text.length > 300 ? '${text.substring(0, 300)}…' : text;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('替换整篇正文'),
+  final ok = await showStudioDialog<bool>(
+    context,
+    builder: (context) => StudioDialog(
+      title: '替换整篇正文',
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,10 +38,10 @@ Future<bool> confirmReplaceContent(BuildContext context, String text) async {
 
 /// 清空正文前的确认。
 Future<bool> confirmClearContent(BuildContext context) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('清空正文'),
+  final confirmed = await showStudioDialog<bool>(
+    context,
+    builder: (context) => StudioDialog(
+      title: '清空正文',
       content: const Text('清空后可以重新粘贴或输入，保存前不会影响线上内容。'),
       actions: [
         TextButton(
@@ -58,10 +60,10 @@ Future<bool> confirmClearContent(BuildContext context) async {
 
 /// 正文改过未保存、要退出时的确认。
 Future<bool> confirmDiscardContent(BuildContext context) async {
-  final discard = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('放弃未保存的修改？'),
+  final discard = await showStudioDialog<bool>(
+    context,
+    builder: (context) => StudioDialog(
+      title: '放弃未保存的修改？',
       content: const Text('正文改过还没点「完成」，返回将丢掉这些改动。'),
       actions: [
         TextButton(

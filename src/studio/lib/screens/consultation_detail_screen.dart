@@ -8,8 +8,11 @@ import '../domain/consultation.dart';
 import '../domain/consultation_flow.dart';
 import '../state/consultations_controller.dart';
 import '../state/solutions_controller.dart';
+import '../ui/common/studio_dialog.dart';
+import '../ui/common/studio_form_field.dart';
 import '../ui/consultations/consultation_dialogs.dart';
 import '../ui/consultations/consultation_status_chip.dart';
+import '../ui/studio_theme.dart';
 import '../widgets/section_card.dart';
 
 enum _ConflictChoice { loadLatest, overwrite }
@@ -102,12 +105,62 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
     }
   }
 
+  Future<void> _confirmDelete(Consultation item) async {
+    if (_busy) {
+      return;
+    }
+    final confirmed = await showStudioDialog<bool>(
+      context,
+      builder: (context) => StudioDialog(
+        title: '删除这条咨询？',
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            key: const Key('consultation-delete-confirm'),
+            style: FilledButton.styleFrom(backgroundColor: StudioColors.warn),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('删除'),
+          ),
+        ],
+        content: Text('「${item.question}」删除后不可恢复。'),
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await widget.consultations.delete(item.id);
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('已删除咨询')));
+      Navigator.of(context).pop();
+    } on ConsultationException catch (error) {
+      if (mounted) {
+        _message(error.message);
+      }
+    } catch (error) {
+      if (mounted) {
+        _message('删除失败：$error');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
   Future<void> _resolveConflict(Consultation next) async {
-    final choice = await showDialog<_ConflictChoice>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('咨询已被其他人修改'),
-        content: const Text('你打开之后，远端已经把这条咨询改过了。覆盖会丢掉对方的改动。'),
+    final choice = await showStudioDialog<_ConflictChoice>(
+      context,
+      builder: (context) => StudioDialog(
+        title: '咨询已被其他人修改',
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -124,6 +177,7 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
             child: const Text('覆盖远端'),
           ),
         ],
+        content: const Text('你打开之后，远端已经把这条咨询改过了。覆盖会丢掉对方的改动。'),
       ),
     );
     if (!mounted) {
@@ -210,7 +264,19 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
             : null;
         final steps = solution?.criteria ?? const <String>[];
         return Scaffold(
-          appBar: AppBar(title: const Text('咨询详情')),
+          appBar: AppBar(
+            title: const Text('咨询详情'),
+            actions: [
+              TextButton.icon(
+                key: const Key('consultation-delete-button'),
+                onPressed: _busy ? null : () => _confirmDelete(item),
+                style: TextButton.styleFrom(foregroundColor: StudioColors.warn),
+                icon: const Icon(Icons.delete_outline, size: 18),
+                label: const Text('删除'),
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
@@ -357,24 +423,27 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            key: const Key('consultation-solution-dropdown'),
-            initialValue: selected,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: '匹配方案'),
-            hint: const Text('选择一份方案'),
-            items: [
-              for (final option in options)
-                DropdownMenuItem(
-                  value: option.name,
-                  child: Text(
-                    option.title.isEmpty ? option.name : option.title,
-                    overflow: TextOverflow.ellipsis,
+          const SizedBox(height: 16),
+          StudioFormField(
+            label: '匹配方案',
+            child: DropdownButtonFormField<String>(
+              key: const Key('consultation-solution-dropdown'),
+              initialValue: selected,
+              isExpanded: true,
+              decoration: const InputDecoration(),
+              hint: const Text('选择一份方案'),
+              items: [
+                for (final option in options)
+                  DropdownMenuItem(
+                    value: option.name,
+                    child: Text(
+                      option.title.isEmpty ? option.name : option.title,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-            ],
-            onChanged: (value) => setState(() => _selectedSolution = value),
+              ],
+              onChanged: (value) => setState(() => _selectedSolution = value),
+            ),
           ),
           if (picked != null && picked.description.isNotEmpty) ...[
             const SizedBox(height: 8),

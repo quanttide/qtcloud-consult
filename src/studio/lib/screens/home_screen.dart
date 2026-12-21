@@ -5,6 +5,7 @@ import '../screens/engagement_list_screen.dart';
 import '../screens/solution_list_screen.dart';
 import '../state/consultations_controller.dart';
 import '../state/solutions_controller.dart';
+import '../ui/studio_theme.dart';
 
 /// Studio 导航分区：咨询、方案、实施。
 enum StudioDestination { consultations, solutions, engagements }
@@ -66,13 +67,17 @@ class _HomeScreenState extends State<HomeScreen> {
             body: Row(
               children: [
                 SizedBox(
-                  width: 220,
+                  width: 218,
                   child: _SideNav(
                     destination: _destination,
                     onSelected: _select,
                   ),
                 ),
-                const VerticalDivider(width: 1),
+                const VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: StudioColors.border,
+                ),
                 Expanded(child: page),
               ],
             ),
@@ -83,6 +88,10 @@ class _HomeScreenState extends State<HomeScreen> {
           body: page,
           bottomNavigationBar: NavigationBar(
             selectedIndex: _destination.index,
+            backgroundColor: StudioColors.sidebar,
+            indicatorColor: StudioColors.selected,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
             onDestinationSelected: (index) =>
                 _select(StudioDestination.values[index]),
             destinations: const [
@@ -123,15 +132,15 @@ class _SideNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: scheme.surfaceContainerLow,
+      color: StudioColors.sidebar,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
+            padding: const EdgeInsets.fromLTRB(18, 24, 18, 24),
             child: Row(
               children: [
-                Icon(Icons.layers_outlined, color: scheme.primary),
+                Icon(Icons.diamond_outlined, color: scheme.primary, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -173,17 +182,25 @@ class _SideNav extends StatelessWidget {
     IconData icon,
     String label,
   ) {
-    final scheme = Theme.of(context).colorScheme;
+    final active = destination == item;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: ListTile(
         dense: true,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        selected: destination == item,
-        selectedTileColor: scheme.secondaryContainer,
-        selectedColor: scheme.onSecondaryContainer,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        selected: active,
+        tileColor: active ? StudioColors.selected : Colors.transparent,
+        selectedTileColor: StudioColors.selected,
+        iconColor: active ? StudioColors.selectedInk : StudioColors.ink,
+        textColor: active ? StudioColors.selectedInk : StudioColors.ink,
+        selectedColor: StudioColors.selectedInk,
         leading: Icon(icon, size: 20),
-        title: Text(label),
+        title: Text(
+          label,
+          style: TextStyle(
+            fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+          ),
+        ),
         onTap: () => onSelected(item),
       ),
     );

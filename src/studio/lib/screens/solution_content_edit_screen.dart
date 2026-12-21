@@ -130,9 +130,12 @@ class _SolutionContentEditScreenState extends State<SolutionContentEditScreen> {
                 PopupMenuItem(value: 'clear', child: Text('清空正文')),
               ],
             ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(_controller.text),
-              child: const Text('完成'),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).pop(_controller.text),
+                child: const Text('完成'),
+              ),
             ),
           ],
         ),

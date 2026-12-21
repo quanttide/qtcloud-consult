@@ -57,6 +57,28 @@ class ConsultationsController extends AsyncController<List<Consultation>> {
     return saved;
   }
 
+  /// 删除一条咨询，成功后从缓存里移除。
+  Future<void> delete(String id) async {
+    await repository.delete(id);
+    removeOne(id);
+  }
+
+  /// 从缓存里移除同 id 条目，其它不动。
+  void removeOne(String id) {
+    final current = state.data;
+    if (current == null) {
+      return;
+    }
+    emit(
+      AsyncState.data(
+        _sorted([
+          for (final item in current)
+            if (item.id != id) item,
+        ]),
+      ),
+    );
+  }
+
   /// 重新取一条并回写缓存；用于进详情时刷新 ETag 与最新内容。
   Future<Consultation?> refreshOne(String id) async {
     final latest = await repository.get(id);

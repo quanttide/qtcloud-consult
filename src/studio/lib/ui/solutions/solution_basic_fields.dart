@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/studio_form_field.dart';
 import 'solution_form_rules.dart';
 
 /// 编辑表单的基本信息区：方案名、父方案、标题、摘要四个字段。
@@ -30,40 +31,53 @@ class SolutionBasicFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextFormField(
-          key: const Key('solution-name-field'),
-          controller: name,
-          decoration: const InputDecoration(labelText: '方案名'),
-          textInputAction: TextInputAction.next,
-          validator: validateSolutionName,
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          key: const Key('solution-parent-field'),
-          controller: parent,
-          decoration: const InputDecoration(
-            labelText: '父方案',
-            helperText: '可选；子方案名要以父方案名加 - 开头',
+        StudioFormField(
+          label: '方案名',
+          child: TextFormField(
+            key: const Key('solution-name-field'),
+            controller: name,
+            decoration: const InputDecoration(),
+            textInputAction: TextInputAction.next,
+            validator: validateSolutionName,
           ),
-          textInputAction: TextInputAction.next,
-          validator: (value) => validateSolutionParent(value, name.text),
         ),
-        const SizedBox(height: 12),
-        TextFormField(
-          key: const Key('solution-title-field'),
-          controller: title,
-          decoration: const InputDecoration(labelText: '标题'),
-          textInputAction: TextInputAction.next,
-          validator: validateSolutionTitle,
+        const SizedBox(height: 16),
+        StudioFormField(
+          label: '父方案',
+          child: TextFormField(
+            key: const Key('solution-parent-field'),
+            controller: parent,
+            decoration: const InputDecoration(
+              helperText: '可选；子方案名要以父方案名加 - 开头',
+              helperMaxLines: 2,
+            ),
+            textInputAction: TextInputAction.next,
+            validator: (value) => validateSolutionParent(value, name.text),
+          ),
         ),
-        const SizedBox(height: 12),
-        TextFormField(
-          key: const Key('solution-description-field'),
-          controller: description,
-          decoration: const InputDecoration(labelText: '摘要'),
-          maxLines: 2,
-          textInputAction: TextInputAction.next,
+        const SizedBox(height: 16),
+        StudioFormField(
+          label: '标题',
+          child: TextFormField(
+            key: const Key('solution-title-field'),
+            controller: title,
+            decoration: const InputDecoration(),
+            textInputAction: TextInputAction.next,
+            validator: validateSolutionTitle,
+          ),
+        ),
+        const SizedBox(height: 16),
+        StudioFormField(
+          label: '摘要',
+          child: TextFormField(
+            key: const Key('solution-description-field'),
+            controller: description,
+            decoration: const InputDecoration(),
+            maxLines: 2,
+            textInputAction: TextInputAction.next,
+          ),
         ),
       ],
     );

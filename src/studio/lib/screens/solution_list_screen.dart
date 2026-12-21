@@ -8,6 +8,8 @@ import '../core/studio_routes.dart';
 import '../state/consultations_controller.dart';
 import '../state/solutions_controller.dart';
 import '../ui/common/async_body.dart';
+import '../ui/common/studio_page.dart';
+import '../ui/studio_theme.dart';
 
 /// 方案台账：列 provider 的全部方案，响应式卡片排布，点卡片进详情。
 ///
@@ -82,24 +84,29 @@ class _SolutionListScreenState extends State<SolutionListScreen> {
 
   Widget _header(BuildContext context, int? count) {
     final theme = Theme.of(context);
+    final horizontal = studioPageHorizontal(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 12, 16, 0),
-      child: Row(
-        children: [
-          if (count != null)
-            Text(
-              '$count 个',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+      padding: EdgeInsets.fromLTRB(horizontal, 24, horizontal, 0),
+      child: StudioPageHeader(
+        title: '方案库',
+        subtitle: '按遇到的困难选择解决方案',
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (count != null)
+              Text(
+                '$count 个',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
+            IconButton(
+              onPressed: widget.controller.refresh,
+              tooltip: '刷新',
+              icon: const Icon(Icons.refresh),
             ),
-          const Spacer(),
-          IconButton(
-            onPressed: widget.controller.refresh,
-            tooltip: '刷新',
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -132,7 +139,7 @@ class _SolutionCards extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final horizontal = constraints.maxWidth < 600 ? 16.0 : 24.0;
+        final horizontal = studioPageHorizontal(context);
         final available = constraints.maxWidth - horizontal * 2;
         final columns = ((available + _spacing) / (_minCardWidth + _spacing))
             .floor()
@@ -172,6 +179,7 @@ class _SolutionCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Card(
       margin: EdgeInsets.zero,
+      color: StudioColors.softCard,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

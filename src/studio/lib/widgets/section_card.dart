@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// 详情与编辑共用的分区卡片：标题在上，内容包在带描边的卡片里。
+import '../ui/studio_theme.dart';
+
+/// 详情与编辑共用的分区卡片：白底描边圆角卡，标题在卡内顶部。
 class SectionCard extends StatelessWidget {
   /// 构造分区卡片。
   const SectionCard({
@@ -22,40 +24,32 @@ class SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.primary,
-                  ),
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: StudioColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+        side: const BorderSide(color: StudioColors.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(title, style: theme.textTheme.titleMedium),
                 ),
-              ),
-              ?trailing,
-            ],
-          ),
+                if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(width: double.infinity, child: child),
+          ],
         ),
-        Card(
-          margin: EdgeInsets.zero,
-          elevation: 0,
-          color: theme.colorScheme.surfaceContainerLow,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: theme.colorScheme.outlineVariant),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(width: double.infinity, child: child),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

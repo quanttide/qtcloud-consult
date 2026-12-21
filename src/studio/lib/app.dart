@@ -9,6 +9,7 @@ import 'services/provider_service.dart';
 import 'state/consultations_controller.dart';
 import 'state/session_controller.dart';
 import 'state/solutions_controller.dart';
+import 'ui/studio_theme.dart';
 
 /// 量潮咨询云 Studio 外壳：地址齐了先登录，登录后进方案台账；缺配置先提示怎么配。
 class StudioApp extends StatefulWidget {
@@ -93,10 +94,7 @@ class _StudioAppState extends State<StudioApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF24563E),
-        useMaterial3: true,
-      ),
+      theme: buildStudioTheme(),
       home: _home(),
     );
   }

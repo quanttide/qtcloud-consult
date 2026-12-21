@@ -7,7 +7,9 @@ import '../domain/consultation.dart';
 import '../state/consultations_controller.dart';
 import '../state/solutions_controller.dart';
 import '../ui/common/async_body.dart';
+import '../ui/common/studio_page.dart';
 import '../ui/consultations/consultation_status_chip.dart';
+import '../ui/studio_theme.dart';
 
 /// 咨询页：列出全部咨询单，按四态筛选；可提出问题，点卡片进详情。
 class ConsultationListScreen extends StatefulWidget {
@@ -82,11 +84,38 @@ class _ConsultationListScreenState extends State<ConsultationListScreen> {
       builder: (context, _) {
         final state = widget.controller.state;
         final items = widget.controller.items;
+        final horizontal = studioPageHorizontal(context);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _header(context),
-            _filters(context, items),
+            Padding(
+              padding: EdgeInsets.fromLTRB(horizontal, 24, horizontal, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const StudioPageHeader(
+                    title: '咨询',
+                    subtitle: 'CEO 办公室 · 问题与跟进',
+                  ),
+                  const SizedBox(height: 20),
+                  StudioBanner(
+                    title: '工作中遇到了什么困难？',
+                    description: '说说卡在哪里、希望有什么变化。顾问会帮你找方案。',
+                    action: FilledButton.icon(
+                      key: const Key('consultation-create-button'),
+                      onPressed: _create,
+                      icon: const Icon(Icons.add, size: 18),
+                      label: const Text('提出问题'),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: horizontal),
+              child: _filters(context, items),
+            ),
             Expanded(
               child: AsyncBody<List<Consultation>>(
                 state: state,
@@ -105,10 +134,15 @@ class _ConsultationListScreenState extends State<ConsultationListScreen> {
                     );
                   }
                   return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    padding: EdgeInsets.fromLTRB(
+                      horizontal,
+                      12,
+                      horizontal,
+                      24,
+                    ),
                     itemCount: shown.length,
                     separatorBuilder: (context, index) =>
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                     itemBuilder: (context, index) => _ConsultationCard(
                       item: shown[index],
                       onTap: () => _openDetail(shown[index]),
@@ -123,63 +157,100 @@ class _ConsultationListScreenState extends State<ConsultationListScreen> {
     );
   }
 
-  Widget _header(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              '工作中遇到了什么困难？',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            key: const Key('consultation-create-button'),
-            onPressed: _create,
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('提出问题'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _filters(BuildContext context, List<Consultation> items) {
     int count(ConsultationStatus status) =>
         items.where((item) => item.status == status).length;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: StudioColors.border)),
+      ),
+      child: Row(
         children: [
-          ChoiceChip(
-            label: Text('全部 ${items.length}'),
-            selected: _filter == null,
-            onSelected: (_) => setState(() => _filter = null),
-          ),
-          for (final status in ConsultationStatus.values)
-            ChoiceChip(
-              label: Text('${status.label} ${count(status)}'),
-              selected: _filter == status,
-              onSelected: (_) => setState(() => _filter = status),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _FilterTab(
+                    key: const Key('consultation-filter-all'),
+                    label: '全部 ${items.length}',
+                    selected: _filter == null,
+                    onTap: () => setState(() => _filter = null),
+                  ),
+                  for (final status in ConsultationStatus.values)
+                    _FilterTab(
+                      key: Key('consultation-filter-${status.wire}'),
+                      label: '${status.label} ${count(status)}',
+                      selected: _filter == status,
+                      onTap: () => setState(() => _filter = status),
+                    ),
+                ],
+              ),
             ),
+          ),
           if (widget.owner.isNotEmpty)
-            FilterChip(
-              key: const Key('consultation-mine-filter'),
-              label: const Text('只看我的'),
-              selected: _mineOnly,
-              onSelected: (value) => setState(() => _mineOnly = value),
+            Padding(
+              padding: const EdgeInsets.only(left: 8, right: 4),
+              child: FilterChip(
+                key: const Key('consultation-mine-filter'),
+                label: const Text('只看我的'),
+                selected: _mineOnly,
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                backgroundColor: StudioColors.surface,
+                selectedColor: StudioColors.selected,
+                side: const BorderSide(color: StudioColors.border),
+                labelStyle: TextStyle(
+                  color: _mineOnly
+                      ? StudioColors.selectedInk
+                      : StudioColors.ink,
+                  fontWeight: _mineOnly ? FontWeight.w600 : FontWeight.w500,
+                ),
+                onSelected: (value) => setState(() => _mineOnly = value),
+              ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _FilterTab extends StatelessWidget {
+  const _FilterTab({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(right: 22),
+        padding: const EdgeInsets.only(top: 10, bottom: 8),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: selected ? StudioColors.primary : Colors.transparent,
+              width: 3,
+            ),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 14,
+            color: selected ? const Color(0xFF146448) : StudioColors.muted,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
       ),
     );
   }
@@ -201,7 +272,7 @@ class _ConsultationCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -214,19 +285,19 @@ class _ConsultationCard extends StatelessWidget {
                     Text(
                       '● 阻塞工作',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFFB45231),
+                        color: StudioColors.warn,
                       ),
                     ),
                   ],
                   const Spacer(),
                   if (item.owner.isNotEmpty)
                     Text(
-                      item.owner,
+                      '提问人 · ${item.owner}',
                       style: theme.textTheme.bodySmall?.copyWith(color: muted),
                     ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Text(
                 item.question,
                 style: theme.textTheme.titleMedium?.copyWith(
@@ -234,28 +305,36 @@ class _ConsultationCard extends StatelessWidget {
                 ),
               ),
               if (item.hope.isNotEmpty) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   item.hope,
                   style: theme.textTheme.bodyMedium?.copyWith(color: muted),
                 ),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       item.hasSolution ? '方案 · ${item.solution}' : '等待顾问响应',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.primary,
+                        color: StudioColors.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  Icon(
+                  Text(
+                    _actionLabel(item.status),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: StudioColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  const Icon(
                     Icons.chevron_right,
                     size: 18,
-                    color: theme.colorScheme.primary,
+                    color: StudioColors.primary,
                   ),
                 ],
               ),
@@ -265,4 +344,11 @@ class _ConsultationCard extends StatelessWidget {
       ),
     );
   }
+
+  String _actionLabel(ConsultationStatus status) => switch (status) {
+    ConsultationStatus.pending => '响应问题',
+    ConsultationStatus.inProgress => '继续实施',
+    ConsultationStatus.verifying => '反馈效果',
+    ConsultationStatus.resolved => '查看结果',
+  };
 }

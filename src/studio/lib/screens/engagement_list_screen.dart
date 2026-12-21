@@ -8,6 +8,7 @@ import '../domain/consultation_flow.dart';
 import '../state/consultations_controller.dart';
 import '../state/solutions_controller.dart';
 import '../ui/common/async_body.dart';
+import '../ui/common/studio_page.dart';
 import '../ui/consultations/consultation_status_chip.dart';
 
 /// 实施页：列出已关联方案的咨询，看状态、勾选进度与交付物，点卡片进详情继续实施。
@@ -62,39 +63,62 @@ class _EngagementListScreenState extends State<EngagementListScreen> {
     return AnimatedBuilder(
       animation: Listenable.merge([widget.controller, widget.solutions]),
       builder: (context, _) {
-        return AsyncBody<List<Consultation>>(
-          state: widget.controller.state,
-          errorTitle: '实施没拉到',
-          onRetry: widget.controller.refresh,
-          builder: (context, all) {
-            final items = widget.controller.engagements;
-            if (items.isEmpty) {
-              return const Center(child: Text('还没有实施中的咨询。'));
-            }
-            return ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              itemCount: items.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final item = items[index];
-                final solution = widget.solutions.byName(item.solution);
-                final steps = solution?.criteria ?? const <String>[];
-                final total = steps.isEmpty ? item.checks.length : steps.length;
-                final checks = checksFor(item, total);
-                final done = checks.where((value) => value).length;
-                final title = solution == null || solution.title.isEmpty
-                    ? item.solution
-                    : solution.title;
-                return _EngagementCard(
-                  item: item,
-                  solutionTitle: title,
-                  done: done,
-                  total: total,
-                  onTap: () => _openDetail(item),
-                );
-              },
-            );
-          },
+        final horizontal = studioPageHorizontal(context);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(horizontal, 24, horizontal, 0),
+              child: const StudioPageHeader(
+                title: '实施',
+                subtitle: '跟踪交付进度和使用效果',
+              ),
+            ),
+            Expanded(
+              child: AsyncBody<List<Consultation>>(
+                state: widget.controller.state,
+                errorTitle: '实施没拉到',
+                onRetry: widget.controller.refresh,
+                builder: (context, all) {
+                  final items = widget.controller.engagements;
+                  if (items.isEmpty) {
+                    return const Center(child: Text('还没有实施中的咨询。'));
+                  }
+                  return ListView.separated(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontal,
+                      16,
+                      horizontal,
+                      24,
+                    ),
+                    itemCount: items.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      final solution = widget.solutions.byName(item.solution);
+                      final steps = solution?.criteria ?? const <String>[];
+                      final total = steps.isEmpty
+                          ? item.checks.length
+                          : steps.length;
+                      final checks = checksFor(item, total);
+                      final done = checks.where((value) => value).length;
+                      final title = solution == null || solution.title.isEmpty
+                          ? item.solution
+                          : solution.title;
+                      return _EngagementCard(
+                        item: item,
+                        solutionTitle: title,
+                        done: done,
+                        total: total,
+                        onTap: () => _openDetail(item),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
         );
       },
     );
