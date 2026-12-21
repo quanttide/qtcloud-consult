@@ -8,6 +8,13 @@
 
 ---
 
+## [provider/v0.1.4] - 2026-12-21
+
+### Changed
+
+- `GET /consultations` 新增 `?owner=`（精确匹配提问人）与 `?urgent=`（`true` / `false`）过滤，非法 `urgent` 回 `400 invalid_query`。
+- 新建咨询单时 `owner` 留空由服务端按调用方身份补（用户名 → 邮箱 → `sub`）；反馈条目新增可选 `author`，写入时按调用方身份回填。
+
 ## [provider/v0.1.3] - 2026-12-21
 
 ### Added
