@@ -1,6 +1,6 @@
 # studio 开发指南
 
-`src/studio` 是咨询工作台（Flutter Web）：登录后在上壳导航分「咨询 / 方案 / 实施」三页（宽屏 ≥840 侧边导航、窄屏底部导航）。咨询页读 provider 的 `GET /consultations`，按四态筛选；方案页读 `GET /solutions`，以响应式卡片列全部方案，点卡片进详情看标识、摘要与 Markdown 正文（`flutter_markdown_plus` 渲染），详情页右上角进编辑表单，整条保存方案名、父方案、标题、摘要与正文；实施页读同一份咨询清单，只列已关联方案的条目。实施状态的四态为 `pending` / `in_progress` / `verifying` / `resolved`。方案模型、仓储 Port 与错误类型来自标准库 `quanttide_consult`，本仓只保留 provider 的 HTTP 实现。
+`src/studio` 是咨询工作台（Flutter Web）：登录后在上壳导航分「咨询 / 方案 / 实施」三页（宽屏 ≥840 侧边导航、窄屏底部导航）。咨询页读写 provider 的 `/consultations`，按四态筛选，可提出问题并点卡片进详情；方案页读写 `GET /solutions`，以响应式卡片列全部方案，点卡片进详情看标识、摘要与 Markdown 正文（`flutter_markdown_plus` 渲染），详情页右上角进编辑表单，整条保存方案名、父方案、标题、摘要与正文，底部可从该方案发起咨询；实施页读同一份咨询清单，只列已关联方案的条目，点卡片进详情继续实施。实施状态的四态为 `pending` / `in_progress` / `verifying` / `resolved`。方案模型、仓储 Port 与错误类型来自标准库 `quanttide_consult`，本仓只保留 provider 的 HTTP 实现。
 
 ## 结构
 
@@ -10,28 +10,32 @@ lib/
 ├── app.dart                  外壳：地址缺 → 配置提示；未登录 → 登录页；登录后 → 导航外壳；仓库按令牌建一次
 ├── core/
 │   ├── async_state.dart      异步四态 idle / loading / data / error
-│   └── studio_routes.dart    页面跳转集中一处（详情 / 编辑 / 正文）
+│   └── studio_routes.dart    页面跳转集中一处（方案详情 / 编辑 / 正文、咨询详情 / 提问）
 ├── state/
 │   ├── async_controller.dart       列表 controller 基类
 │   ├── session_controller.dart     登录态
 │   ├── solutions_controller.dart   方案清单单一数据源
-│   ├── consultations_controller.dart 咨询清单控制器
+│   ├── consultations_controller.dart 咨询清单控制器：缓存、新建与修改回写
 │   ├── solution_edit_controller.dart 编辑表单状态与保存流程
-├── domain/consultation.dart  咨询单与反馈模型
+├── domain/
+│   ├── consultation.dart       咨询单与反馈模型
+│   └── consultation_flow.dart  咨询状态流转纯变换
 ├── data/
-│   ├── consultation_repository.dart 咨询仓储 Port 与 HTTP 实现
+│   ├── consultation_repository.dart 咨询仓储 Port 与 HTTP 实现（含 ETag / If-Match）
 │   └── markdown_file.dart          导入 .md 文本
 ├── auth/session.dart         身份云客户端：/oauth/token（password 模式）换令牌
 ├── screens/login_screen.dart 登录页
 ├── screens/home_screen.dart  导航外壳：宽屏侧边 / 窄屏底部，切咨询与方案与实施
-├── screens/consultation_list_screen.dart 咨询页：四态筛选 + 咨询单卡片
+├── screens/consultation_list_screen.dart 咨询页：四态筛选、提出问题与卡片进详情
+├── screens/consultation_create_screen.dart 提出问题表单
+├── screens/consultation_detail_screen.dart 咨询详情：响应 / 实施勾选 / 交付 / 反馈
 ├── screens/solution_list_screen.dart   方案页：响应式卡片，读 SolutionsController 缓存
-├── screens/solution_detail_screen.dart 方案详情：基本信息与正文分区，Markdown 渲染与编辑入口
+├── screens/solution_detail_screen.dart 方案详情：基本信息与正文分区，Markdown 渲染、编辑入口与发起咨询
 ├── screens/solution_edit_screen.dart   编辑表单：分区布局，状态与保存在 SolutionEditController
 ├── screens/solution_content_edit_screen.dart 正文整屏编辑
-├── screens/engagement_list_screen.dart 实施页：只列已关联方案的咨询
+├── screens/engagement_list_screen.dart 实施页：只列已关联方案的咨询，点进详情
 ├── ui/common/async_body.dart         加载 / 错误 / 内容统一渲染
-├── ui/consultations/                 咨询状态徽标
+├── ui/consultations/                 咨询状态徽标与操作弹窗
 ├── ui/solutions/                     表单规则、基本信息区、正文区、正文弹窗
 ├── widgets/section_card.dart         详情与编辑共用的分区卡片
 └── services/
@@ -60,6 +64,17 @@ flutter run -d chrome \
 ## 编辑方案
 
 详情页右上角「编辑方案」进 `SolutionEditScreen`。详情与编辑共用 `SectionCard` 分区，字段顺序一致：方案名、父方案、标题、摘要、正文；详情页 AppBar 是「方案详情」，基本信息与正文各在一张描边卡片里，正文区单独渲染 Markdown。保存调用标准库 `update(repository, id, solution)`（先整条校验），由 `ProviderService.update` 发 `PUT /solutions/{id}` 并带 `Authorization: Bearer`；成功回到详情并刷新台账清单，失败把应用层错误文案留在表单里。`ProviderService` 实现完整 `SolutionRepository`，`create` / `update` / `delete` 分别对 `POST /solutions`、`PUT /solutions/{id}`、`DELETE /solutions/{id}`。
+
+## 咨询与实施
+
+咨询单在 provider 是独立资源 `/consultations`（见 `docs/api-references/provider.md`），Studio 用 `HttpConsultationRepository` 读写：`list` / `get` / `create` / `update` / `delete`，写请求带 `Authorization: Bearer`。
+
+- 咨询页：四态筛选；「提出问题」进 `ConsultationCreateScreen`，提交 `POST /consultations`（可带意向方案），成功后插进本地清单并进详情。
+- 详情：待响应时可选一份方案「采用方案并开始实施」（状态 `in_progress`、写 `solution`、按 `Solution.criteria` 长度初始化 `checks`），或「直接答复」（写 `reply` 与 `delivery`，进入 `verifying`）；实施中逐步勾选验收标准，全部勾完可「提交交付物」进入 `verifying`；待验证可「反馈效果」，`resolved` 进入 `resolved`，`partial` / `unresolved` 退回 `pending` 并保留下方案与勾选。
+- 状态变换是纯函数，收在 `lib/domain/consultation_flow.dart`；界面只负责弹窗与调用。
+- 条件更新：进详情先 `GET /consultations/{id}` 记住 ETag，保存 `PUT /consultations/{id}` 带 `If-Match`；412 提示「载入最新 / 覆盖远端」，不静默覆盖。
+- 实施页卡片点进同一详情页继续勾选与交付；验收标准从关联方案的 `Solution.criteria` 提取，方案正文改了标准长度以当前为准。
+- 方案详情底部的「用此方案发起咨询」打开提问表单并预选该方案；提交后同样进详情。
 
 ## 检查
 

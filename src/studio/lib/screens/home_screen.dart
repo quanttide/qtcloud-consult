@@ -44,12 +44,15 @@ class _HomeScreenState extends State<HomeScreen> {
         final page = switch (_destination) {
           StudioDestination.consultations => ConsultationListScreen(
             controller: widget.consultations,
+            solutions: widget.solutions,
           ),
           StudioDestination.solutions => SolutionListScreen(
             controller: widget.solutions,
+            consultations: widget.consultations,
           ),
           StudioDestination.engagements => EngagementListScreen(
             controller: widget.consultations,
+            solutions: widget.solutions,
           ),
         };
         if (wide) {

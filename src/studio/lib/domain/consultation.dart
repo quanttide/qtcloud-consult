@@ -30,6 +30,28 @@ extension ConsultationStatusX on ConsultationStatus {
   };
 }
 
+/// 反馈结果的三种取值，与 provider 的 `result` 一一对应。
+enum FeedbackResult {
+  resolved('resolved', '已解决'),
+  partial('partial', '部分解决'),
+  unresolved('unresolved', '未解决');
+
+  const FeedbackResult(this.wire, this.label);
+
+  /// 接口里的取值。
+  final String wire;
+
+  /// 给人看的结果名。
+  final String label;
+
+  /// 从接口取值还原；认不出的按未解决，免得误判为已解决。
+  static FeedbackResult parse(Object? raw) => switch (raw) {
+    'resolved' => FeedbackResult.resolved,
+    'partial' => FeedbackResult.partial,
+    _ => FeedbackResult.unresolved,
+  };
+}
+
 /// 一次实施反馈：问题解决到什么程度、有什么证据。
 @immutable
 class ConsultationFeedback {
@@ -42,6 +64,9 @@ class ConsultationFeedback {
 
   /// resolved / partial / unresolved。
   final String result;
+
+  /// 这次反馈的结论分类。
+  FeedbackResult get outcome => FeedbackResult.parse(result);
 
   /// 试用前后有什么变化。
   final String note;
@@ -58,6 +83,13 @@ class ConsultationFeedback {
       proof: read('proof'),
     );
   }
+
+  /// 转成接口对象。
+  Map<String, dynamic> toJson() => {
+    'result': result,
+    'note': note,
+    'proof': proof,
+  };
 }
 
 /// 一条咨询单：问题本身 + 实施状态 + 交付与反馈，对应 provider 的 `Consultation`。
@@ -118,8 +150,58 @@ class Consultation {
   /// 是否已关联方案（实施页只看这些）。
   bool get hasSolution => solution.isNotEmpty;
 
+  /// 是否已解决。
+  bool get isResolved => status == ConsultationStatus.resolved;
+
   /// 已勾选的步骤数。
   int get checkedCount => checks.where((done) => done).length;
+
+  /// 复制一份并改其中若干字段。
+  Consultation copyWith({
+    String? id,
+    String? question,
+    String? hope,
+    String? background,
+    ConsultationStatus? status,
+    String? solution,
+    String? owner,
+    bool? urgent,
+    String? reply,
+    List<bool>? checks,
+    String? delivery,
+    List<ConsultationFeedback>? feedback,
+  }) {
+    return Consultation(
+      id: id ?? this.id,
+      question: question ?? this.question,
+      hope: hope ?? this.hope,
+      background: background ?? this.background,
+      status: status ?? this.status,
+      solution: solution ?? this.solution,
+      owner: owner ?? this.owner,
+      urgent: urgent ?? this.urgent,
+      reply: reply ?? this.reply,
+      checks: checks ?? this.checks,
+      delivery: delivery ?? this.delivery,
+      feedback: feedback ?? this.feedback,
+    );
+  }
+
+  /// 转成接口对象；字段口径与 provider 的 `Consultation` 一致。
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'question': question,
+    'hope': hope,
+    'background': background,
+    'status': status.wire,
+    'solution': solution,
+    'owner': owner,
+    'urgent': urgent,
+    'reply': reply,
+    'checks': checks,
+    'delivery': delivery,
+    'feedback': [for (final item in feedback) item.toJson()],
+  };
 
   /// 从接口对象还原；字段缺失取安全默认。
   factory Consultation.fromJson(Map<String, dynamic> json) {

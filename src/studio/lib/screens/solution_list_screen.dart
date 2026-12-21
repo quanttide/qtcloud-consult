@@ -5,6 +5,7 @@ import 'package:quanttide_consult/quanttide_consult.dart';
 
 import '../core/async_state.dart';
 import '../core/studio_routes.dart';
+import '../state/consultations_controller.dart';
 import '../state/solutions_controller.dart';
 import '../ui/common/async_body.dart';
 
@@ -14,10 +15,17 @@ import '../ui/common/async_body.dart';
 /// 切走再回来直接复用缓存。
 class SolutionListScreen extends StatefulWidget {
   /// 构造台账页。
-  const SolutionListScreen({super.key, required this.controller});
+  const SolutionListScreen({
+    super.key,
+    required this.controller,
+    this.consultations,
+  });
 
   /// 方案清单 controller。
   final SolutionsController controller;
+
+  /// 咨询清单 controller：详情里的「用此方案发起咨询」用；未给就不显示入口。
+  final ConsultationsController? consultations;
 
   @override
   State<SolutionListScreen> createState() => _SolutionListScreenState();
@@ -45,6 +53,8 @@ class _SolutionListScreenState extends State<SolutionListScreen> {
       solution: solution,
       repository: widget.controller.repository,
       onUpdated: widget.controller.updateOne,
+      consultations: widget.consultations,
+      solutions: widget.controller,
     );
   }
 

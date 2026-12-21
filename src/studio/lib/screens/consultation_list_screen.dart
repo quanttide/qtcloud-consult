@@ -2,18 +2,27 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/studio_routes.dart';
 import '../domain/consultation.dart';
 import '../state/consultations_controller.dart';
+import '../state/solutions_controller.dart';
 import '../ui/common/async_body.dart';
 import '../ui/consultations/consultation_status_chip.dart';
 
-/// 咨询页：列出全部咨询单，按四态筛选；点不开详情，先把数据接上。
+/// 咨询页：列出全部咨询单，按四态筛选；可提出问题，点卡片进详情。
 class ConsultationListScreen extends StatefulWidget {
   /// 构造咨询页。
-  const ConsultationListScreen({super.key, required this.controller});
+  const ConsultationListScreen({
+    super.key,
+    required this.controller,
+    required this.solutions,
+  });
 
   /// 咨询清单 controller。
   final ConsultationsController controller;
+
+  /// 方案清单 controller：详情选方案与提问的意向方案用。
+  final SolutionsController solutions;
 
   @override
   State<ConsultationListScreen> createState() => _ConsultationListScreenState();
@@ -36,6 +45,30 @@ class _ConsultationListScreenState extends State<ConsultationListScreen> {
     }
   }
 
+  Future<void> _create() async {
+    final created = await StudioRoutes.openConsultationCreate(
+      context,
+      consultations: widget.controller,
+      solutions: widget.solutions,
+    );
+    if (created == null || !mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('已加入待响应列表')));
+    await _openDetail(created);
+  }
+
+  Future<void> _openDetail(Consultation item) {
+    return StudioRoutes.openConsultationDetail(
+      context,
+      consultation: item,
+      consultations: widget.controller,
+      solutions: widget.solutions,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -46,6 +79,7 @@ class _ConsultationListScreenState extends State<ConsultationListScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _header(context),
             _filters(context, items),
             Expanded(
               child: AsyncBody<List<Consultation>>(
@@ -69,8 +103,10 @@ class _ConsultationListScreenState extends State<ConsultationListScreen> {
                     itemCount: shown.length,
                     separatorBuilder: (context, index) =>
                         const SizedBox(height: 10),
-                    itemBuilder: (context, index) =>
-                        _ConsultationCard(item: shown[index]),
+                    itemBuilder: (context, index) => _ConsultationCard(
+                      item: shown[index],
+                      onTap: () => _openDetail(shown[index]),
+                    ),
                   );
                 },
               ),
@@ -78,6 +114,34 @@ class _ConsultationListScreenState extends State<ConsultationListScreen> {
           ],
         );
       },
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '工作中遇到了什么困难？',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton.icon(
+            key: const Key('consultation-create-button'),
+            onPressed: _create,
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('提出问题'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -109,9 +173,10 @@ class _ConsultationListScreenState extends State<ConsultationListScreen> {
 }
 
 class _ConsultationCard extends StatelessWidget {
-  const _ConsultationCard({required this.item});
+  const _ConsultationCard({required this.item, required this.onTap});
 
   final Consultation item;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -119,55 +184,70 @@ class _ConsultationCard extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     return Card(
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                ConsultationStatusChip(status: item.status),
-                if (item.urgent &&
-                    item.status != ConsultationStatus.resolved) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    '● 阻塞工作',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFFB45231),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ConsultationStatusChip(status: item.status),
+                  if (item.urgent &&
+                      item.status != ConsultationStatus.resolved) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      '● 阻塞工作',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: const Color(0xFFB45231),
+                      ),
+                    ),
+                  ],
+                  const Spacer(),
+                  if (item.owner.isNotEmpty)
+                    Text(
+                      item.owner,
+                      style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                item.question,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (item.hope.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  item.hope,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                ),
+              ],
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.hasSolution ? '方案 · ${item.solution}' : '等待顾问响应',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ],
-                const Spacer(),
-                if (item.owner.isNotEmpty)
-                  Text(
-                    item.owner,
-                    style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: theme.colorScheme.primary,
                   ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              item.question,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            if (item.hope.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                item.hope,
-                style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                ],
               ),
             ],
-            const SizedBox(height: 8),
-            Text(
-              item.hasSolution ? '方案 · ${item.solution}' : '等待顾问响应',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

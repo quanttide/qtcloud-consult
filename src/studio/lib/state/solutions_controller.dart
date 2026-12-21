@@ -17,6 +17,19 @@ class SolutionsController extends AsyncController<List<Solution>> {
   @override
   Future<List<Solution>> load() => repository.list();
 
+  /// 当前清单；还没加载时为空。
+  List<Solution> get items => state.data ?? const <Solution>[];
+
+  /// 按方案名找一份方案；找不到为空。
+  Solution? byName(String name) {
+    for (final item in items) {
+      if (item.name == name) {
+        return item;
+      }
+    }
+    return null;
+  }
+
   /// 用保存后的方案替换缓存里的同 id 条目，其它不动。
   void updateOne(Solution solution) {
     final current = state.data;

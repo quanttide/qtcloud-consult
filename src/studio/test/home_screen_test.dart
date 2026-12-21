@@ -48,6 +48,22 @@ class _EmptyConsultations implements ConsultationRepository {
   Future<List<Consultation>> list({String? status, String? solution}) async {
     return const <Consultation>[];
   }
+
+  @override
+  Future<Consultation?> get(String id) async => null;
+
+  @override
+  Future<Consultation> create(Consultation consultation) async => consultation;
+
+  @override
+  Future<Consultation> update(
+    String id,
+    Consultation consultation, {
+    bool force = false,
+  }) async => consultation;
+
+  @override
+  Future<void> delete(String id) async {}
 }
 
 void main() {

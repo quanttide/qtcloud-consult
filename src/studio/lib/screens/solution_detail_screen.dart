@@ -4,6 +4,8 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:quanttide_consult/quanttide_consult.dart';
 
 import '../core/studio_routes.dart';
+import '../state/consultations_controller.dart';
+import '../state/solutions_controller.dart';
 import '../widgets/section_card.dart';
 
 /// 方案详情：基本信息与正文分区展示，字段可一键复制，可进编辑表单。
@@ -14,6 +16,8 @@ class SolutionDetailScreen extends StatefulWidget {
     required this.solution,
     required this.repository,
     this.onUpdated,
+    this.consultations,
+    this.solutions,
   });
 
   /// 要展示的方案。
@@ -24,6 +28,12 @@ class SolutionDetailScreen extends StatefulWidget {
 
   /// 拿到更新后的方案时回调：清单页据此只替换一条，不整表重拉。
   final ValueChanged<Solution>? onUpdated;
+
+  /// 咨询清单 controller：提供「用此方案发起咨询」入口。
+  final ConsultationsController? consultations;
+
+  /// 方案清单 controller：发起咨询时选意向方案用。
+  final SolutionsController? solutions;
 
   @override
   State<SolutionDetailScreen> createState() => _SolutionDetailScreenState();
@@ -71,6 +81,29 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('已保存')));
+  }
+
+  Future<void> _startConsultation() async {
+    final consultations = widget.consultations;
+    final solutions = widget.solutions;
+    if (consultations == null || solutions == null) {
+      return;
+    }
+    final created = await StudioRoutes.openConsultationCreate(
+      context,
+      consultations: consultations,
+      solutions: solutions,
+      initialSolution: _solution.name,
+    );
+    if (created == null || !mounted) {
+      return;
+    }
+    await StudioRoutes.openConsultationDetail(
+      context,
+      consultation: created,
+      consultations: consultations,
+      solutions: solutions,
+    );
   }
 
   Future<void> _copy(String label, String text) async {
@@ -179,6 +212,21 @@ class _SolutionDetailScreenState extends State<SolutionDetailScreen> {
                             ),
                       ),
               ),
+              if (widget.consultations != null && widget.solutions != null) ...[
+                const SizedBox(height: 20),
+                SectionCard(
+                  title: '用这份方案解决问题',
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FilledButton.icon(
+                      key: const Key('solution-start-consultation'),
+                      onPressed: _startConsultation,
+                      icon: const Icon(Icons.forum_outlined, size: 18),
+                      label: const Text('用此方案发起咨询'),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
