@@ -10,6 +10,7 @@
 
 ### Added
 
+- **studio 界面与表单参考原型改版**：主题对齐 Studio 原型（浅绿底与侧栏、白色描边圆角卡片、浅绿渐变横幅、绿色主按钮与深色轻提示），咨询 / 方案 / 实施三页补页头，咨询页筛选改为下划线标签；表单标签移到输入框上方，弹窗统一为圆角浅底卡片；咨询详情右上角新增删除（确认后从缓存移除并返回清单）；发 `studio/v0.1.4`。
 - **咨询归属与团队协作**：provider `GET /consultations` 新增 `?owner=` / `?urgent=` 过滤，新建时 `owner` 留空按调用方身份补、反馈 `author` 由服务端按调用方身份回填；studio 登录后提问写入 `owner`、咨询页加「只看我的」、详情反馈显示反馈人；CLI 新增 `consultation` 子命令（`list` / `get` / `create` / `reply` / `adopt` / `check` / `deliver` / `feedback` / `delete`），依赖 `quanttide-consult` 0.1.3。发 `provider/v0.1.4`、`studio/v0.1.3`、`cli/v0.1.2`。
 - **provider 新增 `consultations` 资源**：咨询单 CRUD（问题 / 期望 / 背景 / 四态状态 / 关联方案 / 实施勾选 / 交付 / 反馈），`?status=` 与 `?solution=` 过滤，单独落 `consultations.json`，写要认证并沿用 `ETag` / `If-Match`；API 网关补 5 条 consultations 路由；发 `provider/v0.1.3`。
 - **studio 咨询与实施工作台**：导航三页（咨询 / 方案 / 实施），咨询页可提出问题、四态筛选、点卡片进详情；详情串起响应（采用方案开始实施 / 直接答复）、按方案验收标准逐步勾选、提交交付物、反馈效果（已解决 / 部分或未解决退回）；方案详情可从方案发起咨询；写回 provider `/consultations`，沿用 `ETag` / `If-Match` 与 412 冲突选择；发 `studio/v0.1.2`。
