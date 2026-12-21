@@ -43,11 +43,11 @@
 
 ## `src/studio`
 
-咨询工作台（Flutter Web），咨询 / 方案 / 实施三页：咨询页可提出问题、四态筛选与「只看我的」，详情串起响应、按验收标准勾选、提交交付物与反馈（反馈显示作者），写操作接 provider `/consultations` 并沿用 ETag / If-Match；方案页可看详情、编辑与发起咨询；登录身份写入咨询 `owner`。
+咨询工作台（Flutter Web），咨询 / 方案 / 实施三页：咨询页可提出问题、四态筛选与「只看我的」，详情串起响应、按验收标准勾选、提交交付物与反馈（反馈显示作者），右上角可确认删除并返回清单，写操作接 provider `/consultations` 并沿用 ETag / If-Match；方案页可看详情、编辑与发起咨询；登录身份写入咨询 `owner`；界面与表单参考 Studio 原型统一（浅绿底、描边圆角卡片、标签在输入框上方、圆角弹窗）。
 
-- 版本：`0.1.3`
+- 版本：`0.1.4`
 - 发布：`studio/v*` → Deploy Studio（terraform studio 资源 → `flutter build web` → 桶 → CDN）
-- 线上：`studio.consult.cloud.quanttide.com`（http / https 均 200，HTTP 301 跳 HTTPS；证书 ZeroSSL；`version.json` 回读到 `0.1.3`，产物含 `consultation-mine-filter`）
+- 线上：`studio.consult.cloud.quanttide.com`（http / https 均 200，HTTP 301 跳 HTTPS；证书 ZeroSSL；`version.json` 回读到 `0.1.4`，产物含 `consultation-delete-button` 与 `studio-dialog-close`）
 
 ## `tests`
 
