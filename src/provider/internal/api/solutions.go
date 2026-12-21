@@ -111,15 +111,31 @@ func writeAuthError(w http.ResponseWriter, err error) {
 	identity.WriteHTTPError(w, err)
 }
 
-// requireIdentity 写操作的闸：以身份云为准，回查 /userinfo；身份不明一律不写。
-//
-// 读公开、写要认证——清单给人看不用登录，改清单是有身份的动作。
-func (s *State) requireIdentity(w http.ResponseWriter, r *http.Request) bool {
-	if _, err := s.auth.UserInfo(r.Context(), r.Header.Get("Authorization")); err != nil {
+// requireUser 写操作的闸：以身份云为准，回查 /userinfo；身份不明一律不写。
+// 需要记归属的写操作（咨询）拿返回的账号补 owner 与反馈作者。
+func (s *State) requireUser(w http.ResponseWriter, r *http.Request) (identity.User, bool) {
+	user, err := s.auth.UserInfo(r.Context(), r.Header.Get("Authorization"))
+	if err != nil {
 		writeAuthError(w, err)
-		return false
+		return identity.User{}, false
 	}
-	return true
+	return user, true
+}
+
+// requireIdentity 只要「有身份」不要账号信息的写操作走这里。
+func (s *State) requireIdentity(w http.ResponseWriter, r *http.Request) bool {
+	_, ok := s.requireUser(w, r)
+	return ok
+}
+
+// identityName 取账号可读名：用户名 → 邮箱 → sub，都空返回空串。
+func identityName(user identity.User) string {
+	for _, value := range []string{user.Username, user.Email, user.Sub} {
+		if trimmed := strings.TrimSpace(value); trimmed != "" {
+			return trimmed
+		}
+	}
+	return ""
 }
 
 // ListSolutions GET /solutions?parent= — 列方案，parent 精确过滤。

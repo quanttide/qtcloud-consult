@@ -4,6 +4,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -181,6 +182,76 @@ func TestConsultationListFiltersAndOrder(t *testing.T) {
 	}
 	if filtered := decode[[]Consultation](t, raw); len(filtered) != 1 || filtered[0].Question != "已解决的" {
 		t.Fatalf("status 过滤结果不对：%v", filtered)
+	}
+}
+
+func TestConsultationFiltersOwnerAndUrgent(t *testing.T) {
+	stubID(t)
+	server, _, _ := newConsultationServer(t)
+	defer server.Close()
+
+	request(t, http.MethodPost, server.URL+"/consultations", `{"question":"小王的紧急","hope":"先处理","owner":"小王","urgent":true}`)
+	request(t, http.MethodPost, server.URL+"/consultations", `{"question":"小李的普通","hope":"排队","owner":"小李"}`)
+
+	status, raw := requestAs(t, http.MethodGet, server.URL+"/consultations?owner="+url.QueryEscape("小王"), "", "")
+	if status != http.StatusOK {
+		t.Fatalf("owner 过滤 = %d；body=%s", status, raw)
+	}
+	if filtered := decode[[]Consultation](t, raw); len(filtered) != 1 || filtered[0].Question != "小王的紧急" {
+		t.Fatalf("owner 过滤结果不对：%v", filtered)
+	}
+
+	status, raw = requestAs(t, http.MethodGet, server.URL+"/consultations?urgent=true", "", "")
+	if status != http.StatusOK {
+		t.Fatalf("urgent 过滤 = %d；body=%s", status, raw)
+	}
+	if filtered := decode[[]Consultation](t, raw); len(filtered) != 1 || !filtered[0].Urgent {
+		t.Fatalf("urgent 过滤结果不对：%v", filtered)
+	}
+
+	status, raw = requestAs(t, http.MethodGet, server.URL+"/consultations?urgent=maybe", "", "")
+	if status != http.StatusBadRequest || !strings.Contains(string(raw), "invalid_query") {
+		t.Fatalf("非法 urgent = %d %s, want 400 invalid_query", status, raw)
+	}
+}
+
+func TestCreateConsultationFillsOwnerAndFeedbackAuthor(t *testing.T) {
+	stubID(t)
+	server, _, _ := newConsultationServer(t)
+	defer server.Close()
+
+	status, raw := request(t, http.MethodPost, server.URL+"/consultations", `{"question":"谁提的？","hope":"有归属","feedback":[{"result":"partial","note":"已答复"}]}`)
+	if status != http.StatusCreated {
+		t.Fatalf("POST = %d %s", status, raw)
+	}
+	created := decode[Consultation](t, raw)
+	if created.Owner != "tester" {
+		t.Fatalf("空 owner 要补调用方身份，got %q", created.Owner)
+	}
+	if len(created.Feedback) != 1 || created.Feedback[0].Author != "tester" {
+		t.Fatalf("反馈作者要补调用方身份，got %+v", created.Feedback)
+	}
+}
+
+func TestUpdateConsultationStampsFeedbackAuthor(t *testing.T) {
+	stubID(t)
+	server, _, _ := newConsultationServer(t)
+	defer server.Close()
+
+	status, raw := request(t, http.MethodPost, server.URL+"/consultations", consultationBody)
+	if status != http.StatusCreated {
+		t.Fatalf("POST = %d %s", status, raw)
+	}
+	created := decode[Consultation](t, raw)
+
+	body := `{"question":"换过的问题","hope":"换过的期望","feedback":[{"result":"resolved","note":"好了"}]}`
+	status, raw = requestWithHeaders(t, http.MethodPut, server.URL+"/consultations/"+created.ID, body, map[string]string{"Authorization": testToken})
+	if status != http.StatusOK {
+		t.Fatalf("PUT = %d %s", status, raw)
+	}
+	updated := decode[Consultation](t, raw)
+	if len(updated.Feedback) != 1 || updated.Feedback[0].Author != "tester" {
+		t.Fatalf("更新时反馈作者要补调用方身份，got %+v", updated.Feedback)
 	}
 }
 

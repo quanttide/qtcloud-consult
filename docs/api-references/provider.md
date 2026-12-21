@@ -136,26 +136,26 @@
 | `background` | string | 可省 | 补充背景或资料 |
 | `status` | string | 可省 | `pending` / `in_progress` / `verifying` / `resolved`；空或省略按 `pending` |
 | `solution` | string | 可省 | 关联方案的 `name`；给了必须是已存在的方案，否则 `invalid_consultation` |
-| `owner` | string | 可省 | 负责人 |
+| `owner` | string | 可省 | 提问人 / 负责人；新建时留空由服务端按调用方身份补（用户名 → 邮箱 → `sub`） |
 | `urgent` | bool | 可省 | 是否阻塞当前工作 |
 | `reply` | string | 可省 | 顾问直接答复 |
 | `checks` | []bool | 可省 | 实施步骤勾选，按关联方案的步骤顺序 |
 | `delivery` | string | 可省 | 交付物说明或资料链接 |
-| `feedback` | array | 可省 | 实施反馈，元素 `{result, note, proof}` |
+| `feedback` | array | 可省 | 实施反馈，元素 `{result, note, proof, author}`；`author` 留空时服务端按调用方身份回填 |
 
-服务端对字符串字段去首尾空白；`checks` 与 `feedback` 缺省按空数组，不回 `null`。
+服务端对字符串字段去首尾空白；`checks` 与 `feedback` 缺省按空数组，不回 `null`。反馈作者由服务端记，客户端不填。另：客户端不填 `owner` 时，新建的咨询单 `owner` 记为调用方身份名。
 
 ### 路由
 
 | 方法与路径 | 用途 | 成功 | 失败 |
 |---|---|---|---|
-| `GET /consultations` | 列表，`?status=`、`?solution=` 精确过滤；待响应在前，同状态按 `id` | `200` + 数组 | `500` |
+| `GET /consultations` | 列表，`?status=`、`?solution=`、`?owner=`、`?urgent=` 精确过滤；待响应在前，同状态按 `id` | `200` + 数组 | `400` `500` |
 | `POST /consultations` | 新建；不带 `id` 时服务端生成 UUID v4 | `201` + 单条 | `400` `401` `409` `413` `500` `502` |
 | `GET /consultations/{id}` | 单条；响应带 `ETag` | `200` + 单条 | `404` `500` |
 | `PUT /consultations/{id}` | 整条替换；`id` 以路径为准，带 `If-Match` 时做条件更新 | `200` + 单条 | `400` `401` `404` `412` `413` `500` `502` |
 | `DELETE /consultations/{id}` | 删除 | `200` + `{"deleted":"<id>"}` | `401` `404` `500` `502` |
 
-`GET /consultations` 无命中回 `[]`，不回 `null`。`PUT` 是整条替换，未提交的可选字段按空值覆盖，不做局部合并。
+`GET /consultations` 无命中回 `[]`，不回 `null`。`?urgent=` 只收 `true` / `false`（也收 `1` / `0`），其他值回 `400 invalid_query`。`PUT` 是整条替换，未提交的可选字段按空值覆盖，不做局部合并。
 
 ### 并发与版本
 
@@ -168,6 +168,7 @@
 | 状态码 | code | 触发条件 |
 |---|---|---|
 | `400` | `invalid_consultation` | `question` / `hope` 为空、状态不在四态、关联方案不存在、`id` 不是 UUID |
+| `400` | `invalid_query` | `urgent` 不是可解析的布尔值 |
 | `409` | `conflict` | POST 时同 `id` 已存在 |
 | `412` | `precondition_failed` | `PUT` 带了 `If-Match` 且与当前 `ETag` 不一致 |
 

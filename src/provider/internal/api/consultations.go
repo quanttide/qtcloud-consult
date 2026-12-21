@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -23,6 +24,7 @@ type ConsultationFeedback struct {
 	Result string `json:"result"` // resolved / partial / unresolved
 	Note   string `json:"note"`
 	Proof  string `json:"proof"`
+	Author string `json:"author,omitempty"` // 反馈人身份名，服务端按调用方回填
 }
 
 // Consultation 一条咨询单：问题本身 + 实施状态 + 交付与反馈。
@@ -96,6 +98,7 @@ func prepareConsultation(in Consultation) (Consultation, *Error) {
 			Result: strings.TrimSpace(f.Result),
 			Note:   strings.TrimSpace(f.Note),
 			Proof:  strings.TrimSpace(f.Proof),
+			Author: strings.TrimSpace(f.Author),
 		})
 	}
 
@@ -132,10 +135,33 @@ func consultationRank(status ConsultationStatus) int {
 	}
 }
 
-// ListConsultations GET /consultations?status=&solution= — 列咨询单，按状态与关联方案过滤。
+// stampFeedbackAuthor 给没写作者的反馈补上调用方身份：谁做的反馈由服务端记，不靠客户端自填。
+func stampFeedbackAuthor(c *Consultation, name string) {
+	if name == "" {
+		return
+	}
+	for i := range c.Feedback {
+		if c.Feedback[i].Author == "" {
+			c.Feedback[i].Author = name
+		}
+	}
+}
+
+// ListConsultations GET /consultations?status=&solution=&owner=&urgent= — 列咨询单，按状态、关联方案、提问人与紧急过滤。
 func (s *State) ListConsultations(w http.ResponseWriter, r *http.Request) {
-	status := r.URL.Query().Get("status")
-	solution := r.URL.Query().Get("solution")
+	query := r.URL.Query()
+	status := query.Get("status")
+	solution := query.Get("solution")
+	owner := query.Get("owner")
+	var urgent *bool
+	if raw := query.Get("urgent"); raw != "" {
+		value, err := strconv.ParseBool(raw)
+		if err != nil {
+			WriteError(w, "invalid_query", "urgent 只能是 true 或 false", http.StatusBadRequest)
+			return
+		}
+		urgent = &value
+	}
 
 	s.mu.Lock()
 	out := make([]Consultation, 0, len(s.consultations))
@@ -144,6 +170,12 @@ func (s *State) ListConsultations(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		if solution != "" && item.Solution != solution {
+			continue
+		}
+		if owner != "" && item.Owner != owner {
+			continue
+		}
+		if urgent != nil && item.Urgent != *urgent {
 			continue
 		}
 		out = append(out, item)
@@ -161,9 +193,10 @@ func (s *State) ListConsultations(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, out, http.StatusOK)
 }
 
-// CreateConsultation POST /consultations — 新建；id 没给就服务端生成 UUID。
+// CreateConsultation POST /consultations — 新建；id 没给就服务端生成 UUID，提问人没给就按调用方身份补。
 func (s *State) CreateConsultation(w http.ResponseWriter, r *http.Request) {
-	if !s.requireIdentity(w, r) {
+	user, ok := s.requireUser(w, r)
+	if !ok {
 		return
 	}
 	in, apiErr := decodeConsultation(w, r)
@@ -176,6 +209,11 @@ func (s *State) CreateConsultation(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, apiErr)
 		return
 	}
+	caller := identityName(user)
+	if item.Owner == "" {
+		item.Owner = caller
+	}
+	stampFeedbackAuthor(&item, caller)
 	if item.Solution != "" && !s.solutionNameExists(item.Solution) {
 		WriteError(w, "invalid_consultation", "关联的方案不存在", http.StatusBadRequest)
 		return
@@ -219,9 +257,10 @@ func (s *State) GetConsultation(w http.ResponseWriter, r *http.Request) {
 	WriteJSON(w, item, http.StatusOK)
 }
 
-// UpdateConsultation PUT /consultations/{id} — 整条替换，id 以路径为准。
+// UpdateConsultation PUT /consultations/{id} — 整条替换，id 以路径为准；新反馈的作者按调用方回填。
 func (s *State) UpdateConsultation(w http.ResponseWriter, r *http.Request) {
-	if !s.requireIdentity(w, r) {
+	user, ok := s.requireUser(w, r)
+	if !ok {
 		return
 	}
 	id := r.PathValue("id")
@@ -235,6 +274,7 @@ func (s *State) UpdateConsultation(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, apiErr)
 		return
 	}
+	stampFeedbackAuthor(&item, identityName(user))
 	if item.ID != "" && item.ID != id {
 		WriteError(w, "invalid_id", "路径里的 id 与请求体里的 id 不一致", http.StatusBadRequest)
 		return
