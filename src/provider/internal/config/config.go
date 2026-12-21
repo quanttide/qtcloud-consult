@@ -32,6 +32,10 @@ type Config struct {
 	StorePath   string `json:"store_path"`
 	StoreKey    string `json:"store_key"`
 
+	// 咨询清单单独落一份：file 是本地文件，oss 是同桶的另一个对象键。
+	ConsultationsPath string `json:"consultations_path"`
+	ConsultationsKey  string `json:"consultations_key"`
+
 	// 对象存储连接信息（仅 oss 驱动需要，缺了启动失败）
 	OSSEndpoint        string `json:"oss_endpoint"`
 	OSSAccessKeyID     string `json:"oss_access_key_id"`
@@ -41,12 +45,14 @@ type Config struct {
 // Defaults 不读环境的默认值，测试与构建用。
 func Defaults() *Config {
 	return &Config{
-		Addr:        ":8080",
-		APIBaseURL:  "https://api.quanttide.com",
-		StoreDriver: "file",
-		StorePath:   "data/solutions.json",
-		StoreKey:    "solutions.json",
-		OSSEndpoint: "oss-cn-hangzhou.aliyuncs.com",
+		Addr:              ":8080",
+		APIBaseURL:        "https://api.quanttide.com",
+		StoreDriver:       "file",
+		StorePath:         "data/solutions.json",
+		StoreKey:          "solutions.json",
+		ConsultationsPath: "data/consultations.json",
+		ConsultationsKey:  "consultations.json",
+		OSSEndpoint:       "oss-cn-hangzhou.aliyuncs.com",
 	}
 }
 
@@ -78,6 +84,8 @@ func overlayEnv(cfg *Config) {
 	set(&cfg.StoreDriver, "QTCLOUD_CONSULT_STORE_DRIVER")
 	set(&cfg.StorePath, "QTCLOUD_CONSULT_STORE_PATH")
 	set(&cfg.StoreKey, "QTCLOUD_CONSULT_STORE_KEY")
+	set(&cfg.ConsultationsPath, "QTCLOUD_CONSULT_CONSULTATIONS_PATH")
+	set(&cfg.ConsultationsKey, "QTCLOUD_CONSULT_CONSULTATIONS_KEY")
 	set(&cfg.OSSEndpoint, "QTCLOUD_OSS_ENDPOINT")
 	set(&cfg.OSSAccessKeyID, "QTCLOUD_OSS_ACCESS_KEY_ID")
 	set(&cfg.OSSAccessKeySecret, "QTCLOUD_OSS_ACCESS_KEY_SECRET")
@@ -99,6 +107,9 @@ func (c *Config) Validate() error {
 	case "file":
 		if c.StorePath == "" {
 			return errors.New("store_driver=file 但缺本地文件路径（QTCLOUD_CONSULT_STORE_PATH）")
+		}
+		if c.ConsultationsPath == "" {
+			return errors.New("store_driver=file 但缺咨询清单文件路径（QTCLOUD_CONSULT_CONSULTATIONS_PATH）")
 		}
 	case "oss":
 		if c.StorePath == "" {

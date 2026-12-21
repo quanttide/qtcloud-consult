@@ -39,10 +39,23 @@ func main() {
 		os.Exit(1)
 	}
 
+	// 咨询清单单独落一份：oss 用同桶的另一个对象键，file 用另一个本地文件。
+	consultCfg := store.Config{Driver: cfg.StoreDriver, Key: cfg.ConsultationsKey}
+	if cfg.StoreDriver == "oss" {
+		consultCfg.Path = cfg.StorePath
+	} else {
+		consultCfg.Path = cfg.ConsultationsPath
+	}
+	consultStore, err := store.New(consultCfg)
+	if err != nil {
+		slog.Error("初始化咨询存储失败，拒绝启动", "err", err)
+		os.Exit(1)
+	}
+
 	// 写操作要认人：身份云基址由 API 网关基址派生，不另配一项。
 	auth := identity.New(cfg.AuthBase())
 
-	state, err := api.NewState(st, auth)
+	state, err := api.NewStateWithConsultations(st, consultStore, auth)
 	if err != nil {
 		slog.Error("加载 solutions 失败，拒绝启动", "err", err)
 		os.Exit(1)

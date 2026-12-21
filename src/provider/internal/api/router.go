@@ -20,6 +20,12 @@ func Router(s *State) http.Handler {
 	mux.HandleFunc("PUT /solutions/{id}", s.UpdateSolution)
 	mux.HandleFunc("DELETE /solutions/{id}", s.DeleteSolution)
 
+	mux.HandleFunc("GET /consultations", s.ListConsultations)
+	mux.HandleFunc("POST /consultations", s.CreateConsultation)
+	mux.HandleFunc("GET /consultations/{id}", s.GetConsultation)
+	mux.HandleFunc("PUT /consultations/{id}", s.UpdateConsultation)
+	mux.HandleFunc("DELETE /consultations/{id}", s.DeleteConsultation)
+
 	return mux
 }
 

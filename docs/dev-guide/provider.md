@@ -15,7 +15,8 @@ src/provider/
     │   ├── cache.go           # Cache-Control: no-store 中间件
     │   ├── response.go        # WriteJSON / WriteError——成功与错误的唯一出口
     │   ├── solutions.go       # solutions CRUD 与入参规整
-    │   ├── state.go           # 运行态：内存索引 + 整份落盘 + 回滚
+    │   ├── consultations.go   # consultations CRUD、四态与关联方案校验
+    │   ├── state.go           # 运行态：两套资源的内存索引 + 整份落盘 + 回滚
     │   └── *_test.go
     ├── config/                # 三段式配置：默认值 → CONFIG_PATH JSON → 环境变量
     ├── store/                 # 持久化：Store 接口 + file / oss 两个驱动
@@ -41,7 +42,7 @@ src/provider/
 ## 服务边界
 
 - **provider 是数据面，lite 是展示面**：lite 运行时从 `GET /solutions` 取清单，不再打包方案数据；改一条方案只需写数据面，不用发 lite。两边共用标准库的 `Solution` 字段口径（`id` / `name` / `parent` / `title` / `description` / `content`）。
-- **清单正本在数据面**：方案清单一律由本服务持有，落 OSS 桶对象；lite、studio、CLI 都经接口读写，不各自另存一份，provider 也不读其它组件的文件。
+- **清单正本在数据面**：方案与咨询清单一律由本服务持有，各落一个对象（`solutions.json` / `consultations.json`）；lite、studio、CLI 都经接口读写，不各自另存一份，provider 也不读其它组件的文件。
 - **存储驱动的分界**：`file` 只给本地与 CI，生产只走 `oss`；驱动缺配置一律拒绝启动，不静默降级。
 - **错误分界**：接口只出 `code`/`message`，堆栈与底层错误细节只进日志。
 - **密钥边界**：OSS 凭证只经环境变量进来，不进代码、不进镜像层、不进日志。

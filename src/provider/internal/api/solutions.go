@@ -16,10 +16,10 @@ import (
 // maxBodyBytes 是请求体上限：超过回 413，避免无界读入。
 const maxBodyBytes = 1 << 20
 
-// decodeSolution 读一个完整 JSON 对象：未知字段忽略；空体、类型错、非对象根、
+// decodeJSON 读一个完整 JSON 对象：未知字段忽略；空体、类型错、非对象根、
 // 多个根值或尾随内容都归 bad_request，超过上限归 payload_too_large。
-func decodeSolution(w http.ResponseWriter, r *http.Request) (Solution, *Error) {
-	var in Solution
+func decodeJSON[T any](w http.ResponseWriter, r *http.Request) (T, *Error) {
+	var in T
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBodyBytes))
 	if err != nil {
 		var tooLarge *http.MaxBytesError
@@ -40,6 +40,11 @@ func decodeSolution(w http.ResponseWriter, r *http.Request) (Solution, *Error) {
 		return in, &Error{Status: http.StatusBadRequest, Code: "bad_request", Message: "请求体只能包含一个 JSON 对象"}
 	}
 	return in, nil
+}
+
+// decodeSolution 读一个方案对象。
+func decodeSolution(w http.ResponseWriter, r *http.Request) (Solution, *Error) {
+	return decodeJSON[Solution](w, r)
 }
 
 // prepare 校验并规整客户端提交的字段：去空白，空 id 由调用方补。
@@ -172,7 +177,7 @@ func (s *State) CreateSolution(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.items[sol.ID] = sol
-	if err := s.persistLocked(); err != nil {
+	if err := s.persistSolutionsLocked(); err != nil {
 		delete(s.items, sol.ID)
 		s.mu.Unlock()
 		internalError(w, "保存 solutions 失败", err)
@@ -233,7 +238,7 @@ func (s *State) UpdateSolution(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.items[id] = sol
-	if err := s.persistLocked(); err != nil {
+	if err := s.persistSolutionsLocked(); err != nil {
 		s.items[id] = old
 		s.mu.Unlock()
 		internalError(w, "保存 solutions 失败", err)
@@ -260,7 +265,7 @@ func (s *State) DeleteSolution(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	delete(s.items, id)
-	if err := s.persistLocked(); err != nil {
+	if err := s.persistSolutionsLocked(); err != nil {
 		s.items[id] = old
 		s.mu.Unlock()
 		internalError(w, "保存 solutions 失败", err)
