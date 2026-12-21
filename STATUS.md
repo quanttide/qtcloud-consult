@@ -1,16 +1,18 @@
 # STATUS
 
-> 快照日期：2026-12-15
+> 快照日期：2026-12-21
 > 最新主仓 commit：见 `git log -1`
 > 主仓版本：`v0.1.0`
 
 ## `src/provider`
 
-方案数据面（Go）：`/solutions` 增删改查，数据落 OSS 桶；清单正本在这里。
+方案与咨询数据面（Go）：`/solutions` 与 `/consultations` 增删改查，数据落 OSS 桶；方案清单与咨询清单是正本。
 
-- 版本：`0.1.2`
+- 版本：`0.1.3`
 - 发布：`provider/v*` → Deploy Provider（镜像推 ACR → terraform apply → 回读版本）
-- 线上：`api.quanttide.com/qtcloud-consult`
+- 线上：`api.quanttide.com/qtcloud-consult`（含 5 条 consultations 网关路由；
+  `GET /consultations` 200、无令牌写 401、带令牌写 201；
+  `PUT` 带 `If-Match`，陈旧 ETag 回 412）
 
 ## `src/cli`
 
@@ -39,11 +41,11 @@
 
 ## `src/studio`
 
-方案台账（Flutter Web），登录后可看响应式方案卡片与详情、编辑方案；实施页占位「建设中」。
+咨询工作台（Flutter Web），咨询 / 方案 / 实施三页：咨询页可提出问题、四态筛选，详情串起响应、按验收标准勾选、提交交付物与反馈，写操作接 provider `/consultations` 并沿用 ETag / If-Match；方案页可看详情、编辑与发起咨询。
 
-- 版本：`0.1.1`
+- 版本：`0.1.2`
 - 发布：`studio/v*` → Deploy Studio（terraform studio 资源 → `flutter build web` → 桶 → CDN）
-- 线上：`studio.consult.cloud.quanttide.com`（http / https 均 200，HTTP 301 跳 HTTPS；证书 ZeroSSL，有效至 2027-03-13）
+- 线上：`studio.consult.cloud.quanttide.com`（http / https 均 200，HTTP 301 跳 HTTPS；证书 ZeroSSL；`version.json` 回读到 `0.1.2`）
 
 ## `tests`
 
