@@ -1,4 +1,4 @@
-//! 量潮咨询云命令行工具：对着数据面看方案、改方案。
+//! 量潮咨询云命令行工具：对着数据面看方案、改方案，看团队成员的咨询并回答。
 
 mod credentials;
 
@@ -6,8 +6,8 @@ use std::fmt;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use qtcloud_consult::{HttpSolutionRepository, DEFAULT_PROVIDER_URL};
-use quanttide_consult::cli::{execute, SolutionCommand};
+use qtcloud_consult::{HttpConsultationRepository, HttpSolutionRepository, DEFAULT_PROVIDER_URL};
+use quanttide_consult::cli::{execute, execute_consultation, ConsultationCommand, SolutionCommand};
 
 /// 数据面地址：`--provider` / `QTCLOUD_CONSULT_PROVIDER_URL` 优先，默认生产网关。
 fn provider_url(explicit: Option<&str>) -> String {
@@ -51,6 +51,26 @@ enum Command {
         #[command(subcommand)]
         command: SolutionCommand,
     },
+
+    /// 咨询：查看团队成员的咨询问题并回答
+    Consultation {
+        #[command(subcommand)]
+        command: ConsultationCommand,
+    },
+}
+
+/// 咨询写操作才要登录令牌；`list` / `get` 读公开。
+fn consultation_needs_token(command: &ConsultationCommand) -> bool {
+    matches!(
+        command,
+        ConsultationCommand::Create { .. }
+            | ConsultationCommand::Reply { .. }
+            | ConsultationCommand::Adopt { .. }
+            | ConsultationCommand::Check { .. }
+            | ConsultationCommand::Deliver { .. }
+            | ConsultationCommand::Feedback { .. }
+            | ConsultationCommand::Delete { .. }
+    )
 }
 
 #[derive(Debug)]
@@ -70,13 +90,16 @@ fn main() -> ExitCode {
     let base = provider_url(cli.provider.as_deref());
     let issuer = auth_url(cli.auth.as_deref());
 
-    let Command::Solution { command } = &cli.command;
-    let token = if matches!(
-        command,
-        SolutionCommand::Create { .. }
-            | SolutionCommand::Update { .. }
-            | SolutionCommand::Delete { .. }
-    ) {
+    let needs_token = match &cli.command {
+        Command::Solution { command } => matches!(
+            command,
+            SolutionCommand::Create { .. }
+                | SolutionCommand::Update { .. }
+                | SolutionCommand::Delete { .. }
+        ),
+        Command::Consultation { command } => consultation_needs_token(command),
+    };
+    let token = if needs_token {
         match credentials::token(&issuer) {
             Ok(token) => Some(token),
             Err(error) => {
@@ -88,6 +111,50 @@ fn main() -> ExitCode {
         None
     };
 
-    let repository = HttpSolutionRepository::new(&base, token);
-    execute(command, &repository, &base)
+    match &cli.command {
+        Command::Solution { command } => {
+            let repository = HttpSolutionRepository::new(&base, token);
+            execute(command, &repository, &base)
+        }
+        Command::Consultation { command } => {
+            let consultations = HttpConsultationRepository::new(&base, token.clone());
+            let solutions = HttpSolutionRepository::new(&base, token);
+            execute_consultation(command, &consultations, &solutions, &base)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn consultation_reads_need_no_token() {
+        assert!(!consultation_needs_token(&ConsultationCommand::List {
+            status: None,
+            solution: None,
+            owner: None,
+            urgent: None,
+        }));
+        assert!(!consultation_needs_token(&ConsultationCommand::Get {
+            id: "x".to_string(),
+        }));
+    }
+
+    #[test]
+    fn consultation_writes_need_token() {
+        assert!(consultation_needs_token(&ConsultationCommand::Reply {
+            id: "x".to_string(),
+            text: "答复".to_string(),
+        }));
+        assert!(consultation_needs_token(&ConsultationCommand::Feedback {
+            id: "x".to_string(),
+            result: "resolved".to_string(),
+            note: None,
+            proof: None,
+        }));
+        assert!(consultation_needs_token(&ConsultationCommand::Delete {
+            id: "x".to_string(),
+        }));
+    }
 }

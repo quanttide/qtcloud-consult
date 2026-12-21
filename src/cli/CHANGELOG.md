@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.1.2] - 2026-12-21
+
+- 依赖标准库 `quanttide-consult` 0.1.3：新增 `consultation` 子命令，查看团队成员的咨询问题并回答。
+- `consultation list` 支持 `--status` / `--solution` / `--owner` / `--urgent` 过滤（读公开）；`consultation get <id>` 看单条。
+- 回答动作：`reply`（直接答复）、`adopt --solution`（采用方案开始实施）、`check --step`（勾选/`--undo` 取消）、`deliver`（提交交付物）、`feedback --result`（提交效果反馈）、`create`、`delete`；写操作要登录令牌。
+- lib 再导出 `HttpConsultationRepository`（`qtcloud_consult::HttpConsultationRepository`），供其它应用复用。
+- `consultation` 的 `adopt` / `check` 按方案名从方案清单取验收标准条数，状态流转与 studio 咨询试点同口径。
+
 ## [0.1.1] - 2026-12-15
 
 - HTTP 仓储改用标准库 `quanttide-consult` 0.1.2 的 `http` feature，删本地 `client` 实现（`src/client.rs` 只保留 `pub use`）；lib 公开路径（`qtcloud_consult::HttpSolutionRepository` / `client::HttpSolutionRepository`）与 `DEFAULT_PROVIDER_URL` 不变，行为不变。

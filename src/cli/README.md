@@ -48,9 +48,37 @@ qtcloud-consult solution delete software-engineering
 
 数据面地址用 `--provider` 或 `QTCLOUD_CONSULT_PROVIDER_URL` 改；默认走生产网关 `https://api.quanttide.com/qtcloud-consult`，本地开发指 `http://localhost:8080`。
 
+## 咨询
+
+命令挂在 `consultation` 下，查看团队成员的咨询并回答：
+
+```bash
+# 列咨询单（读公开）：可按提问人、状态、关联方案、是否阻塞过滤
+qtcloud-consult consultation list --owner 小王 --status pending
+qtcloud-consult consultation list --urgent true
+
+# 看一条（读公开）
+qtcloud-consult consultation get <id>
+
+# 回答（写，要登录）：四态流转与 studio 同口径
+qtcloud-consult consultation reply <id> --text "用 CI 模板"
+qtcloud-consult consultation adopt <id> --solution devops-engineering
+qtcloud-consult consultation check <id> --step 1          # 勾选第 1 步，--undo 取消
+qtcloud-consult consultation deliver <id> --text "交付物链接"
+qtcloud-consult consultation feedback <id> --result resolved --note "好了" --proof "链接"
+
+# 新建 / 删除（写，要登录）
+qtcloud-consult consultation create consultation.json
+qtcloud-consult consultation delete <id>
+```
+
+- `adopt` 与 `check` 会按方案名到 `/solutions` 取验收标准条数，初始化或补齐勾选。
+- `list` 与 `get` 读公开；其余写操作要令牌，取法同 `solution`。
+- 反馈的 `author` 不用填：服务端按调用方身份回填；提问时 `owner` 留空也会按身份补上。
+
 ## 登录
 
-`list` 与 `get` 不用登录（读公开）；`create` / `update` / `delete` 是写操作，要带令牌：
+`list` 与 `get` 不用登录（读公开）；方案与咨询的 `create` / `update` / `delete` 以及咨询回答动作都是写操作，要带令牌：
 
 - 令牌从身份云的共享凭据文件里按地址取：`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改
 - 令牌所属的身份云地址用 `--auth` 或 `QTCLOUD_CONSULT_AUTH_URL` 改，默认 `https://api.quanttide.com/qtcloud-auth`，**须与登录时用的地址一致**，否则那一节取不到

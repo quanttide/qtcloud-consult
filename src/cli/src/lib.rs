@@ -6,7 +6,7 @@
 
 pub mod client;
 
-pub use client::HttpSolutionRepository;
+pub use client::{HttpConsultationRepository, HttpSolutionRepository};
 
 /// 数据面默认地址：生产网关。
 pub const DEFAULT_PROVIDER_URL: &str = "https://api.quanttide.com/qtcloud-consult";
