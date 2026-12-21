@@ -42,6 +42,7 @@ type Consultation struct {
 	Urgent     bool                   `json:"urgent"`
 	Reply      string                 `json:"reply"`
 	Checks     []bool                 `json:"checks"`
+	Steps      []string               `json:"steps"`
 	Delivery   string                 `json:"delivery"`
 	Feedback   []ConsultationFeedback `json:"feedback"`
 }
@@ -85,6 +86,7 @@ func prepareConsultation(in Consultation) (Consultation, *Error) {
 		Reply:      strings.TrimSpace(in.Reply),
 		Delivery:   strings.TrimSpace(in.Delivery),
 		Checks:     in.Checks,
+		Steps:      cleanSteps(in.Steps),
 		Feedback:   make([]ConsultationFeedback, 0, len(in.Feedback)),
 	}
 	if out.Status == "" {
@@ -118,6 +120,20 @@ func prepareConsultation(in Consultation) (Consultation, *Error) {
 func validateConsultationWithoutID(c Consultation) error {
 	c.ID = "00000000-0000-4000-8000-000000000000"
 	return c.Validate()
+}
+
+// cleanSteps 去掉步骤首尾空白并丢弃空行；nil 保留为 nil，供更新时判断旧客户端未传 steps。
+func cleanSteps(steps []string) []string {
+	if steps == nil {
+		return nil
+	}
+	out := make([]string, 0, len(steps))
+	for _, step := range steps {
+		if trimmed := strings.TrimSpace(step); trimmed != "" {
+			out = append(out, trimmed)
+		}
+	}
+	return out
 }
 
 func consultationRank(status ConsultationStatus) int {
@@ -209,6 +225,9 @@ func (s *State) CreateConsultation(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, apiErr)
 		return
 	}
+	if item.Steps == nil {
+		item.Steps = []string{}
+	}
 	caller := identityName(user)
 	if item.Owner == "" {
 		item.Owner = caller
@@ -291,6 +310,10 @@ func (s *State) UpdateConsultation(w http.ResponseWriter, r *http.Request) {
 		s.mu.Unlock()
 		WriteError(w, "not_found", "咨询不存在", http.StatusNotFound)
 		return
+	}
+	// 旧客户端（不认识 steps 的版本）整条替换时不传 steps：沿用旧步骤，不把实施清单清空。
+	if item.Steps == nil {
+		item.Steps = old.Steps
 	}
 	if ifMatch := r.Header.Get("If-Match"); ifMatch != "" && ifMatch != consultationETag(old) {
 		s.mu.Unlock()

@@ -67,6 +67,7 @@ void main() {
             'owner': '咨询顾问',
             'urgent': true,
             'checks': [true, false],
+            'steps': ['列职责', '建入口'],
             'delivery': '清单已整理',
             'feedback': [
               {'result': 'resolved', 'note': '能按清单跟进', 'proof': '链接'},
@@ -91,6 +92,7 @@ void main() {
     expect(item.owner, '咨询顾问');
     expect(item.urgent, isTrue);
     expect(item.checkedCount, 1);
+    expect(item.steps, ['列职责', '建入口']);
     expect(item.delivery, '清单已整理');
     expect(item.feedback.single.note, '能按清单跟进');
   });
@@ -180,6 +182,7 @@ void main() {
         hope: '打开清单就知道今天跟进谁',
         solution: 'devops-engineering',
         urgent: true,
+        steps: ['列职责'],
       ),
     );
 
@@ -196,6 +199,7 @@ void main() {
     expect(sent['hope'], '打开清单就知道今天跟进谁');
     expect(sent['solution'], 'devops-engineering');
     expect(sent['urgent'], isTrue);
+    expect(sent['steps'], ['列职责']);
     expect(sent['status'], 'pending');
     expect(repo.etagOf(created.id), '"v1"');
   });

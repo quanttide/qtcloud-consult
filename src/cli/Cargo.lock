@@ -383,6 +383,7 @@ dependencies = [
  "quanttide-consult",
  "serde",
  "serde_json",
+ "ureq",
 ]
 
 [[package]]

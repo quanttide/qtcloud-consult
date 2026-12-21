@@ -113,6 +113,7 @@ class Consultation {
     this.urgent = false,
     this.reply = '',
     this.checks = const [],
+    this.steps = const [],
     this.delivery = '',
     this.feedback = const [],
   });
@@ -144,8 +145,11 @@ class Consultation {
   /// 顾问直接答复。
   final String reply;
 
-  /// 实施步骤勾选，按关联方案的步骤顺序。
+  /// 实施步骤勾选，与 [steps] 一一对应。
   final List<bool> checks;
+
+  /// 本单的实施步骤：针对这条问题从方案处方裁剪出的具体动作。
+  final List<String> steps;
 
   /// 交付物说明或资料链接。
   final String delivery;
@@ -174,6 +178,7 @@ class Consultation {
     bool? urgent,
     String? reply,
     List<bool>? checks,
+    List<String>? steps,
     String? delivery,
     List<ConsultationFeedback>? feedback,
   }) {
@@ -188,6 +193,7 @@ class Consultation {
       urgent: urgent ?? this.urgent,
       reply: reply ?? this.reply,
       checks: checks ?? this.checks,
+      steps: steps ?? this.steps,
       delivery: delivery ?? this.delivery,
       feedback: feedback ?? this.feedback,
     );
@@ -205,6 +211,7 @@ class Consultation {
     'urgent': urgent,
     'reply': reply,
     'checks': checks,
+    'steps': steps,
     'delivery': delivery,
     'feedback': [for (final item in feedback) item.toJson()],
   };
@@ -213,6 +220,7 @@ class Consultation {
   factory Consultation.fromJson(Map<String, dynamic> json) {
     String read(String key) => json[key] is String ? json[key] as String : '';
     final rawChecks = json['checks'];
+    final rawSteps = json['steps'];
     final rawFeedback = json['feedback'];
     return Consultation(
       id: read('id'),
@@ -226,6 +234,12 @@ class Consultation {
       reply: read('reply'),
       checks: rawChecks is List
           ? [for (final item in rawChecks) item == true]
+          : const [],
+      steps: rawSteps is List
+          ? [
+              for (final item in rawSteps)
+                if (item is String && item.trim().isNotEmpty) item,
+            ]
           : const [],
       delivery: read('delivery'),
       feedback: rawFeedback is List

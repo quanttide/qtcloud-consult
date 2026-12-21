@@ -102,6 +102,12 @@ func (s *State) loadConsultations() error {
 		if err := item.Validate(); err != nil {
 			return fmt.Errorf("解析 consultations 失败：%s 不合法（%w）", item.ID, err)
 		}
+		if item.Checks == nil {
+			item.Checks = []bool{}
+		}
+		if item.Steps == nil {
+			item.Steps = []string{}
+		}
 		s.consultations[item.ID] = item
 	}
 	return nil

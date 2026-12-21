@@ -18,7 +18,8 @@ lib/
 │   ├── consultations_controller.dart 咨询清单控制器：缓存、新建与修改回写
 │   ├── solution_edit_controller.dart 编辑表单状态与保存流程
 ├── domain/
-│   ├── consultation.dart       咨询单与反馈模型
+│   ├── consultation.dart       咨询单与反馈模型（含本单实施步骤）
+│   ├── solution_steps.dart     从方案处方抽编号步骤（无编号退回验收标准）
 │   └── consultation_flow.dart  咨询状态流转纯变换
 ├── data/
 │   ├── consultation_repository.dart 咨询仓储 Port 与 HTTP 实现（含 ETag / If-Match）
@@ -78,10 +79,10 @@ flutter run -d chrome \
 咨询单在 provider 是独立资源 `/consultations`（见 `docs/api-references/provider.md`），Studio 用 `HttpConsultationRepository` 读写：`list` / `get` / `create` / `update` / `delete`，写请求带 `Authorization: Bearer`。
 
 - 咨询页：四态筛选，并可按当前登录身份筛「只看我的」；「提出问题」进 `ConsultationCreateScreen`，提交 `POST /consultations`（可带意向方案与 `owner` 登录身份名），成功后插进本地清单并进详情。登录态 `SessionController` 保存令牌与登录时的用户名，供提问归属与筛选使用。
-- 详情：待响应时可选一份方案「采用方案并开始实施」（状态 `in_progress`、写 `solution`、按 `Solution.criteria` 长度初始化 `checks`），或「直接答复」（写 `reply` 与 `delivery`，进入 `verifying`）；实施中逐步勾选验收标准，全部勾完可「提交交付物」进入 `verifying`；待验证可「反馈效果」，`resolved` 进入 `resolved`，`partial` / `unresolved` 退回 `pending` 并保留下方案与勾选。
+- 详情：待响应时可选一份方案「采用方案并开始实施」——弹窗先按方案 `## 处方` 编号步骤生成可编辑的实施清单（没有编号步骤时退回 `## 反馈` 验收标准），确认后进入 `in_progress`、写 `solution`、`steps` 与等长 `checks`；也可「直接答复」（写 `reply` 与 `delivery`，进入 `verifying`，清空步骤与勾选）。实施中逐个勾选本单步骤，全部勾完可「提交交付物」进入 `verifying`；实施中也可「编辑实施清单」，勾选按位置保留。待验证可「反馈效果」，`resolved` 进入 `resolved`，`partial` / `unresolved` 退回 `pending` 并保留下方案、步骤与勾选。
 - 状态变换是纯函数，收在 `lib/domain/consultation_flow.dart`；界面只负责弹窗与调用。
 - 条件更新：进详情先 `GET /consultations/{id}` 记住 ETag，保存 `PUT /consultations/{id}` 带 `If-Match`；412 提示「载入最新 / 覆盖远端」，不静默覆盖。
-- 实施页卡片点进同一详情页继续勾选与交付；验收标准从关联方案的 `Solution.criteria` 提取，方案正文改了标准长度以当前为准。
+- 实施页卡片点进同一详情页继续勾选与交付；步骤优先取咨询单自己的 `steps`，旧数据没有 `steps` 时退回方案步骤（`## 处方` 编号步骤，没有则 `## 反馈` 验收标准）。
 - 反馈条目带 `author`：界面上不填，服务端按调用方身份回填，详情页反馈卡片标题显示反馈人。
 - 删除：咨询详情右上角「删除」先确认，成功后调 `ConsultationsController.delete`（`DELETE /consultations/{id}` 并从缓存移除）并返回上一页；任何状态都可删。
 - 方案详情底部的「用此方案发起咨询」打开提问表单并预选该方案；提交后同样进详情。

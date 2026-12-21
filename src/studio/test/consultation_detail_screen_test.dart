@@ -89,7 +89,8 @@ const _solution = Solution(
   name: 'vibe-coding',
   title: 'AI 编程',
   description: '新员工照着手册把仓库跑起来。',
-  content: '## 处方\n\n- 做一步\n\n## 反馈\n\n- [ ] 仓库能跑\n- [ ] 手册能照做\n',
+  content:
+      '## 处方\n\n1. **跑通仓库**——照手册启动\n2. **写手册**——写清步骤\n\n## 反馈\n\n- [ ] 仓库能跑\n- [ ] 手册能照做\n',
 );
 
 Future<(ConsultationsController, SolutionsController)> _controllers(
@@ -131,12 +132,16 @@ void main() {
 
     await tester.tap(find.byKey(const Key('consultation-adopt-button')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('consultation-steps-field')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('consultation-steps-confirm')));
+    await tester.pumpAndSettle();
 
     expect(repo.lastUpdated?.status, ConsultationStatus.inProgress);
     expect(repo.lastUpdated?.solution, 'vibe-coding');
+    expect(repo.lastUpdated?.steps, ['跑通仓库——照手册启动', '写手册——写清步骤']);
     expect(repo.lastUpdated?.checks, [false, false]);
     expect(find.text('提交交付物'), findsOneWidget);
-    expect(find.text('仓库能跑'), findsOneWidget);
+    expect(find.text('跑通仓库——照手册启动'), findsOneWidget);
 
     // 未勾完就提交交付物会被拦住。
     await tester.tap(find.byKey(const Key('consultation-deliver-button')));
@@ -238,6 +243,44 @@ void main() {
     expect(tile.onChanged, isNull);
     expect(find.textContaining('原型已上线'), findsOneWidget);
     expect(find.text('反馈效果'), findsOneWidget);
+  });
+
+  testWidgets('实施中可编辑实施清单，勾选按位置保留', (tester) async {
+    const item = Consultation(
+      id: '00000000-0000-4000-8000-000000000015',
+      question: '交接时怎么确认新人拿到了权限？',
+      hope: '接手人能独立打开工作资料并完成一次操作',
+      status: ConsultationStatus.inProgress,
+      solution: 'vibe-coding',
+      steps: ['列权限清单', '开通权限'],
+      checks: [true, false],
+    );
+    final repo = _FakeConsultationRepo([item]);
+    final (consultations, solutions) = await _controllers(repo);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ConsultationDetailScreen(
+          consultation: item,
+          consultations: consultations,
+          solutions: solutions,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('consultation-steps-edit-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('consultation-steps-field')),
+      '列权限清单\n开通权限\n复核一次操作',
+    );
+    await tester.tap(find.byKey(const Key('consultation-steps-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(repo.lastUpdated?.steps, ['列权限清单', '开通权限', '复核一次操作']);
+    expect(repo.lastUpdated?.checks, [true, false, false]);
+    expect(find.text('复核一次操作'), findsOneWidget);
   });
 
   testWidgets('详情页可删除咨询，确认后回到上一页并从缓存移除', (tester) async {

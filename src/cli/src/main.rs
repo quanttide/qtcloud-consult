@@ -6,8 +6,9 @@ use std::fmt;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use qtcloud_consult::{HttpConsultationRepository, HttpSolutionRepository, DEFAULT_PROVIDER_URL};
-use quanttide_consult::cli::{execute, execute_consultation, ConsultationCommand, SolutionCommand};
+use qtcloud_consult::consultation::{self, ConsultationCommand, HttpConsultationRepository};
+use qtcloud_consult::{HttpSolutionRepository, DEFAULT_PROVIDER_URL};
+use quanttide_consult::cli::{execute, SolutionCommand};
 
 /// 数据面地址：`--provider` / `QTCLOUD_CONSULT_PROVIDER_URL` 优先，默认生产网关。
 fn provider_url(explicit: Option<&str>) -> String {
@@ -66,6 +67,7 @@ fn consultation_needs_token(command: &ConsultationCommand) -> bool {
         ConsultationCommand::Create { .. }
             | ConsultationCommand::Reply { .. }
             | ConsultationCommand::Adopt { .. }
+            | ConsultationCommand::Steps { .. }
             | ConsultationCommand::Check { .. }
             | ConsultationCommand::Deliver { .. }
             | ConsultationCommand::Feedback { .. }
@@ -119,7 +121,7 @@ fn main() -> ExitCode {
         Command::Consultation { command } => {
             let consultations = HttpConsultationRepository::new(&base, token.clone());
             let solutions = HttpSolutionRepository::new(&base, token);
-            execute_consultation(command, &consultations, &solutions, &base)
+            consultation::execute(command, &consultations, &solutions, &base)
         }
     }
 }
@@ -155,6 +157,10 @@ mod tests {
         }));
         assert!(consultation_needs_token(&ConsultationCommand::Delete {
             id: "x".to_string(),
+        }));
+        assert!(consultation_needs_token(&ConsultationCommand::Steps {
+            id: "x".to_string(),
+            file: std::path::PathBuf::from("steps.txt"),
         }));
     }
 }

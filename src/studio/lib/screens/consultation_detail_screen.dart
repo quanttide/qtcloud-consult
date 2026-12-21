@@ -204,13 +204,24 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
   }
 
   Future<void> _adopt(Consultation item, Solution solution) async {
-    await _save(
-      adoptSolution(
-        item,
-        solution: solution.name,
-        stepCount: solution.criteria.length,
-      ),
+    final steps = await showStepsDialog(
+      context,
+      title: '采用方案并开始实施',
+      initialSteps: stepsForSolution(solution),
+      confirmLabel: '开始实施',
     );
+    if (steps == null || !mounted) {
+      return;
+    }
+    await _save(adoptSolution(item, solution: solution.name, steps: steps));
+  }
+
+  Future<void> _editSteps(Consultation item, List<String> steps) async {
+    final next = await showStepsDialog(context, initialSteps: steps);
+    if (next == null || !mounted) {
+      return;
+    }
+    await _save(setSteps(item, next));
   }
 
   Future<void> _reply(Consultation item) async {
@@ -262,7 +273,7 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
         final solution = item.hasSolution
             ? widget.solutions.byName(item.solution)
             : null;
-        final steps = solution?.criteria ?? const <String>[];
+        final steps = effectiveSteps(item, solution);
         return Scaffold(
           appBar: AppBar(
             title: const Text('咨询详情'),
@@ -501,7 +512,7 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
             Text(
               solution == null
                   ? '这次是直接答复，不需要按方案步骤勾选。'
-                  : '这份方案还没有验收标准，可直接提交交付物。',
+                  : '还没有实施步骤，可编辑清单补上，或直接提交交付物。',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -540,6 +551,13 @@ class _ConsultationDetailScreenState extends State<ConsultationDetailScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              if (item.status == ConsultationStatus.inProgress)
+                OutlinedButton.icon(
+                  key: const Key('consultation-steps-edit-button'),
+                  onPressed: _busy ? null : () => _editSteps(item, steps),
+                  icon: const Icon(Icons.edit_note_outlined, size: 18),
+                  label: const Text('编辑实施清单'),
+                ),
               if (item.status == ConsultationStatus.inProgress)
                 FilledButton.icon(
                   key: const Key('consultation-deliver-button'),

@@ -13,6 +13,7 @@ qtcloud-consult consultation list    列咨询单
 qtcloud-consult consultation get     看一条
 qtcloud-consult consultation reply   直接答复
 qtcloud-consult consultation adopt   采用方案并开始实施
+qtcloud-consult consultation steps   改写本单实施清单
 qtcloud-consult consultation check   勾选 / 取消实施步骤
 qtcloud-consult consultation deliver 提交交付物
 qtcloud-consult consultation feedback 提交效果反馈
@@ -98,7 +99,7 @@ qtcloud-consult solution delete software-engineering
 
 ## 认证
 
-`list` 和 `get` 读公开，不用登录。方案与咨询的写操作（`create` / `update` / `delete`，以及咨询的 `reply` / `adopt` / `check` / `deliver` / `feedback`）都要带令牌：从身份云的共享凭据文件里按地址取（`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改），地址就是上面的 `--auth`，须与登录时一致。取不到令牌直接报错，不会静默降级成匿名写入。
+`list` 和 `get` 读公开，不用登录。方案与咨询的写操作（`create` / `update` / `delete`，以及咨询的 `reply` / `adopt` / `steps` / `check` / `deliver` / `feedback`）都要带令牌：从身份云的共享凭据文件里按地址取（`~/.config/quanttide/credentials.json`，`QTCLOUD_CREDENTIALS` 可改），地址就是上面的 `--auth`，须与登录时一致。取不到令牌直接报错，不会静默降级成匿名写入。
 
 ## 查看团队成员的咨询
 
@@ -112,7 +113,7 @@ qtcloud-consult consultation list
 qtcloud-consult consultation list --owner 小王
 qtcloud-consult consultation list --status pending --urgent true
 
-# 看一条：问题、期望、背景、状态、关联方案、勾选、交付物与反馈
+# 看一条：问题、期望、背景、状态、关联方案、实施步骤与勾选、交付物与反馈
 qtcloud-consult consultation get <id>
 ```
 
@@ -126,8 +127,12 @@ qtcloud-consult consultation get <id>
 # 直接答复：不关联方案，写答复进交付并进入待验证
 qtcloud-consult consultation reply <id> --text "用 CI 模板"
 
-# 采用方案并开始实施：按方案名的验收标准初始化勾选
+# 采用方案并开始实施：按方案 ## 处方 的编号步骤初始化本单实施清单与勾选
+# （处方没有编号步骤时退回 ## 反馈 的验收标准）
 qtcloud-consult consultation adopt <id> --solution devops-engineering
+
+# 改写本单实施清单：文件一行一步；勾选按位置保留，新增补未勾、缩短截断
+qtcloud-consult consultation steps <id> steps.txt
 
 # 勾选第 1 步（从 1 开始计数），--undo 取消勾选
 qtcloud-consult consultation check <id> --step 1
@@ -140,4 +145,4 @@ qtcloud-consult consultation deliver <id> --text "交付物链接"
 qtcloud-consult consultation feedback <id> --result resolved --note "好了" --proof "验证链接"
 ```
 
-新建吃一份单条咨询 JSON（`id` 可省，`question` / `hope` 必填；`owner` 留空按调用方身份补）；`delete` 删掉一条，没有回收站。
+新建吃一份单条咨询 JSON（`id` 可省，`question` / `hope` 必填；`owner` 留空按调用方身份补）；`consultation get` 逐条显示本单实施步骤原文（旧数据没有步骤时退回显示第几步）；`delete` 删掉一条，没有回收站。

@@ -10,6 +10,7 @@
 
 ### Added
 
+- **咨询单实施步骤按问题落地**：provider `Consultation` 新增 `steps`（与 `checks` 一一对应；旧客户端省略时保留旧步骤，显式 `[]` 才清空）；CLI `consultation get` 显示步骤原文、`adopt` 按方案 `## 处方` 编号步骤生成初始清单、新增 `consultation steps` 改写清单；Studio 采用方案时弹出可编辑实施清单、详情可编辑并勾选本单步骤；发 `provider/v0.1.5`、`cli/v0.1.3`、`studio/v0.1.5`。
 - **新增两条方案并关联咨询**：`organization-management`（职责与交接）、`product-development`（可试用原型）上架到 provider，共 7 条方案；原型里的三条咨询已 adopt 到对应方案进入实施中（`drafts/solutions/` 留存 Markdown 与上架 JSON）。
 - **studio 界面与表单参考原型改版**：主题对齐 Studio 原型（浅绿底与侧栏、白色描边圆角卡片、浅绿渐变横幅、绿色主按钮与深色轻提示），咨询 / 方案 / 实施三页补页头，咨询页筛选改为下划线标签；表单标签移到输入框上方，弹窗统一为圆角浅底卡片；咨询详情右上角新增删除（确认后从缓存移除并返回清单）；发 `studio/v0.1.4`。
 - **咨询归属与团队协作**：provider `GET /consultations` 新增 `?owner=` / `?urgent=` 过滤，新建时 `owner` 留空按调用方身份补、反馈 `author` 由服务端按调用方身份回填；studio 登录后提问写入 `owner`、咨询页加「只看我的」、详情反馈显示反馈人；CLI 新增 `consultation` 子命令（`list` / `get` / `create` / `reply` / `adopt` / `check` / `deliver` / `feedback` / `delete`），依赖 `quanttide-consult` 0.1.3。发 `provider/v0.1.4`、`studio/v0.1.3`、`cli/v0.1.2`。

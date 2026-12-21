@@ -21,6 +21,23 @@ Future<String?> showDeliveryDialog(BuildContext context) {
   );
 }
 
+/// 编辑或确认实施清单弹窗：一行一步，取消为 null。
+Future<List<String>?> showStepsDialog(
+  BuildContext context, {
+  required List<String> initialSteps,
+  String title = '编辑实施清单',
+  String confirmLabel = '保存实施清单',
+}) {
+  return showStudioDialog<List<String>>(
+    context,
+    builder: (context) => _StepsDialog(
+      initialSteps: initialSteps,
+      title: title,
+      confirmLabel: confirmLabel,
+    ),
+  );
+}
+
 /// 反馈效果弹窗：返回一次反馈，取消为 null。
 Future<ConsultationFeedback?> showFeedbackDialog(
   BuildContext context, {
@@ -30,6 +47,90 @@ Future<ConsultationFeedback?> showFeedbackDialog(
     context,
     builder: (context) => _FeedbackDialog(hope: hope),
   );
+}
+
+class _StepsDialog extends StatefulWidget {
+  const _StepsDialog({
+    required this.initialSteps,
+    required this.title,
+    required this.confirmLabel,
+  });
+
+  final List<String> initialSteps;
+  final String title;
+  final String confirmLabel;
+
+  @override
+  State<_StepsDialog> createState() => _StepsDialogState();
+}
+
+class _StepsDialogState extends State<_StepsDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _text = TextEditingController(
+    text: widget.initialSteps.join('\n'),
+  );
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    final steps = [
+      for (final line in _text.text.split('\n'))
+        if (line.trim().isNotEmpty) line.trim(),
+    ];
+    Navigator.of(context).pop(steps);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StudioDialog(
+      title: widget.title,
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              '按这条问题裁剪成具体动作，一行一步；勾选时按这些步骤核对。',
+              style: TextStyle(color: StudioColors.muted, fontSize: 13),
+            ),
+            const SizedBox(height: 16),
+            StudioFormField(
+              label: '实施步骤',
+              child: TextFormField(
+                key: const Key('consultation-steps-field'),
+                controller: _text,
+                minLines: 4,
+                maxLines: 8,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  hintText: '例如：列出秘书处负责的事项，写明交付物与资料入口',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
+        FilledButton(
+          key: const Key('consultation-steps-confirm'),
+          onPressed: _submit,
+          child: Text(widget.confirmLabel),
+        ),
+      ],
+    );
+  }
 }
 
 class _ReplyDialog extends StatefulWidget {

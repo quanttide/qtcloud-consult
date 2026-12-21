@@ -5,6 +5,7 @@
 //! 本库保留符号路径与数据面默认地址 [`DEFAULT_PROVIDER_URL`]。
 
 pub mod client;
+pub mod consultation;
 
 pub use client::{HttpConsultationRepository, HttpSolutionRepository};
 

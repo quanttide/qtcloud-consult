@@ -97,7 +97,7 @@ class _EngagementListScreenState extends State<EngagementListScreen> {
                     itemBuilder: (context, index) {
                       final item = items[index];
                       final solution = widget.solutions.byName(item.solution);
-                      final steps = solution?.criteria ?? const <String>[];
+                      final steps = effectiveSteps(item, solution);
                       final total = steps.isEmpty
                           ? item.checks.length
                           : steps.length;

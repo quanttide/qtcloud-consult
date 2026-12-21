@@ -316,6 +316,63 @@ func requestWithHeaders(t *testing.T, method, url, body string, headers map[stri
 	return status, raw
 }
 
+func TestConsultationStepsCreateAndLegacyPreserve(t *testing.T) {
+	stubID(t)
+	server, _, _ := newConsultationServer(t)
+	defer server.Close()
+
+	body := `{"question":"怎么弄清职责？","hope":"打开清单就知道","checks":[false,false],"steps":[" 列职责 ","", "建入口"]}`
+	status, raw := request(t, http.MethodPost, server.URL+"/consultations", body)
+	if status != http.StatusCreated {
+		t.Fatalf("POST = %d %s", status, raw)
+	}
+	created := decode[Consultation](t, raw)
+	if len(created.Steps) != 2 || created.Steps[0] != "列职责" || created.Steps[1] != "建入口" {
+		t.Fatalf("steps 要去空白丢空行，got %+v", created.Steps)
+	}
+
+	// 旧客户端不传 steps：整条替换时沿用已有步骤。
+	status, raw = request(t, http.MethodPut, server.URL+"/consultations/"+created.ID, `{"question":"改过的问题","hope":"改过的期望","checks":[true,false]}`)
+	if status != http.StatusOK {
+		t.Fatalf("PUT 旧客户端 = %d %s", status, raw)
+	}
+	updated := decode[Consultation](t, raw)
+	if len(updated.Steps) != 2 || updated.Steps[0] != "列职责" {
+		t.Fatalf("未传 steps 时应保留旧步骤，got %+v", updated.Steps)
+	}
+
+	// 明确传 steps 才替换；空数组表示清空。
+	status, raw = request(t, http.MethodPut, server.URL+"/consultations/"+created.ID, `{"question":"改过的问题","hope":"改过的期望","steps":["新步骤"]}`)
+	if status != http.StatusOK {
+		t.Fatalf("PUT 带 steps = %d %s", status, raw)
+	}
+	if got := decode[Consultation](t, raw).Steps; len(got) != 1 || got[0] != "新步骤" {
+		t.Fatalf("steps 应替换，got %+v", got)
+	}
+
+	status, raw = request(t, http.MethodPut, server.URL+"/consultations/"+created.ID, `{"question":"改过的问题","hope":"改过的期望","steps":[]}`)
+	if status != http.StatusOK {
+		t.Fatalf("PUT 清空 steps = %d %s", status, raw)
+	}
+	if got := decode[Consultation](t, raw).Steps; len(got) != 0 {
+		t.Fatalf("空 steps 应清空，got %+v", got)
+	}
+}
+
+func TestCreateConsultationDefaultsEmptySteps(t *testing.T) {
+	stubID(t)
+	server, _, _ := newConsultationServer(t)
+	defer server.Close()
+
+	status, raw := request(t, http.MethodPost, server.URL+"/consultations", consultationBody)
+	if status != http.StatusCreated {
+		t.Fatalf("POST = %d %s", status, raw)
+	}
+	if strings.Contains(string(raw), `"steps":null`) || !strings.Contains(string(raw), `"steps":[]`) {
+		t.Fatalf("默认 steps 要回空数组，got %s", raw)
+	}
+}
+
 func TestDeleteConsultation(t *testing.T) {
 	stubID(t)
 	server, _, _ := newConsultationServer(t)

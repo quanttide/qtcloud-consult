@@ -63,6 +63,7 @@ qtcloud-consult consultation get <id>
 # 回答（写，要登录）：四态流转与 studio 同口径
 qtcloud-consult consultation reply <id> --text "用 CI 模板"
 qtcloud-consult consultation adopt <id> --solution devops-engineering
+qtcloud-consult consultation steps <id> steps.txt        # 一行一步，改写本单实施清单
 qtcloud-consult consultation check <id> --step 1          # 勾选第 1 步，--undo 取消
 qtcloud-consult consultation deliver <id> --text "交付物链接"
 qtcloud-consult consultation feedback <id> --result resolved --note "好了" --proof "链接"
@@ -72,7 +73,8 @@ qtcloud-consult consultation create consultation.json
 qtcloud-consult consultation delete <id>
 ```
 
-- `adopt` 与 `check` 会按方案名到 `/solutions` 取验收标准条数，初始化或补齐勾选。
+- `adopt` 按方案 `## 处方` 的编号步骤生成本单实施清单与勾选，处方没有编号步骤时退回 `## 反馈` 的验收标准。
+- `steps` 从文本文件覆盖本单实施清单（一行一步），已有勾选按位置保留；`get` 逐条显示步骤原文，旧数据没有步骤时退回显示第几步。
 - `list` 与 `get` 读公开；其余写操作要令牌，取法同 `solution`。
 - 反馈的 `author` 不用填：服务端按调用方身份回填；提问时 `owner` 留空也会按身份补上。
 
