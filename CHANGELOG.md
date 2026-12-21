@@ -10,6 +10,7 @@
 
 ### Added
 
+- **方案草稿：组织管理与产品研发**：`drafts/solutions/` 新增「职责与交接」「可试用原型」两条四段方案草稿，分别对应原型里的三条真实咨询；暂未上架到 provider。
 - **studio 界面与表单参考原型改版**：主题对齐 Studio 原型（浅绿底与侧栏、白色描边圆角卡片、浅绿渐变横幅、绿色主按钮与深色轻提示），咨询 / 方案 / 实施三页补页头，咨询页筛选改为下划线标签；表单标签移到输入框上方，弹窗统一为圆角浅底卡片；咨询详情右上角新增删除（确认后从缓存移除并返回清单）；发 `studio/v0.1.4`。
 - **咨询归属与团队协作**：provider `GET /consultations` 新增 `?owner=` / `?urgent=` 过滤，新建时 `owner` 留空按调用方身份补、反馈 `author` 由服务端按调用方身份回填；studio 登录后提问写入 `owner`、咨询页加「只看我的」、详情反馈显示反馈人；CLI 新增 `consultation` 子命令（`list` / `get` / `create` / `reply` / `adopt` / `check` / `deliver` / `feedback` / `delete`），依赖 `quanttide-consult` 0.1.3。发 `provider/v0.1.4`、`studio/v0.1.3`、`cli/v0.1.2`。
 - **provider 新增 `consultations` 资源**：咨询单 CRUD（问题 / 期望 / 背景 / 四态状态 / 关联方案 / 实施勾选 / 交付 / 反馈），`?status=` 与 `?solution=` 过滤，单独落 `consultations.json`，写要认证并沿用 `ETag` / `If-Match`；API 网关补 5 条 consultations 路由；发 `provider/v0.1.3`。
